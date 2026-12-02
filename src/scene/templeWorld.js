@@ -115,6 +115,21 @@ const TIME_PRESETS = {
     hemiIntensity: 0.45,
     fillIntensity: 0.24,
     nightFactor: 1.0
+  },
+  rain: {
+    label: '🌧️ Mưa Nhẹ',
+    top: new THREE.Color(0x0d1b36),
+    mid: new THREE.Color(0x1d3457),
+    horizon: new THREE.Color(0x3b5878),
+    fog: new THREE.Color(0x213652),
+    sunColor: new THREE.Color(0xa5c8ff),
+    sunIntensity: 0.62,
+    sunPos: new THREE.Vector3(12, 24, -22),
+    hemiSky: new THREE.Color(0x698ec2),
+    hemiGround: new THREE.Color(0x2d3247),
+    hemiIntensity: 0.54,
+    fillIntensity: 0.28,
+    nightFactor: 0.86
   }
 };
 
@@ -3936,10 +3951,40 @@ export class TempleWorld {
     });
     this.nightFireflies = new THREE.Points(nGeo, this.nightFirefliesMat);
     this.skyGroup.add(this.nightFireflies);
+
+    // Mưa Rơi Nhẹ 3D (320 tia mưa mảnh rơi chéo êm dịu trong chế độ Mưa Nhẹ & Trăng Sao)
+    const rainCount = 320;
+    const rainPositions = new Float32Array(rainCount * 6);
+    this.rainSpeeds = new Float32Array(rainCount);
+    for (let i = 0; i < rainCount; i++) {
+      const rx = (Math.random() - 0.5) * 44;
+      const ry = Math.random() * 18;
+      const rz = (Math.random() - 0.5) * 42 + 4;
+      const len = 0.45 + Math.random() * 0.35;
+      rainPositions[i * 6] = rx;
+      rainPositions[i * 6 + 1] = ry;
+      rainPositions[i * 6 + 2] = rz;
+      rainPositions[i * 6 + 3] = rx - 0.08;
+      rainPositions[i * 6 + 4] = ry - len;
+      rainPositions[i * 6 + 5] = rz + 0.04;
+      this.rainSpeeds[i] = 11 + Math.random() * 5;
+    }
+    const rainGeo = new THREE.BufferGeometry();
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+    this.rainMat = new THREE.LineBasicMaterial({
+      color: 0xcbe3ff,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false
+    });
+    this.rainStreaks = new THREE.LineSegments(rainGeo, this.rainMat);
+    this.rainStreaks.visible = false;
+    this.rainRippleTimer = 0;
+    this.skyGroup.add(this.rainStreaks);
   }
 
   setTimeMode(mode) {
-    this.timeMode = mode; // 'dawn' | 'sunset' | 'night' | 'auto'
+    this.timeMode = mode; // 'dawn' | 'sunset' | 'night' | 'rain' | 'auto'
   }
 
   getTimeLabel() {
@@ -4058,6 +4103,62 @@ export class TempleWorld {
       cg.position.x += cg.userData.speed * dt;
       if (cg.position.x > 52) cg.position.x = -52;
     });
+
+    // Cập nhật hiệu ứng Mưa Rơi Nhẹ & gợn nước Hồ Sen
+    if (this.rainStreaks && this.rainMat) {
+      const isRain = this.timeMode === 'rain';
+      const targetRainOp = isRain ? 0.52 : 0.0;
+      this.rainMat.opacity += (targetRainOp - this.rainMat.opacity) * Math.min(1, dt * 3.5);
+      this.rainStreaks.visible = this.rainMat.opacity > 0.015;
+
+      if (this.rainStreaks.visible) {
+        const attr = this.rainStreaks.geometry.attributes.position;
+        const arr = attr.array;
+        const count = this.rainSpeeds.length;
+        for (let i = 0; i < count; i++) {
+          const drop = this.rainSpeeds[i] * dt;
+          const idx = i * 6;
+          arr[idx + 1] -= drop;
+          arr[idx + 4] -= drop;
+          arr[idx] -= drop * 0.06;
+          arr[idx + 3] -= drop * 0.06;
+          if (arr[idx + 1] < 0.2) {
+            const rx = (Math.random() - 0.5) * 44;
+            const ry = 14 + Math.random() * 6;
+            const rz = (Math.random() - 0.5) * 42 + 4;
+            const len = 0.45 + Math.random() * 0.35;
+            arr[idx] = rx;
+            arr[idx + 1] = ry;
+            arr[idx + 2] = rz;
+            arr[idx + 3] = rx - 0.08;
+            arr[idx + 4] = ry - len;
+            arr[idx + 5] = rz + 0.04;
+          }
+        }
+        attr.needsUpdate = true;
+
+        // Thả gợn nước mưa li ti trên mặt Hồ Sen
+        this.rainRippleTimer -= dt;
+        if (this.rainRippleTimer <= 0 && this.pondGroup && this.activeZone === 'courtyard') {
+          this.rainRippleTimer = 0.28 + Math.random() * 0.25;
+          const ang = Math.random() * Math.PI * 2;
+          const rad = Math.random() * 3.1;
+          const rip = new THREE.Mesh(
+            new THREE.RingGeometry(0.08, 0.14, 20),
+            new THREE.MeshBasicMaterial({
+              color: 0xdff2ff,
+              transparent: true,
+              opacity: 0.55,
+              side: THREE.DoubleSide
+            })
+          );
+          rip.rotation.x = -Math.PI / 2;
+          rip.position.set(Math.cos(ang) * rad, 0.088, Math.sin(ang) * rad);
+          this.pondGroup.add(rip);
+          this.waterRipples.push({ mesh: rip, age: 0.35 });
+        }
+      }
+    }
   }
 
   applyUnlocks(unlockedSet) {

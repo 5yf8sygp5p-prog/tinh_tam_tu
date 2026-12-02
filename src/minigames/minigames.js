@@ -1256,11 +1256,18 @@ export class TempleEvents {
     this.group = new THREE.Group();
     this.scene.add(this.group);
 
-    this.activeEvent = null; // null | 'temptations'
+    this.activeEvent = null; // null | 'temptations' | 'audit'
     this.eventTimer = 0;
-    this.nextEventCountdown = 55 + Math.random() * 18;
+    this.nextEventCountdown = 48 + Math.random() * 16;
     this.totalTargets = 0;
     this.banishedCount = 0;
+
+    // Trạng thái sự kiện Đoàn Kiểm Toán Công Đức
+    this.auditChants = 0;
+    this.auditChantTarget = 15;
+    this.auditSweeps = 0;
+    this.auditSweepTarget = 5;
+    this.auditNpcGroup = null;
 
     this.temptations = [];
     this.bursts = [];
@@ -1270,6 +1277,14 @@ export class TempleEvents {
     this.bannerTitleEl = document.getElementById('event-banner-title');
     this.bannerDescEl = document.getElementById('event-banner-desc');
     this.bannerTimerEl = document.getElementById('event-banner-timer');
+
+    this.auditBannerEl = document.getElementById('audit-banner');
+    this.auditTimerEl = document.getElementById('audit-timer-text');
+    this.auditProgressEl = document.getElementById('audit-progress-text');
+    this.auditSettleBtn = document.getElementById('btn-audit-settle');
+    if (this.auditSettleBtn) {
+      this.auditSettleBtn.addEventListener('click', () => this.settleAuditWithMerit());
+    }
   }
 
   isEventActive() {
@@ -1280,9 +1295,103 @@ export class TempleEvents {
     return this.activeEvent === 'temptations';
   }
 
-  triggerRandomEvent() {
+  isAuditActive() {
+    return this.activeEvent === 'audit';
+  }
+
+  triggerRandomEvent(forcedType = null) {
     if (this.activeEvent) return;
-    this.startTemptationsEvent();
+    const type = forcedType || (Math.random() < 0.55 ? 'audit' : 'temptations');
+    if (type === 'audit') {
+      this.startAuditEvent();
+    } else {
+      this.startTemptationsEvent();
+    }
+  }
+
+  buildAuditorNpcMesh() {
+    const g = new THREE.Group();
+    const suitMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+    const tieMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf6cbb0, roughness: 0.5 });
+    const boardMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.65 });
+    const paperMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
+    const glassMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.78, 16), suitMat);
+    body.position.y = 0.56;
+    body.castShadow = true;
+    const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.08), shirtMat);
+    shirt.position.set(0, 0.72, 0.22);
+    const tie = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.26, 4), tieMat);
+    tie.rotation.x = Math.PI;
+    tie.position.set(0, 0.66, 0.27);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 16), skinMat);
+    head.position.y = 1.24;
+    head.castShadow = true;
+
+    // Kính cận kiểm toán + sổ kẹp chứng từ
+    [-0.1, 0.1].forEach((gx) => {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.012, 8, 16), glassMat);
+      rim.position.set(gx, 1.26, 0.31);
+      g.add(rim);
+    });
+    const clipboard = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.03), boardMat);
+    clipboard.position.set(0.28, 0.78, 0.32);
+    clipboard.rotation.set(-0.35, -0.35, 0.12);
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.34), paperMat);
+    sheet.position.set(0, 0, 0.018);
+    clipboard.add(sheet);
+
+    const badgeTex = createTemptationBubbleTexture('📋 ĐOÀN KIỂM TOÁN CÔNG ĐỨC');
+    const badge = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: badgeTex, transparent: true, depthWrite: false })
+    );
+    badge.scale.set(2.8, 0.72, 1);
+    badge.position.set(0, 2.05, 0);
+
+    g.add(body, shirt, tie, head, clipboard, badge);
+    g.position.set(2.2, 0, 2.2);
+    g.rotation.y = -0.5;
+    return g;
+  }
+
+  startAuditEvent() {
+    this.clearObjects();
+    this.activeEvent = 'audit';
+    this.eventTimer = 20.0;
+    this.auditChants = 0;
+    this.auditSweeps = 0;
+
+    this.auditNpcGroup = this.buildAuditorNpcMesh();
+    this.group.add(this.auditNpcGroup);
+
+    this.audio.playEventAlert(false);
+    this.updateBannerUI();
+    if (this.auditBannerEl) this.auditBannerEl.classList.remove('hidden');
+    this.ui.showToast('📋 ĐOÀN KIỂM TOÁN CÔNG ĐỨC TỚI CHÙA! Spam F (15 lần), Quét 5 lá hoặc Cúng Dường Giải Trình (-30 🪷) trong 20s!');
+    this.ui.setTickerAnnouncement('📋 KHẨN CẤP: Đoàn Kiểm Toán Công Đức đang soi sổ sách sân chùa — Hợp thức hóa chứng từ trong 20 giây!');
+  }
+
+  notifyAuditAction(kind, count = 1) {
+    if (this.activeEvent !== 'audit') return;
+    if (kind === 'chant') this.auditChants += count;
+    else if (kind === 'sweep') this.auditSweeps += count;
+    this.updateBannerUI();
+
+    if (this.auditChants >= this.auditChantTarget || this.auditSweeps >= this.auditSweepTarget) {
+      this.finishEvent(true);
+    }
+  }
+
+  settleAuditWithMerit() {
+    if (this.activeEvent !== 'audit') return;
+    if (!this.gameState.spendMerit(30)) {
+      this.ui.showToast('⚠️ Cần 30 🪷 Công Đức để Cúng Dường Giải Trình — hãy spam F 15 lần hoặc quét 5 lá nhé!');
+      return;
+    }
+    this.finishEvent(true, true);
   }
 
   startTemptationsEvent() {
@@ -1392,12 +1501,16 @@ export class TempleEvents {
     }
   }
 
-  finishEvent(completedFully = false) {
+  finishEvent(completedFully = false, settledByOffering = false) {
     const prevType = this.activeEvent;
     this.activeEvent = null;
+    if (this.auditNpcGroup) {
+      this.spawnGoldenBurst(new THREE.Vector3(2.2, 1.2, 2.2), 18);
+    }
     this.clearObjects();
     if (this.bannerEl) this.bannerEl.classList.add('hidden');
-    this.nextEventCountdown = 45 + Math.random() * 15; // 45–60 giây tiếp theo
+    if (this.auditBannerEl) this.auditBannerEl.classList.add('hidden');
+    this.nextEventCountdown = 48 + Math.random() * 18;
 
     if (prevType === 'temptations') {
       if (completedFully) {
@@ -1414,6 +1527,33 @@ export class TempleEvents {
       } else {
         this.ui.showToast('☁️ Cơn cám dỗ trần gian đã trôi qua, hãy giữ vững tâm an nhé!');
       }
+    } else if (prevType === 'audit') {
+      if (completedFully) {
+        this.audio.playBronzeBell(0.88);
+        const bonus = Math.round(60 * this.gameState.getTotalMultiplier());
+        this.gameState.addReward(bonus, 35, 'Hợp thức hóa chứng từ Kiểm Toán');
+        this.gameState.addTempBuff({
+          id: 'audit_clean_books',
+          label: 'Sổ Sách Minh Bạch (+25% MPS)',
+          icon: '📋',
+          duration: 35,
+          mpsBonusPct: 0.25,
+          goldenAura: true
+        });
+        const via = settledByOffering ? 'Cúng Dường Giải Trình' : 'Hoàn thành công phu';
+        this.ui.showToast(`📋 KIỂM TOÁN ĐẠT CHUẨN (${via})! Nhận +${bonus} 🪷 & Buff Sổ Sách Minh Bạch (+25% MPS trong 35s)!`);
+        this.ui.setTickerAnnouncement('📋 Sổ sách Tịnh Tâm Tự minh bạch 100%! Đoàn Kiểm Toán gật gù khen ngợi và cấp chứng nhận +25% MPS!');
+      } else {
+        this.audio.playEventAlert(false);
+        this.gameState.addTempBuff({
+          id: 'audit_suspended',
+          label: 'Bị Treo Giò Thanh Thản (-30% Tâm Tĩnh XP)',
+          icon: '⚖️',
+          duration: 20,
+          xpMult: 0.7
+        });
+        this.ui.showToast('⚖️ Hết giờ giải trình Kiểm Toán! Dính debuff "Bị Treo Giò Thanh Thản" (-30% Tâm Tĩnh XP trong 20s)!');
+      }
     }
   }
 
@@ -1424,16 +1564,28 @@ export class TempleEvents {
       t.sprite.material.dispose();
     });
     this.temptations = [];
+    if (this.auditNpcGroup) {
+      this.group.remove(this.auditNpcGroup);
+      this.auditNpcGroup = null;
+    }
   }
 
   updateBannerUI() {
-    if (!this.bannerEl || !this.activeEvent) return;
-    if (this.activeEvent === 'temptations') {
+    if (!this.activeEvent) return;
+    if (this.activeEvent === 'temptations' && this.bannerEl) {
       this.bannerIconEl.textContent = '🧋';
       this.bannerTitleEl.textContent = 'Kiếp Nạn: Cám Dỗ Trần Gian!';
       this.bannerDescEl.textContent = `Nhấn SPACE để Tịnh Tâm xua tan cám dỗ (${this.banishedCount}/${this.totalTargets}) → Nhận x2 Công Đức!`;
+      this.bannerTimerEl.textContent = `${Math.max(0, this.eventTimer).toFixed(1)}s`;
+    } else if (this.activeEvent === 'audit' && this.auditBannerEl) {
+      if (this.auditTimerEl) this.auditTimerEl.textContent = `${Math.max(0, this.eventTimer).toFixed(1)}s`;
+      if (this.auditProgressEl) {
+        this.auditProgressEl.textContent = `Spam F Vái Lạy: ${this.auditChants}/${this.auditChantTarget}  •  Hoặc Quét Lá: ${this.auditSweeps}/${this.auditSweepTarget}`;
+      }
+      if (this.auditSettleBtn) {
+        this.auditSettleBtn.disabled = this.gameState.merit < 30;
+      }
     }
-    this.bannerTimerEl.textContent = `${Math.max(0, this.eventTimer).toFixed(1)}s`;
   }
 
   update(dt, playerPos, canTriggerNewEvent = true) {
@@ -1481,6 +1633,10 @@ export class TempleEvents {
         const ty = playerPos.y + 1.85 + Math.sin(t.bobPhase) * 0.25;
         t.sprite.position.lerp(new THREE.Vector3(tx, ty, tz), Math.min(1, dt * 3.5));
       }
+    } else if (this.activeEvent === 'audit' && this.auditNpcGroup) {
+      this.auditNpcGroup.position.y = Math.abs(Math.sin(this.eventTimer * 5.2)) * 0.06;
+      const angle = Math.atan2(playerPos.x - this.auditNpcGroup.position.x, playerPos.z - this.auditNpcGroup.position.z);
+      this.auditNpcGroup.rotation.y = angle;
     }
 
     if (this.eventTimer <= 0) {

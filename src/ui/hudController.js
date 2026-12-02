@@ -75,6 +75,9 @@ export class PhotoMode {
       btn.addEventListener('click', () => {
         const mode = btn.dataset.time;
         this.world.setTimeMode(mode);
+        if (this.audio && this.audio.setRainAmbience) {
+          this.audio.setRainAmbience(mode === 'rain');
+        }
         this.timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
         if (this.ui && this.ui.syncTimeButton) this.ui.syncTimeButton(mode);
       });
@@ -342,7 +345,12 @@ export class UIManager {
         this.renderLiveTimers();
         return;
       }
-      this.renderAll();
+      if (event && event.type === 'passive_update') {
+        this.renderPassiveNumbers();
+        return;
+      }
+      const skipModalRebuild = Boolean(event && (event.type === 'reward' || event.type === 'quest_progress'));
+      this.renderAll(skipModalRebuild);
       this.handleStateEvent(event);
     });
   }
@@ -952,12 +960,63 @@ export class UIManager {
       dawn: '🌅 Bình Minh',
       sunset: '🌇 Hoàng Hôn',
       night: '🌕 Đêm Trăng',
+      rain: '🌧️ Mưa Nhẹ',
       auto: '🔄 Chu Kỳ'
     };
     this.timeBtnLabelEl.textContent = labels[mode] || '🌇 Hoàng Hôn';
   }
 
-  renderAll() {
+  // Cập nhật nhanh các con số Công Đức / Tâm Tĩnh / MPS khi chạy tự động — TUYỆT ĐỐI KHÔNG xóa DOM modal đang mở để bấm nút Cửa Hàng & Cúng Dường luôn mượt 100%!
+  renderPassiveNumbers() {
+    const rank = this.gameState.getCurrentRankInfo();
+    const pos = this.gameState.getPlayerLeaderboardRank();
+    const mps = Math.round(this.gameState.getMeritPerSecond() * this.gameState.getTotalMultiplier());
+    const meritStr = `${Math.floor(this.gameState.merit).toLocaleString('vi-VN')}`;
+    const xpStr = `${Math.floor(this.gameState.zenXp).toLocaleString('vi-VN')}`;
+
+    this.rankTitleEl.textContent = rank.title;
+    this.hudRankPosEl.textContent = `Hạng #${pos}`;
+    this.xpFillEl.style.width = `${rank.progressPct.toFixed(1)}%`;
+    this.xpTextEl.textContent = rank.nextTitle
+      ? `${Math.floor(this.gameState.zenXp)} / ${rank.nextMinXp}`
+      : `${Math.floor(this.gameState.zenXp)} (Viên Mãn)`;
+    this.hudMpsEl.textContent = `+${mps}`;
+    this.meritEl.textContent = meritStr;
+
+    this.shopBadgeEl.classList.toggle('hidden', !this.gameState.canAffordAnyShopItem());
+    this.farmBadgeEl.classList.toggle('hidden', !this.gameState.canAffordAnyFarmUpgrade());
+
+    if (this.shopBalanceEl && !this.shopModalEl.classList.contains('hidden')) {
+      this.shopBalanceEl.textContent = `🪷 ${meritStr}`;
+      this.shopGridEl.querySelectorAll('button[data-shop-cost]').forEach((btn) => {
+        const cost = Number(btn.dataset.shopCost || 0);
+        btn.disabled = this.gameState.merit < cost;
+      });
+    }
+    if (this.offeringModalEl && !this.offeringModalEl.classList.contains('hidden')) {
+      if (this.offeringMeritEl) this.offeringMeritEl.textContent = `🪷 ${meritStr}`;
+      if (this.offeringXpEl) this.offeringXpEl.textContent = xpStr;
+      this.offeringGridEl.querySelectorAll('button[data-offer-cost]').forEach((btn) => {
+        const cost = Number(btn.dataset.offerCost || 0);
+        btn.disabled = this.gameState.merit < cost;
+      });
+    }
+    if (this.marketModalEl && !this.marketModalEl.classList.contains('hidden')) {
+      if (this.marketMeritEl) this.marketMeritEl.textContent = `🪷 ${meritStr}`;
+      if (this.marketHerbEl) this.marketHerbEl.textContent = `🌿 ${this.gameState.herbs || 0}`;
+    }
+    if (!this.leaderboardModalEl.classList.contains('hidden')) {
+      if (this.boardTotalMeritEl) {
+        this.boardTotalMeritEl.textContent = Math.floor(this.gameState.totalMerit).toLocaleString('vi-VN');
+      }
+      if (this.farmBalanceEl) this.farmBalanceEl.textContent = `🪷 ${meritStr}`;
+      if (this.farmMpsSummaryEl) this.farmMpsSummaryEl.textContent = `+${mps} 🪷/giây`;
+    }
+
+    this.renderLiveTimers();
+  }
+
+  renderAll(skipModalRebuild = false) {
     const rank = this.gameState.getCurrentRankInfo();
     const pos = this.gameState.getPlayerLeaderboardRank();
     const mps = Math.round(this.gameState.getMeritPerSecond() * this.gameState.getTotalMultiplier());
@@ -1005,6 +1064,11 @@ export class UIManager {
     this.newDayBtn.classList.toggle('hidden', !this.gameState.areAllQuestsCompleted());
     this.shopBadgeEl.classList.toggle('hidden', !this.gameState.canAffordAnyShopItem());
     this.farmBadgeEl.classList.toggle('hidden', !this.gameState.canAffordAnyFarmUpgrade());
+
+    if (skipModalRebuild) {
+      this.renderPassiveNumbers();
+      return;
+    }
 
     if (!this.shopModalEl.classList.contains('hidden')) {
       this.renderShopItems();
@@ -1535,7 +1599,7 @@ export class UIManager {
             <div class="shop-desc">${pkg.desc}</div>
           </div>
         </div>
-        <button class="btn-buy-upgrade" ${!canAfford ? 'disabled' : ''}>
+        <button class="btn-buy-upgrade" data-offer-cost="${pkg.cost}" ${!canAfford ? 'disabled' : ''}>
           🪙 Cúng Dường • ${pkg.cost.toLocaleString('vi-VN')} 🪷
         </button>
       `;
@@ -1712,7 +1776,7 @@ export class UIManager {
             <div class="shop-desc">${item.desc}</div>
           </div>
         </div>
-        <button class="${btnClass}" ${disabledAttr}>${btnText}</button>
+        <button class="${btnClass}" ${!unlocked ? `data-shop-cost="${item.cost}"` : ''} ${disabledAttr}>${btnText}</button>
       `;
 
       const btn = card.querySelector('button');

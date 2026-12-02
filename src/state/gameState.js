@@ -517,12 +517,22 @@ export class GameState {
       remaining: buffConfig.duration || 25,
       meritMult: buffConfig.meritMult || 1,
       chantMult: buffConfig.chantMult || 1,
+      mpsBonusPct: buffConfig.mpsBonusPct || 0,
+      xpMult: typeof buffConfig.xpMult === 'number' ? buffConfig.xpMult : 1,
       autoSweep: Boolean(buffConfig.autoSweep),
       goldenAura: Boolean(buffConfig.goldenAura)
     };
     if (idx >= 0) this.activeBuffs[idx] = entry;
     else this.activeBuffs.push(entry);
     this.emit({ type: 'buff_change', buff: entry });
+  }
+
+  getXpBuffMultiplier() {
+    let m = 1;
+    this.activeBuffs.forEach((b) => {
+      if (b.remaining > 0 && typeof b.xpMult === 'number' && b.xpMult !== 1) m *= b.xpMult;
+    });
+    return m;
   }
 
   hasAutoSweepBuff() {
@@ -603,7 +613,11 @@ export class GameState {
     FARM_UPGRADES.forEach((u) => {
       baseRate += (this.farmLevels[u.id] || 0) * u.perSecBonus;
     });
-    return baseRate;
+    let mpsPctBonus = 0;
+    this.activeBuffs.forEach((b) => {
+      if (b.remaining > 0 && b.mpsBonusPct > 0) mpsPctBonus += b.mpsBonusPct;
+    });
+    return baseRate * (1 + mpsPctBonus);
   }
 
   getFarmLevel(id) {
@@ -683,7 +697,7 @@ export class GameState {
 
   addReward(meritDelta = 0, xpDelta = 0, reason = '', silent = false) {
     const prevRank = this.getCurrentRankInfo().index;
-    const xpScaled = xpDelta * this.getPrestigeMultiplier();
+    const xpScaled = xpDelta * this.getPrestigeMultiplier() * this.getXpBuffMultiplier();
     this.merit += meritDelta;
     this.totalMerit += meritDelta;
     this.zenXp += xpScaled;
@@ -865,7 +879,11 @@ export class GameState {
     }
 
     if (dataChanged) {
-      this.emit({ type: 'passive_update' });
+      this.passiveEmitAccum = (this.passiveEmitAccum || 0) + dt;
+      if (this.passiveEmitAccum >= 0.25) {
+        this.passiveEmitAccum = 0;
+        this.emit({ type: 'passive_update' });
+      }
     } else if (timerChanged) {
       this.uiTickAccum += dt;
       if (this.uiTickAccum >= 0.12) {

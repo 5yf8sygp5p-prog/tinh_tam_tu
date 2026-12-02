@@ -26,6 +26,11 @@ export class AudioSystem {
     this.breathOsc = null;
     this.breathSubOsc = null;
     this.breathGain = null;
+
+    // Tiếng mưa rơi nhẹ êm dịu (procedural pink/brown noise) cho chế độ Mưa Nhẹ
+    this.rainActive = false;
+    this.rainSource = null;
+    this.rainGain = null;
   }
 
   init() {
@@ -202,6 +207,63 @@ export class AudioSystem {
       } catch (_) {}
     }
     return this.musicEnabled;
+  }
+
+  // Âm thanh mưa rơi nhẹ tổng hợp từ pink/brown noise êm dịu, hòa quyện cùng nhạc thiền
+  setRainAmbience(active) {
+    this.rainActive = Boolean(active);
+    if (!this.ctx) {
+      if (!this.rainActive) return;
+      this.init();
+    }
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    if (this.rainActive) {
+      if (!this.rainSource) {
+        const sr = this.ctx.sampleRate;
+        const len = Math.floor(sr * 3.0);
+        const buf = this.ctx.createBuffer(1, len, sr);
+        const data = buf.getChannelData(0);
+        // Bộ lọc pink-brown ấm tai cho tiếng mưa rơi tí tách đều êm
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+          b6 = white * 0.115926;
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+
+        const lowpass = this.ctx.createBiquadFilter();
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = 980;
+
+        const highpass = this.ctx.createBiquadFilter();
+        highpass.type = 'highpass';
+        highpass.frequency.value = 180;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+
+        src.connect(highpass).connect(lowpass).connect(gain).connect(this.masterGain);
+        src.start(now);
+        this.rainSource = src;
+        this.rainGain = gain;
+      }
+      if (this.rainGain) {
+        this.rainGain.gain.setTargetAtTime(0.24, now, 0.45);
+      }
+    } else if (this.rainGain) {
+      this.rainGain.gain.setTargetAtTime(0.0001, now, 0.35);
+    }
   }
 
   // Không còn nhạc tổng hợp nền — nhạc nền phát trực tiếp từ YouTube XruAFFeOwY8

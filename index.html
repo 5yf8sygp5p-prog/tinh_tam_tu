@@ -149,6 +149,18 @@
           <span class="challenge-score">Sóng Phật Quang: <strong id="deadline-hits">0</strong> • <strong id="deadline-merit">+0</strong> 🪷</span>
         </div>
       </div>
+
+      <!-- Đoàn Kiểm Toán Công Đức Urgent Parchment Banner -->
+      <div id="audit-banner" class="audit-banner glass-panel hidden">
+        <div class="audit-banner-top">
+          <span>📋 <strong>ĐOÀN KIỂM TOÁN CÔNG ĐỨC — HỢP THỨC HÓA CHỨNG TỪ!</strong></span>
+          <span class="audit-timer-pill">⏱ <strong id="audit-timer-text">20.0s</strong></span>
+        </div>
+        <div class="audit-banner-bottom">
+          <span id="audit-progress-text" class="audit-progress-text">Spam F Vái Lạy: 0/15 • Hoặc Quét Lá: 0/5</span>
+          <button id="btn-audit-settle" type="button" class="btn-audit-settle">🪙 Cúng Dường Giải Trình (-30 🪷)</button>
+        </div>
+      </div>
     </div>
 
     <!-- Active Temporary Buffs Strip -->
@@ -594,6 +606,7 @@
         <button class="photo-pill-btn photo-time-btn" data-time="dawn">🌅 Bình Minh</button>
         <button class="photo-pill-btn photo-time-btn active" data-time="sunset">🌇 Hoàng Hôn</button>
         <button class="photo-pill-btn photo-time-btn" data-time="night">🌕 Đêm Trăng</button>
+        <button class="photo-pill-btn photo-time-btn" data-time="rain">🌧️ Mưa Nhẹ</button>
       </div>
       <div class="photo-toolbar-actions">
         <button id="btn-photo-capture" class="btn-primary-zen small-zen-btn">📸 Chụp &amp; Đóng Dấu Ấn</button>
@@ -749,29 +762,29 @@
         <div class="help-item">
           <span class="help-emoji">🧹</span>
           <div>
-            <h4>1. Quét Sân Chùa (Thao tác thủ công)</h4>
-            <p>Bước tới gần các cụm lá vàng rồi nhấn <kbd>Space</kbd> để vung chổi tre quét lá. Chổi sẽ chỉ quét khi bạn chủ động bấm!</p>
+            <h4>1. Quét Sân Chùa (Phím B + Space)</h4>
+            <p>Nhấn phím <kbd>B</kbd> (hoặc nút <strong>Chổi</strong> trên thanh công cụ) để rút/cất chổi tre. Khi đang cầm chổi, bước tới gần lá vàng và nhấn <kbd>Space</kbd> để vung chổi quét sạch lá!</p>
           </div>
         </div>
         <div class="help-item">
-          <span class="help-emoji">🔔</span>
+          <span class="help-emoji">🙏</span>
           <div>
-            <h4>2. Gõ Mõ Tụng Kinh &amp; Thỉnh Đại Hồng Chung</h4>
-            <p>Bước lên hiên <strong>Chánh Điện</strong> (bàn Mõ) hoặc <strong>Gác Chuông</strong> bên phải và nhấn <kbd>Space</kbd> đúng nhịp vòng sáng hội tụ.</p>
+            <h4>2. Vái Lạy Cầu Độ &amp; Spam Phím F</h4>
+            <p>Tới trước bàn thờ <strong>Siêu Nhân Kinh Tế (Phật Ultraman)</strong> trong Chánh Điện nhấn <kbd>Space</kbd> để cúi lạy nhận Buff Kinh Tế. Bạn có thể spam <kbd>F</kbd> bất cứ lúc nào (kể cả khi đang cúi lạy!) để farm Công Đức (+25% tại Chánh Điện) và kích hoạt <strong>Thanh Nhất Tâm x3</strong>.</p>
           </div>
         </div>
         <div class="help-item">
-          <span class="help-emoji">🪷</span>
+          <span class="help-emoji">⛰️</span>
           <div>
-            <h4>3. Ngồi Thiền Bên Hồ Sen</h4>
-            <p>Tới chiếu <strong>Bồ Đoàn</strong> bên Hồ Sen và nhấn <kbd>Space</kbd>. Giữ/thả nhịp nhàng theo vòng hơi thở để xua tan mây tạp niệm.</p>
+            <h4>3. Hành Hương Đa Khu Vực &amp; Hoạt Động Sân Chùa</h4>
+            <p>Khám phá <strong>Sân Chùa</strong> (Hòm Công Đức, Bàn Thư Pháp Sinh Viên Kinh Tế, Hồ Cá Koi &amp; Thả Hoa Đăng, Gác Chuông, Trà Thất), lên <strong>Đường Leo Núi</strong> hái Thảo Dược &amp; Ngồi Thiền Đỉnh Núi, xuống <strong>Chợ Chay &amp; Bếp Chay</strong> tự tay nấu ăn / đổi Pháp Khí, và bấm <strong>Thăm Chùa</strong> ghé thăm bạn bè để Thắp Hương &amp; Quét Lá Giúp!</p>
           </div>
         </div>
         <div class="help-item">
-          <span class="help-emoji">🏆</span>
+          <span class="help-emoji">📋</span>
           <div>
-            <h4>4. Farm Công Đức &amp; Thách Đấu Bạn Bè</h4>
-            <p>Bấm liên tục phím <kbd>F</kbd> hoặc nút <strong>Gõ Mõ Niệm Phật</strong> để kích hoạt <strong>Nhất Tâm x3</strong>, mở <strong>Đua 30s (x2)</strong>, nâng cấp Hoa Sen / Đèn Dầu / Mời Đồng Tu 3D và copy link thách đấu bạn bè vượt điểm trên Bảng Vàng!</p>
+            <h4>4. Đoàn Kiểm Toán Công Đức &amp; Thời Tiết Mưa Nhẹ</h4>
+            <p>Khi <strong>Đoàn Kiểm Toán Công Đức</strong> bất ngờ kiểm tra sổ sách (20s), hãy spam <kbd>F</kbd> 15 lần, quét 5 lá hoặc bấm <em>Cúng Dường Giải Trình (-30 🪷)</em> để nhận Buff <strong>+25% MPS</strong>! Đừng quên bấm nút thời tiết chuyển sang <strong>🌧️ Mưa Nhẹ &amp; Trăng Sao</strong> cực chill nhé.</p>
           </div>
         </div>
       </div>

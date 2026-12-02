@@ -30,7 +30,7 @@ function lerpAngle(a, b, t) {
   return a + diff * t;
 }
 
-const TIME_MODES_ORDER = ['sunset', 'night', 'dawn', 'auto'];
+const TIME_MODES_ORDER = ['sunset', 'night', 'rain', 'dawn', 'auto'];
 
 class TempleGameApp {
   constructor() {
@@ -349,11 +349,13 @@ class TempleGameApp {
     const idx = TIME_MODES_ORDER.indexOf(this.world.timeMode);
     const nextMode = TIME_MODES_ORDER[(idx + 1) % TIME_MODES_ORDER.length];
     this.world.setTimeMode(nextMode);
+    this.audio.setRainAmbience(nextMode === 'rain');
     this.ui.syncTimeButton(nextMode);
     this.audio.playWindChime(false);
     const desc = {
       sunset: '🌇 Đã chuyển sang Hoàng Hôn ấm áp',
       night: '🌕 Đêm Trăng Rằm! Đèn đá, hoa đăng hồ sen & đom đóm đã tự thắp sáng',
+      rain: '🌧️ Mưa Rơi Nhẹ & Trăng Sao! Tiếng mưa êm dịu hòa quyện cùng nhạc thiền & gợn nước Hồ Sen',
       dawn: '🌅 Bình Minh rạng rỡ trên sân chùa Tịnh Tâm Tự',
       auto: '🔄 Bật chu kỳ Ngày / Đêm chuyển đổi tự nhiên'
     };
@@ -617,6 +619,9 @@ class TempleGameApp {
     const isBowingOrAtAltar = this.monk.isBowing() || nearEconAltar;
 
     const gained = this.gameState.performQuickChant(onVeranda, isBowingOrAtAltar);
+    if (this.templeEvents && this.templeEvents.isAuditActive()) {
+      this.templeEvents.notifyAuditAction('chant', 1);
+    }
 
     this.audio.playWoodenFish(0.95 + Math.random() * 0.14, 'perfect');
     this.monk.triggerQuickBow();
@@ -899,7 +904,10 @@ class TempleGameApp {
     }
     this.monk.triggerSweepSwing();
     if (this.world.activeZone === 'courtyard') {
-      this.sweepingGame.performSweep(this.playerPos, this.monk.group.rotation.y);
+      const swept = this.sweepingGame.performSweep(this.playerPos, this.monk.group.rotation.y);
+      if (swept > 0 && this.templeEvents && this.templeEvents.isAuditActive()) {
+        this.templeEvents.notifyAuditAction('sweep', swept);
+      }
     } else {
       this.audio.playBroomSweep();
     }
