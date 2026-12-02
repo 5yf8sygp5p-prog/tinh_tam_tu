@@ -1,74 +1,87 @@
-# 🪷 Tịnh Tâm Tự — Game Tu Chùa 3D (Vite + Three.js)
+# 🪷 Tịnh Tâm Tự — 3D Buddhist Temple & Economics-Student Zen Simulator
 
-Trải nghiệm tu tập 3D thư giãn kết hợp đua top Công Đức cực cuốn: hóa thân thành **Chú Tiểu Chibi** mặc áo cà sa Đường Tăng đỏ chần chỉ vàng, khám phá sân chùa cổ kính, leo núi hái thảo dược, nấu món chay và vái lạy trước bàn thờ **Phật Ultraman Kim Thân ("要永远相信光")**!
+> A cozy, humorous 3D web game built with **Vite + Vanilla JavaScript + Three.js** where you play as a **Chibi Novice Monk** in a traditional crimson-and-gold robe, cultivate Merit Points (*Công Đức*), explore an expanded multi-zone temple complex, cook vegetarian dishes, write Economics-themed calligraphy, and pray to the **Golden Ultraman Buddha** for clean regression models and A+ grades.
 
----
-
-## ✨ Tính năng nổi bật
-
-### 🏯 1. Thế giới 3D Đa Khu Vực (60fps với `InstancedMesh`)
-- **🏯 Sân Chùa Chính:** Chánh Điện thờ **Phật Ultraman tọa đài sen**, Hồ Sen Cá Koi, Gác Đại Hồng Chung, Trà Thất, Cây Bồ Đề Linh Thiêng, Đài Cưỡi Mây và Bia Bảng Vàng 3D.
-- **⛰️ Đường Leo Núi Hành Hương:** Bậc đá uốn lượn xuyên rừng trúc & thông núi lên Bảo Tháp đỉnh núi, thu hái **Thảo Dược Núi** (`Nhân Sâm`, `Linh Chi`, `Tuyết Liên Hoa`, `Lá Trà Cổ Thụ`) và gặp **Hành Hương Kỳ Ngộ**.
-- **🥬 Chợ Chay & Bếp Chay Cổng Chùa:** Quảng trường gỗ đèn lồng rực rỡ với sạp hàng đổi **Công Đức / Thảo Dược** lấy Món Chay, Buff, Pháp Khí (+MPS) và **Bếp Chay Lửa Hồng 3D** để tự tay nấu ăn.
-
-### 🎮 2. Hoạt động & Mini-game Đa Dạng
-- **🙏 Spam Vái Lạy Cầu Độ (`F` / `Space`):** Cúi lạy nguyên người mượt mà trước bàn thờ Phật Ultraman nhận ngẫu nhiên Buff *Phù Hộ Kinh Tế* (`Bàn Tay Vô Hình`, `Đường Cầu Dịch Phải`, `Cân Bằng Nash`, `Vượt Kiếp Kinh Tế Lượng`) và spam `F` để farm Công Đức (+25% khi vái tại Chánh Điện).
-- **🍳 Bếp Chay Nấu Ăn (Mini-game 2 bước):** Chọn công thức (`Phở Chay`, `Bánh Bao Chay`, `Lẩu Nấm Linh Chi`, `Mâm Cỗ Chay Hoàng Kim`) → thả nguyên liệu → đảo chảo canh lửa trúng vùng xanh 3 nhịp → **Thưởng Thức Ngay** hoặc **Cúng Dường Phật Ultraman (+30% 🪷)**.
-- **🧹 Quét Lá Bồ Đề (`B` + `Space`):** Chủ động rút/cất chổi tre bằng phím `B`, vung chổi quét lá vàng gom thành mô lá gọn gàng.
-- **🔔 Gõ Mõ & Thỉnh Đại Hồng Chung:** Mini-game bắt nhịp vòng sáng hội tụ.
-- **🪷 Ngồi Thiền Định Tâm:** Điều hòa hơi thở (Hít Vào / Thở Ra) xua tan mây tạp niệm.
-- **🍵 Canh Lửa Pha Trà Sen:** Giữ nhiệt độ ấm trà trong vùng chuẩn vị `78°C – 92°C`.
-- **🐟 Phóng Sinh Cá Koi & Thả Hoa Đăng:** Cho cá Koi ăn để cá lớn dần (+MPS vĩnh viễn) và viết **Lời Nguyện Hoa Đăng** thả trôi phát sáng trên hồ vào ban đêm.
-- **☁️ Cưỡi Mây Thỉnh Kinh (30s):** Bay trên Cân Đẩu Vân thu thập Kinh Sách Vàng, né mây giông & quạ đen.
-- **🔥 Xả Stress Deadline (15s) & 👹 Cảm Hóa Tâm Ma (20s):** Bắn sóng Phật Quang vàng rực và gọi mưa Ngọc Công Đức.
-- **🎋 Lắc Quẻ Tâm Linh:** Gieo quẻ Ống Xăm nhận thơ vui và Buff tạm thời.
-
-### 🏡 3. Tương tác Xã Hội & Nâng cấp Dài hạn
-- **🏡 Thăm Chùa Bạn Bè:** Nhập tên/mã hoặc chọn chùa từ Bảng Vàng để sang **Thắp Hương Chúc Phúc** & **Quét Lá Giúp**.
-- **🚶 Khách Thập Phương (12 nhân vật, 36+ lời khuyên):** Tiếp đón và mời trà sen cho *Sinh Viên Mùa Thi, Lập Trình Viên Fix Bug, Nhà Đầu Tư Bất Ổn, Tín Đồ Săn Sale...*
-- **🐾 Cửa Hàng Linh Thú & Phụ Kiện 3D:** Mèo Mướp Tam Thể, Rùa Thần Hồ Sen, Tiểu Sư Đệ quét lá tự động, Kính Râm, Chổi Hoàng Kim, Vòng Hào Quang.
-- **💎 Bế Quan Độ Kiếp (Prestige) & 🏆 Bảng Vàng Live:** Tích lũy Tâm Tĩnh đạt *Thiền Sư Viên Minh* để kết tinh **Xá Lợi (💎)** tăng hệ số Công Đức trọn đời và tạo link thách đấu bạn bè.
+🌐 **Live Demo:** [https://tinh-tam-tu.netlify.app](https://tinh-tam-tu.netlify.app)
 
 ---
 
-## ⌨️ Điều khiển cơ bản
+## ✨ Key Features
 
-| Phím | Chức năng |
+### 🏯 1. Seamless Multi-Zone 3D World (60fps with `InstancedMesh`)
+- **🏯 Grand Main Temple Courtyard (`48 × 44` Expanded Complex):**
+  - **Main Pagoda Hall (*Chánh Điện*):** Enshrines the golden seated **Ultraman Buddha** backed by a pure-Vietnamese golden scroll (*"LUÔN TIN VÀO ÁNH SÁNG"*), incense altar, wooden fish (*Mõ*), and crimson-gold **Offering Box (*Hòm Công Đức*)**.
+  - **Expanded Scenic Grounds:** Lotus Koi Pond & **Calligraphy Desk**, Great Bronze Bell Pavilion, Lotus Tea Pavilion, Sacred Bodhi Tree, Cloud Flight Gate, 5-tier **Wisdom Pagoda (*Bảo Tháp Trí Tuệ*)**, Zen Stone Garden, twin Stele Boards (*Bảng Vàng* & *Bia Công Đức*), and Tam Quan Gate.
+  - **Dynamic Day/Night Lighting:** Switch freely between *Sunset*, *Full Moon Night* (glowing stone lanterns, floating wish lanterns & fireflies), *Dawn*, and *Auto Cycle* with `UnrealBloomPass` + `RoomEnvironment` PBR lighting.
+- **⛰️ Mountain Pilgrimage Trail (*Đường Leo Núi*):**
+  - Winding stone staircase ascending a misty ridge lined with instanced bamboo groves, pines, and prayer flags.
+  - Harvest **Wild Mountain Herbs** (*Ginseng, Lingzhi, Snow Lotus, Ancient Tea Leaves*), trigger random **Pilgrimage Encounters**, and reach the summit shrine for **Summit Meditation & Sutra Enlightenment**.
+- **🥬 Vegetarian Market & Cooking Plaza (*Chợ Chay*):**
+  - Bustling lantern-lit wooden market with animated vendors, shoppers, and steaming food stalls.
+  - Spend Merit Points or harvested Mountain Herbs on delicacies, buffs, and permanent relics (`+MPS`), or step into the **Vegetarian Kitchen** to cook dishes yourself.
+
+### 🎮 2. Activities & Mini-Games
+- **🙏 Worship & Bow-Spamming (`F` / `Space`):** Perform smooth full-body bows before the Golden Ultraman Buddha altar to earn randomized **Economics Blessings** (*Invisible Hand*, *Rightward Demand Shift*, *Nash Equilibrium*, *Econometrics Survival*) and spam `F` to farm Merit (`+25%` bonus while bowing at the altar).
+- **🪙 Temple Offering Box (*Cúng Dường*):** Donate Merit across 4 offering tiers (*Fresh Lotus Flowers*, *Wisdom Oil Lamps*, *Monastic Vegetarian Feast*, *Grand Temple Restoration*) for instant Zen XP, strong buffs, and permanent Merit/second (`+MPS`).
+- **🖌️ Economics-Student Calligraphy Desk (*Bàn Thư Pháp Bên Hồ Sen*):** Paint 10 four-word Vietnamese Economics scrolls (*Tâm Tịnh Qua Môn*, *Bất Đa Cộng Tuyến*, *Nợ Có Bằng Nhau*, *Cung Cầu Cân Bằng*, *Dòng Tiền Dương Mãi*, *Cân Bằng Nash Đạt*, *Học Bổng Toàn Phần*, *Lãi Kép Tri Thức*, *Tăng Trưởng Bền Vững*, *Định Giá Chuẩn Xác*).
+- **🍳 Vegetarian Cooking Mini-Game (2 Stages):** Pick a recipe (*Mushroom Pho, Steamed Bun, Lingzhi Hotpot, Golden Feast*) → add ingredients → time 3 wok-stir hits in the green heat zone → **Enjoy Now** or **Offer to Ultraman Buddha (`+30%` Merit)**.
+- **🧹 Manual Leaf Sweeping (`B` + `Space`):** Equip/unequip the bamboo broom with `B`, swing with `Space` to sweep fallen Bodhi leaves into clean golden sparkles.
+- **🔔 Rhythm Chanting & Bell Ringing:** Time `Space` or clicks to the converging light ring at the Wooden Fish or Great Bronze Bell.
+- **⛰️ Summit Zen Meditation:** Synchronize inhale/exhale breathing on the mountain peak to dissolve Economics-student intrusive thoughts.
+- **🍵 Lotus Tea Brewing:** Control stove heat within the `78°C – 92°C` sweet spot to brew fragrant Lotus Tea for visiting pilgrims.
+- **🐟 Koi Pond Feeding & Floating Wish Lanterns:** Feed Koi to grow them (`+MPS`) and release glowing lanterns carrying custom wishes at night.
+- **☁️ Cloud Flight (30s):** Ride a golden Nimbus cloud collecting sutras while dodging storm clouds and crows.
+- **🔥 15s Deadline Stress Burst & 👻 Boss Battle (*Vô Diện Uống Trà Sữa*):** Unleash golden shockwaves and purify the cute-spooky boba-drinking No-Face Inner Demon with radiant light orbs.
+
+### 🏡 3. Social Visits, Economics Pilgrims & Progression
+- **🏡 Friend Temple Visits (*Thăm Chùa Bạn Bè*):** Visit any rival on the leaderboard or enter a friend's name/code to light blessing incense or help sweep their courtyard for daily Merit rewards.
+- **🎓 Economics-Student Pilgrims & Wisdom:** Counsel 10 relatable Economics-student archetypes (*Econometrics/Stata, Accounting Balance Sheet, Corporate Finance NPV/IRR, Microeconomics Opportunity Cost, Macroeconomics IS-LM, Marketing KPI/Nash Team, Thesis Panel Data, F0 Investor, Internship Hunter, Pareto 80/20 Exam Crammer*).
+- **🏪 3D Shop (16 Unlockables):**
+  - **Companions & Helpers:** *Conical-Hat Junior Monk* (AI auto-sweeper) and *Golden Baby Dragon* (`+40%` bow Merit & `+20 MPS`).
+  - **3D Monk Accessories:** *Zen Sunglasses, Golden Broom, Golden Halo, Tang Monk Crown, Nine-Ring Staff, Orbiting Jade Orbs*.
+  - **3D Temple Architecture:** *Royal Koi School, Lanterns, Bronze Incense Burner, Wish Ribbons, Twin Stone Lions, Golden Lotus Fountain, Twin Cherry Blossom Trees, Roof Dharma Wheel Halo*.
+- **💎 Prestige (*Bế Quan Độ Kiếp*) & 🏆 Live Leaderboard:** Reach *Thiền Sư Viên Minh* rank to crystallize permanent **Sarira Relics (`💎`)** for lifetime multipliers and copy shareable friend-challenge links.
+
+---
+
+## ⌨️ Controls
+
+| Key / Input | Action |
 | :--- | :--- |
-| `W A S D` / `↑ ↓ ← →` | Di chuyển chú tiểu |
-| `Kéo chuột` / `Cuộn chuột` | Xoay camera & Zoom gần/xa |
-| `F` | Spam Vái Lạy Cầu Độ (farm Công Đức liên tục) |
-| `B` | Rút / Cất chổi tre |
-| `Space` | Quét lá (khi đang cầm chổi) / Tương tác trạm, hái thảo dược, vái lạy |
-| `V` | Chuyển góc nhìn Thứ 3 / Thứ 1 |
-| `ESC` | Đóng bảng / Thoát mini-game |
+| `W A S D` / `Arrow Keys` | Move the monk |
+| `Mouse Drag` / `Scroll` | Orbit camera & zoom in/out |
+| `F` | Spam full-body bow to farm Merit Points |
+| `B` | Equip / unequip bamboo broom |
+| `Space` | Sweep leaves (when broom equipped) / interact with shrines, herbs, NPCs & mini-games |
+| `V` | Toggle Third-Person / First-Person view |
+| `ESC` | Close active modal or exit mini-game |
 
 ---
 
-## 📁 Cấu trúc thư mục
+## 📁 Project Structure
 
 ```text
 tinh-tam-tu-vite/
 ├── public/
-│   └── monk-portrait.jpg      # Ảnh chân dung chú tiểu 3D
+│   └── monk-portrait.jpg      # 3D Chibi monk portrait asset
 ├── src/
 │   ├── audio/
-│   │   └── soundEngine.js     # Nhạc nền YouTube (XruAFFeOwY8) + Web Audio SFX
+│   │   └── soundEngine.js     # YouTube ambient BGM + Web Audio procedural SFX
 │   ├── config/
-│   │   └── gameData.js        # Pháp Vị, Shop, Chợ Chay, Công thức nấu ăn, Thành Tựu, Quẻ Xăm, NPC
+│   │   └── gameData.js        # Ranks, Shop, Offerings, Calligraphy, Recipes, Economics NPCs & quotes
 │   ├── minigames/
-│   │   └── minigames.js       # Quét Lá, Gõ Mõ/Chuông, Thiền, Pha Trà, Cưỡi Mây, Sự Kiện, Lắc Quẻ
+│   │   └── minigames.js       # Sweeping, Rhythm, Meditation, Tea, Cloud Flight & Temptation Events
 │   ├── scene/
-│   │   ├── character.js       # ChibiMonk (áo cà sa Đường Tăng), Linh Thú 3D, Khách Thập Phương, Boss
-│   │   ├── templeWorld.js     # Render pipeline (UnrealBloom), Sân Chùa, Leo Núi, Chợ Chay & Bếp Chay
-│   │   └── textures.js        # Procedural canvas textures (Cà sa gấm đỏ, Cuộn tranh Ultraman, Hồ sen, Sky)
+│   │   ├── character.js       # ChibiMonk, 3D Accessories, Junior Monk AI, Golden Dragon, Pilgrims & Boss
+│   │   ├── templeWorld.js     # Three.js PBR + Bloom pipeline, Expanded Courtyard, Mountain & Market zones
+│   │   └── textures.js        # Procedural CanvasTextures (Kasaya brocade, Ultraman scroll, Pond, Sky)
 │   ├── state/
-│   │   └── gameState.js       # State reactive + localStorage + URL rival + Friend Visit
+│   │   └── gameState.js       # Reactive state, localStorage persistence, URL rivals & Friend Visits
 │   ├── styles/
-│   │   └── main.css           # Giao diện Glassmorphism, HUD, Modals & Responsive
+│   │   └── main.css           # Glassmorphism HUD, modals, cooking/calligraphy UI & responsive layout
 │   ├── ui/
-│   │   └── hudController.js   # HUD, Bảng Vàng, Chợ Chay & Bếp Chay, Thăm Chùa, Hoa Đăng
-│   └── main.js                # Entry point & vòng lặp 60fps
+│   │   └── hudController.js   # HUD bindings, Leaderboard, Shop, Offerings, Calligraphy, Market & Visits
+│   └── main.js                # App bootstrap, input bindings & 60fps animation loop
 ├── index.html
 ├── package.json
 └── vite.config.js
@@ -76,14 +89,14 @@ tinh-tam-tu-vite/
 
 ---
 
-## 🚀 Chạy Local & Deploy
+## 🚀 Local Development & Deployment
 
 ```bash
 npm install
-npm run dev      # Chạy dev server tại http://localhost:5173
-npm run build    # Build bản production vào thư mục dist/
+npm run dev      # Start Vite dev server at http://localhost:5173
+npm run build    # Build production bundle into dist/
 ```
 
-**Deploy Netlify / Vercel:**
+### Deploy on Netlify / Vercel
 - **Build command:** `npm run build`
 - **Publish directory:** `dist`
