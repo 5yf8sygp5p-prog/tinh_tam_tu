@@ -99,9 +99,9 @@
           <span class="chip-icon">🎖️</span>
           <span>Thành Tựu</span>
         </button>
-        <button id="btn-open-fortune" class="action-chip glass-panel highlight-crimson-chip" title="Lắc Quẻ Tâm Linh (Ống Xăm)">
-          <span class="chip-icon">🎋</span>
-          <span>Lắc Quẻ</span>
+        <button id="btn-open-offering" class="action-chip glass-panel highlight-crimson-chip" title="Cúng Dường Hòm Công Đức (nhận Tâm Tĩnh, Buff & MPS vĩnh viễn)">
+          <span class="chip-icon">🪙</span>
+          <span>Cúng Dường</span>
         </button>
         <button id="btn-toggle-broom" class="action-chip glass-panel" title="Rút hoặc cất chổi tre (Phím B)">
           <span class="chip-icon">🧹</span>
@@ -241,14 +241,9 @@
           ☁️ Cưỡi Mây
         </button>
       </div>
-      <div class="farm-dock-bottom-row">
-        <button id="btn-open-remix" class="btn-remix-dock" title="Mở bàn DJ Đánh Nhạc Phật Remix (Gõ phím 1-8 đánh nhạc!)">
-          🎧 DJ Remix (M)
-        </button>
-        <button id="btn-share-challenge" class="btn-share-rival" title="Tạo link thách đấu bạn bè vượt điểm của bạn">
-          ⚔️ Thách Đấu
-        </button>
-      </div>
+      <button id="btn-share-challenge" class="btn-share-rival btn-share-full" title="Tạo link thách đấu bạn bè vượt điểm của bạn">
+        ⚔️ Thách Đấu Bạn Bè
+      </button>
     </div>
 
     <!-- Boss Battle Showdown HUD Overlay -->
@@ -295,30 +290,6 @@
         <button id="btn-sandbox-undo" class="btn-subtle">↩️ Hoàn tác</button>
         <button id="btn-sandbox-clear" class="btn-subtle">🗑️ Dọn sạch</button>
         <button id="btn-sandbox-exit" class="btn-subtle accent">✓ Xong (ESC)</button>
-      </div>
-    </div>
-
-    <!-- DJ Buddhist Remix Floating Keyboard Panel (Gõ phím 1-8 đánh Nhạc Phật Remix!) -->
-    <div id="remix-panel" class="remix-panel glass-panel hidden">
-      <div class="remix-header">
-        <div>
-          <strong>🎧 DJ NHẠC PHẬT REMIX</strong>
-          <span class="remix-sub">Bấm phím <kbd>1</kbd>–<kbd>8</kbd> hoặc chạm pad để đánh nhạc &amp; cộng Công Đức!</span>
-        </div>
-        <div class="remix-header-actions">
-          <button id="btn-remix-beat" class="btn-remix-beat">▶️ Beat Vinahouse 128 BPM</button>
-          <button id="btn-close-remix" class="mini-icon-btn" title="Đóng (ESC)">✕</button>
-        </div>
-      </div>
-      <div class="remix-pads-grid">
-        <button class="remix-pad pad-bass" data-pad="0"><kbd>1</kbd><span>🥁 Bass Drop</span></button>
-        <button class="remix-pad pad-mo" data-pad="1"><kbd>2</kbd><span>🪵 Mõ Trap</span></button>
-        <button class="remix-pad pad-bell" data-pad="2"><kbd>3</kbd><span>🔔 Chuông</span></button>
-        <button class="remix-pad pad-note" data-pad="3"><kbd>4</kbd><span>🎶 Đô (C)</span></button>
-        <button class="remix-pad pad-note" data-pad="4"><kbd>5</kbd><span>🎶 Rê (D)</span></button>
-        <button class="remix-pad pad-note" data-pad="5"><kbd>6</kbd><span>🎶 Mi (E)</span></button>
-        <button class="remix-pad pad-note" data-pad="6"><kbd>7</kbd><span>🎶 Sol (G)</span></button>
-        <button class="remix-pad pad-note" data-pad="7"><kbd>8</kbd><span>🎶 La (A)</span></button>
       </div>
     </div>
 
@@ -581,45 +552,39 @@
     </div>
   </div>
 
-  <!-- Fortune Stick Gacha Modal -->
-  <div id="fortune-modal" class="modal-backdrop hidden">
-    <div class="modal-dialog fortune-dialog glass-panel">
+  <!-- Temple Offering Box Modal (Hòm Công Đức Cúng Dường — thay thế Lắc Quẻ) -->
+  <div id="offering-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog glass-panel">
       <div class="modal-header">
         <div>
-          <h2 class="modal-title">🎋 Lắc Quẻ Tâm Linh — Ống Xăm Chùa</h2>
-          <p class="modal-subtitle">Thành tâm lắc ống xăm tre nhận lời chúc vui nhộn &amp; Buff tu tập tạm thời</p>
+          <h2 class="modal-title">🪙 Hòm Công Đức — Cúng Dường Tam Bảo</h2>
+          <p class="modal-subtitle">Gieo duyên cúng dường nhận Tâm Tĩnh thăng Pháp Vị, Buff mạnh &amp; tăng Công Đức/giây vĩnh viễn!</p>
         </div>
-        <button id="btn-close-fortune" class="mini-icon-btn" title="Đóng">✕</button>
+        <button id="btn-close-offering" class="mini-icon-btn" title="Đóng">✕</button>
       </div>
-
       <div class="modal-balance-bar">
-        <span>Công Đức hiện có: <strong id="fortune-merit-balance">🪷 65</strong></span>
-        <span>Phí thỉnh quẻ: <strong>🪷 35 / lượt</strong></span>
+        <span>Công Đức hiện có: <strong id="offering-merit-balance">🪷 65</strong></span>
+        <span>Tâm Tĩnh hiện tại: <strong id="offering-xp-balance">0</strong></span>
       </div>
+      <div id="offering-packages-grid" class="shop-items-grid"></div>
+    </div>
+  </div>
 
-      <div class="fortune-stage">
-        <div id="fortune-tube-visual" class="fortune-tube-visual" aria-hidden="true">
-          <div class="tube-sticks">
-            <span></span><span></span><span></span><span></span><span></span>
-          </div>
-          <div class="tube-body">
-            <div class="tube-label">XĂM</div>
-          </div>
+  <!-- Lotus Pond Calligraphy Modal (Bàn Thư Pháp Chép Kinh Bên Hồ Sen) -->
+  <div id="calligraphy-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog help-dialog glass-panel">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">🖌️ Bàn Thư Pháp Bên Hồ Sen</h2>
+          <p class="modal-subtitle">Nhấn nút hoặc phím <kbd>SPACE</kbd> để hạ bút vẽ từng chữ vàng lên bức liễn cầu an!</p>
         </div>
-
-        <button id="btn-shake-fortune" class="btn-primary-zen fortune-shake-btn">
-          🎋 Thành Tâm Lắc Quẻ (🪷 35 Công Đức)
-        </button>
-
-        <div id="fortune-result-card" class="fortune-result-card hidden">
-          <div class="fortune-card-top">
-            <span id="fortune-number-label" class="fortune-number">Quẻ #01</span>
-            <span id="fortune-tier-badge" class="fortune-tier-badge tier-legend">THƯỢNG THƯỢNG</span>
-          </div>
-          <h3 id="fortune-card-title" class="fortune-card-title">Tâm Tĩnh Tiền Về, Deadline Tự Tan</h3>
-          <p id="fortune-card-poem" class="fortune-card-poem"></p>
-          <div id="fortune-card-buff" class="fortune-card-buff"></div>
-        </div>
+        <button id="btn-close-calligraphy" class="mini-icon-btn" title="Đóng">✕</button>
+      </div>
+      <div class="calligraphy-scroll-box">
+        <div id="calligraphy-set-title" class="calligraphy-set-title">Tâm Tịnh Qua Môn</div>
+        <div id="calligraphy-chars-row" class="calligraphy-chars-row"></div>
+        <p id="calligraphy-meaning" class="calligraphy-meaning"></p>
+        <button id="btn-calligraphy-stroke" class="btn-primary-zen">🖌️ Hạ Bút Chữ Tiếp Theo (SPACE)</button>
       </div>
     </div>
   </div>

@@ -38,10 +38,18 @@ export const SHOP_ITEMS = [
   {
     id: 'companion_junior',
     category: 'companion',
-    name: 'Tiểu Sư Đệ Chăm Chỉ (AI 3D)',
+    name: 'Tiểu Sư Đệ Nón Lá (AI 3D)',
     emoji: '🧹',
     cost: 240,
-    desc: 'Chú tiểu sư đệ tự động dạo quanh sân chùa cầm chổi quét sạch lá vàng rơi mỗi vài giây!'
+    desc: 'Chú tiểu đội nón lá áo lam siêu năng nổ, tự động chạy lon ton khắp sân chùa vung chổi quét sạch lá vàng!'
+  },
+  {
+    id: 'companion_dragon',
+    category: 'companion',
+    name: 'Rồng Con Hoàng Kim (3D)',
+    emoji: '🐉',
+    cost: 420,
+    desc: 'Linh long vàng kim bay uốn lượn quanh chú tiểu! Tăng +40% Công Đức Vái Lạy & tự động +20 Công Đức/giây.'
   },
   {
     id: 'cool_sunglasses',
@@ -49,7 +57,7 @@ export const SHOP_ITEMS = [
     name: 'Kính Râm Thiền Sư (3D)',
     emoji: '🕶️',
     cost: 110,
-    desc: 'Cặp kính mát viền vàng siêu ngầu cho chú tiểu — cực chất khi hành hương sân chùa!'
+    desc: 'Cặp kính mát viền vàng siêu ngầu cho chú tiểu — tăng +10% Công Đức toàn chùa!'
   },
   {
     id: 'golden_broom',
@@ -65,7 +73,31 @@ export const SHOP_ITEMS = [
     name: 'Vòng Hào Quang Hoàng Kim (3D)',
     emoji: '☸️',
     cost: 220,
-    desc: 'Tỏa vầng hào quang pháp luân sen vàng xoay nhẹ rực rỡ sau lưng chú tiểu.'
+    desc: 'Tỏa vầng hào quang pháp luân sen vàng xoay nhẹ rực rỡ sau lưng chú tiểu (+15% Công Đức).'
+  },
+  {
+    id: 'tang_crown',
+    category: 'accessory',
+    name: 'Mão Tỳ Lô Đường Tăng (3D)',
+    emoji: '👑',
+    cost: 340,
+    desc: 'Chiếc mão ngũ phật đỏ-vàng rực rỡ kèm 2 dải lụa vàng chuẩn Đường Tăng (+25% toàn bộ Công Đức!).'
+  },
+  {
+    id: 'zen_staff',
+    category: 'accessory',
+    name: 'Tích Trượng Cửu Hoàn (3D)',
+    emoji: '🔱',
+    cost: 390,
+    desc: 'Pháp bảo tích trượng bạc-vàng hộ thân bên cạnh chú tiểu: +15 Công Đức/giây & +20% Công Đức!'
+  },
+  {
+    id: 'jade_rosary_aura',
+    category: 'accessory',
+    name: 'Vòng Ngọc Bích Hộ Thân (3D)',
+    emoji: '🧿',
+    cost: 480,
+    desc: '8 viên ngọc bích phát sáng xoay quanh chú tiểu — tăng +35% Công Đức mỗi cú spam Vái Lạy!'
   },
   {
     id: 'koi_fish',
@@ -73,7 +105,7 @@ export const SHOP_ITEMS = [
     name: 'Đàn Cá Koi Ngũ Sắc Hoàng Gia',
     emoji: '🐟',
     cost: 60,
-    desc: 'Thả thêm đàn cá Koi ngũ sắc rực rỡ tung tăng dưới Hồ Liên Hoa (cho ăn để cá lớn & tăng MPS!).'
+    desc: 'Thả thêm đàn cá Koi ngũ sắc rực rỡ tung tăng dưới Hồ Liên Hoa (+5 Công Đức/giây).'
   },
   {
     id: 'lanterns',
@@ -81,7 +113,7 @@ export const SHOP_ITEMS = [
     name: 'Đèn Lồng Hội An & Đèn Đá',
     emoji: '🏮',
     cost: 90,
-    desc: 'Thắp sáng hiên Chánh Điện, Gác Chuông và lối đi bằng đèn lồng lụa rực rỡ về đêm.'
+    desc: 'Thắp sáng hiên Chánh Điện, Gác Chuông và lối đi bằng đèn lồng lụa rực rỡ (+8 Công Đức/giây).'
   },
   {
     id: 'incense_burner',
@@ -89,7 +121,7 @@ export const SHOP_ITEMS = [
     name: 'Lư Hương Đồng Cửu Long',
     emoji: '⚱️',
     cost: 120,
-    desc: 'Đặt đại lư hương đồng chạm khắc giữa sân chùa với làn khói trầm bay lên thanh tịnh.'
+    desc: 'Đặt đại lư hương đồng chạm khắc giữa sân chùa với khói trầm thanh tịnh (+12 Công Đức/giây).'
   },
   {
     id: 'sacred_tree',
@@ -97,8 +129,90 @@ export const SHOP_ITEMS = [
     name: 'Dải Lụa Cầu An & Đom Đóm',
     emoji: '🎇',
     cost: 150,
-    desc: 'Treo dải lụa đỏ cầu bình an trên cành Bồ Đề và gọi thêm đom đóm lung linh quanh sân.'
+    desc: 'Treo dải lụa đỏ cầu bình an trên cành Bồ Đề và gọi thêm đom đóm lung linh (+15 Công Đức/giây).'
+  },
+  {
+    id: 'stone_lions',
+    category: 'temple',
+    name: 'Đôi Kỳ Lân Đá Trấn Cổng (3D)',
+    emoji: '🦁',
+    cost: 280,
+    desc: 'Đặt cặp Kỳ Lân đá oai nghiêm chầu hai bên bậc thềm Chánh Điện (+25 Công Đức/giây vĩnh viễn).'
+  },
+  {
+    id: 'golden_lotus_fountain',
+    category: 'temple',
+    name: 'Đài Hoa Sen Phun Nước Vàng (3D)',
+    emoji: '⛲',
+    cost: 450,
+    desc: 'Đài sen vàng phun nước trong mát giữa sân chùa, tăng +40 Công Đức/giây vĩnh viễn!'
+  },
+  {
+    id: 'cherry_blossoms',
+    category: 'temple',
+    name: 'Đôi Cây Hoa Anh Đào Sân Chùa (3D)',
+    emoji: '🌸',
+    cost: 620,
+    desc: 'Trồng 2 cây hoa anh đào nở rộ sắc hồng cực đẹp hai bên sân chùa (+50 Công Đức/giây).'
+  },
+  {
+    id: 'jade_bell_tower',
+    category: 'temple',
+    name: 'Hào Quang Đại Pháp Luân Nóc Chùa (3D)',
+    emoji: '💎',
+    cost: 950,
+    desc: 'Kết tụ đại vòng hào quang xoay rực rỡ trên nóc Chánh Điện: +80 Công Đức/giây & +20% hệ số!'
   }
+];
+
+export const OFFERING_PACKAGES = [
+  {
+    id: 'offer_flowers',
+    name: 'Dâng Hoa Sen Tươi',
+    emoji: '💐',
+    cost: 50,
+    xpGain: 45,
+    mpsBonus: 0,
+    desc: 'Gieo duyên thanh tịnh: nhận ngay +45 Tâm Tĩnh & Buff +50% Công Đức trong 25 giây!',
+    buff: { id: 'offer_flower_buff', label: 'Hương Sen Cúng Phật (+50%)', icon: '💐', duration: 25, meritMult: 1.5 }
+  },
+  {
+    id: 'offer_lamps',
+    name: 'Thắp Đèn Cúng Phật Ultraman',
+    emoji: '🕯️',
+    cost: 160,
+    xpGain: 140,
+    mpsBonus: 4,
+    desc: 'Ánh sáng trí tuệ chiếu rọi: +140 Tâm Tĩnh & tăng vĩnh viễn +4 Công Đức/giây (MPS)!',
+    buff: { id: 'offer_lamp_buff', label: 'Ánh Sáng Siêu Nhân (x2 Vái Lạy)', icon: '🕯️', duration: 30, chantMult: 2, goldenAura: true }
+  },
+  {
+    id: 'offer_feast',
+    name: 'Cúng Dường Trai Tăng',
+    emoji: '🍲',
+    cost: 360,
+    xpGain: 340,
+    mpsBonus: 8,
+    desc: 'Đãi cơm chay khắp thiền môn: +340 Tâm Tĩnh, +8 Công Đức/giây & Buff x2.5 Công Đức (30s)!',
+    buff: { id: 'offer_feast_buff', label: 'Phước Đức Trai Tăng (x2.5)', icon: '🍲', duration: 30, meritMult: 2.5, goldenAura: true }
+  },
+  {
+    id: 'offer_temple',
+    name: 'Đại Công Đức Trùng Tu Chùa',
+    emoji: '🏯',
+    cost: 850,
+    xpGain: 900,
+    mpsBonus: 18,
+    desc: 'Công đức vô lượng! Nhận +900 Tâm Tĩnh, +18 Công Đức/giây vĩnh viễn & Buff x3 Công Đức (25s)!',
+    buff: { id: 'offer_grand_buff', label: 'Đại Công Đức Xây Chùa (x3)', icon: '🏯', duration: 25, meritMult: 3, goldenAura: true }
+  }
+];
+
+export const CALLIGRAPHY_SETS = [
+  { title: 'Tâm Tịnh Qua Môn', chars: ['TÂM', 'TỊNH', 'QUA', 'MÔN'], meaning: 'Giữ lòng an định, bài khó đến mấy cũng vượt qua nhẹ nhàng!' },
+  { title: 'Đại Cát Đại Lợi', chars: ['ĐẠI', 'CÁT', 'ĐẠI', 'LỢI'], meaning: 'Phước lành viên mãn, vạn sự hanh thông tốt đẹp!' },
+  { title: 'An Nhiên Tự Tại', chars: ['AN', 'NHIÊN', 'TỰ', 'TẠI'], meaning: 'Bình thản trước sóng gió, niềm vui khởi sinh từ nội tâm!' },
+  { title: 'Từ Bi Hỷ Xả', chars: ['TỪ', 'BI', 'HỶ', 'XẢ'], meaning: 'Sống bao dung nhẹ nhõm, gieo nhân lành gặt quả ngọt!' }
 ];
 
 export const FARM_UPGRADES = [
@@ -396,13 +510,13 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'thay_boi_xem_voi',
-    title: 'Thầy Bói Xem Quẻ',
-    icon: '🎋',
-    desc: 'Lắc Quẻ Tâm Linh tổng cộng 3 lần tại Ống Xăm.',
+    title: 'Đại Thí Chủ Cúng Dường',
+    icon: '🪙',
+    desc: 'Cúng dường tại Hòm Công Đức tổng cộng 3 lần.',
     statKey: 'fortunesDrawn',
     target: 3,
-    rewardMerit: 70,
-    permBonusPct: 5
+    rewardMerit: 90,
+    permBonusPct: 6
   },
   {
     id: 'khac_tinh_tam_ma',
@@ -767,12 +881,12 @@ export const DISTRACTING_THOUGHTS = [
 ];
 
 export const TICKER_MESSAGES = [
-  '🦸 Vào Chánh Điện bấm SPACE vái lạy Siêu Nhân Kinh Tế nhận Buff Phù Hộ & spam F niệm Phật!',
-  '📊 Mô hình hồi quy không bị đa cộng tuyến là phước đức ba đời — Tâm tịnh thì tự khắc qua môn!',
-  '⛰️ Khám phá Đường Leo Núi hái Thảo Dược quý rồi mang xuống Chợ Chay đổi Pháp Khí!',
-  '🏡 Bấm nút Thăm Chùa để ghé thăm chùa bạn bè, thắp hương chúc phúc & quét lá giúp!',
-  '⚡ Thử ngay chế độ Xả Stress Deadline 15s bắn sóng vàng mưa Ngọc Công Đức khắp sân!',
-  '🐟 Phóng sinh & cho Cá Koi ăn tăng Công Đức/giây vĩnh viễn — thả Hoa Đăng viết lời nguyện về đêm!'
+  '🦸 Vào Chánh Điện spam F hoặc SPACE vái lạy Phật Ultraman Kim Thân nhận Buff Phù Hộ!',
+  '🪙 Ghé Hòm Công Đức bên trái Chánh Điện để Cúng Dường nhận Tâm Tĩnh & tăng Công Đức/giây vĩnh viễn!',
+  '🖌️ Tới Bàn Thư Pháp bên Hồ Sen chép kinh cầu an — Lên đỉnh Đường Leo Núi để Ngồi Thiền Thỉnh Kinh!',
+  '🍳 Khám phá Chợ Chay nhộn nhịp & tự tay vào Bếp Chay nấu Phở, Bánh Bao, Lẩu Nấm!',
+  '👻 Triệu hồi Tâm Ma Vô Diện Uống Trà Sữa giữa sân chùa để bắn Phật Quang cảm hóa nhận thưởng khủng!',
+  '🐾 Vào Cửa Hàng rước Doraemon, Ninja Rùa, Rồng Con Hoàng Kim, Mão Đường Tăng & Cây Hoa Anh Đào!'
 ];
 
 export function createDailyQuests() {
@@ -783,38 +897,38 @@ export function createDailyQuests() {
       icon: '🧹',
       progress: 0,
       target: 12,
-      rewardMerit: 60,
-      rewardXp: 40,
-      completed: false
-    },
-    {
-      id: 'chant_rhythm',
-      title: 'Gõ mõ / Thỉnh chuông định tâm',
-      icon: '🔔',
-      progress: 0,
-      target: 8,
-      rewardMerit: 75,
-      rewardXp: 50,
-      completed: false
-    },
-    {
-      id: 'zen_meditation',
-      title: 'Ngồi thiền điều hòa hơi thở',
-      icon: '🪷',
-      progress: 0,
-      target: 3,
-      rewardMerit: 90,
-      rewardXp: 65,
+      rewardMerit: 70,
+      rewardXp: 45,
       completed: false
     },
     {
       id: 'farm_chant',
-      title: 'Lần tràng hạt niệm Phật',
-      icon: '📿',
+      title: 'Vái lạy cầu độ tích công đức',
+      icon: '🙏',
       progress: 0,
-      target: 30,
-      rewardMerit: 80,
+      target: 25,
+      rewardMerit: 85,
       rewardXp: 55,
+      completed: false
+    },
+    {
+      id: 'offering_or_cook',
+      title: 'Cúng dường hoặc Nấu món chay',
+      icon: '🪙',
+      progress: 0,
+      target: 2,
+      rewardMerit: 110,
+      rewardXp: 70,
+      completed: false
+    },
+    {
+      id: 'mountain_zen',
+      title: 'Viết thư pháp / Leo núi hái thuốc & Thiền',
+      icon: '🖌️',
+      progress: 0,
+      target: 3,
+      rewardMerit: 120,
+      rewardXp: 80,
       completed: false
     }
   ];

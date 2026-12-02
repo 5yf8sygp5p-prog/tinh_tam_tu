@@ -2444,6 +2444,63 @@ kbd {
   background: linear-gradient(135deg, #f59e0b, #b45309);
 }
 
+/* Lotus Pond Calligraphy Mini-Game Modal */
+.calligraphy-scroll-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fff8e1, #fde68a);
+  border: 2px solid #b91c1c;
+  text-align: center;
+}
+
+.calligraphy-set-title {
+  font-family: 'Noto Serif', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #991b1b;
+}
+
+.calligraphy-chars-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+.calligraphy-char-cell {
+  height: 74px;
+  border-radius: 12px;
+  border: 2px dashed rgba(153, 27, 27, 0.35);
+  background: rgba(255, 255, 255, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Noto Serif', serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: rgba(153, 27, 27, 0.25);
+  transition: all 0.22s ease;
+}
+
+.calligraphy-char-cell.painted {
+  background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+  border: 2px solid #f59e0b;
+  color: #fef08a;
+  transform: scale(1.06);
+  box-shadow: 0 6px 16px rgba(153, 27, 27, 0.35);
+}
+
+.calligraphy-meaning {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--wood-medium);
+  min-height: 20px;
+}
+
 @media (max-width: 768px) {
   .zone-switcher-bar { top: 144px; padding: 4px 6px; }
   .zone-pill { font-size: 11px; padding: 5px 8px; }

@@ -1036,6 +1036,70 @@ export class ChibiMonk {
     this.sweepTrailMesh.position.set(0, 0.24, 0.42);
     this.sweepTrailMesh.visible = false;
     this.group.add(this.sweepTrailMesh);
+
+    // 6. Mão Tỳ Lô Đường Tăng (3D Shop Accessory)
+    this.tangCrownGroup = new THREE.Group();
+    this.tangCrownGroup.position.set(0, 0.44, 0.02);
+    this.tangCrownGroup.visible = false;
+    const crownRedMat = new THREE.MeshStandardMaterial({ color: 0xc92020, roughness: 0.42 });
+    const crownGoldMat = new THREE.MeshStandardMaterial({ color: 0xffd54f, roughness: 0.24, metalness: 0.78 });
+    const crownBand = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.24, 24), crownRedMat);
+    const crownRim = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.032, 10, 28), crownGoldMat);
+    crownRim.rotation.x = Math.PI / 2;
+    crownRim.position.y = -0.1;
+    this.tangCrownGroup.add(crownBand, crownRim);
+    for (let p = 0; p < 5; p++) {
+      const a = -0.95 + (p / 4) * 1.9;
+      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.3, 4), p % 2 === 0 ? crownGoldMat : crownRedMat);
+      petal.position.set(Math.sin(a) * 0.43, 0.14, Math.cos(a) * 0.43);
+      petal.rotation.y = a;
+      this.tangCrownGroup.add(petal);
+    }
+    const crownFlame = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.26, 8), crownGoldMat);
+    crownFlame.position.set(0, 0.24, 0);
+    this.tangCrownGroup.add(crownFlame);
+    // Hai dải lụa vàng rủ hai bên mão kiểu Đường Tăng
+    [-1, 1].forEach((side) => {
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.62, 0.02), crownGoldMat);
+      strap.position.set(side * 0.45, -0.34, 0.08);
+      this.tangCrownGroup.add(strap);
+    });
+    this.headGroup.add(this.tangCrownGroup);
+
+    // 7. Tích Trượng Cửu Hoàn Đường Tăng (3D Shop Accessory)
+    this.zenStaffGroup = new THREE.Group();
+    this.zenStaffGroup.position.set(-0.56, 1.05, 0.06);
+    this.zenStaffGroup.visible = false;
+    const staffMetalMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2, metalness: 0.88 });
+    const staffShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.028, 2.05, 12), staffMetalMat);
+    const staffCrown = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.022, 10, 20), crownGoldMat);
+    staffCrown.position.y = 1.08;
+    const staffCrown2 = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.022, 10, 20), crownGoldMat);
+    staffCrown2.rotation.y = Math.PI / 2;
+    staffCrown2.position.y = 1.08;
+    const staffTip = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.22, 8), crownGoldMat);
+    staffTip.position.y = 1.32;
+    this.zenStaffGroup.add(staffShaft, staffCrown, staffCrown2, staffTip);
+    this.bodyRoot.add(this.zenStaffGroup);
+
+    // 8. Vòng Tràng Hạt Ngọc Bích Bay Quanh Người (3D Shop Accessory)
+    this.jadeOrbGroup = new THREE.Group();
+    this.jadeOrbGroup.position.set(0, 0.95, 0);
+    this.jadeOrbGroup.visible = false;
+    const jadeMat = new THREE.MeshStandardMaterial({
+      color: 0x34d399,
+      emissive: 0x059669,
+      emissiveIntensity: 0.65,
+      roughness: 0.18,
+      metalness: 0.3
+    });
+    for (let j = 0; j < 8; j++) {
+      const a = (j / 8) * Math.PI * 2;
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 12), jadeMat);
+      orb.position.set(Math.cos(a) * 0.82, Math.sin(a * 2) * 0.12, Math.sin(a) * 0.82);
+      this.jadeOrbGroup.add(orb);
+    }
+    this.bodyRoot.add(this.jadeOrbGroup);
   }
 
   buildContactShadow() {
@@ -1097,6 +1161,18 @@ export class ChibiMonk {
     this.hasCoolSunglasses = equipped;
     if (this.sunglassesGroup) this.sunglassesGroup.visible = equipped;
     if (this.glassesGroup) this.glassesGroup.visible = !equipped;
+  }
+
+  setTangCrown(equipped) {
+    if (this.tangCrownGroup) this.tangCrownGroup.visible = equipped;
+  }
+
+  setZenStaff(equipped) {
+    if (this.zenStaffGroup) this.zenStaffGroup.visible = equipped;
+  }
+
+  setJadeOrbAura(equipped) {
+    if (this.jadeOrbGroup) this.jadeOrbGroup.visible = equipped;
   }
 
   setGoldenBroom(equipped) {
@@ -1210,11 +1286,19 @@ export class ChibiMonk {
       }
     }
 
-    // Xoay nhẹ hào quang nếu đã mở khóa hoặc đang có Buff Quẻ Xăm
+    // Xoay nhẹ hào quang & vòng ngọc bích / tích trượng nếu đã mở khóa
     if (this.haloGroup.visible) {
       this.haloGroup.rotation.z += dt * 0.55;
       const pulse = 1 + Math.sin(this.animTime * 2.5) * 0.045;
       this.haloGroup.scale.setScalar(pulse);
+    }
+    if (this.jadeOrbGroup && this.jadeOrbGroup.visible) {
+      this.jadeOrbGroup.rotation.y += dt * 1.35;
+      this.jadeOrbGroup.position.y = 0.95 + Math.sin(this.animTime * 2.6) * 0.08;
+    }
+    if (this.zenStaffGroup && this.zenStaffGroup.visible) {
+      this.zenStaffGroup.position.y = 1.05 + Math.sin(this.animTime * 2.4) * 0.05;
+      this.zenStaffGroup.rotation.z = Math.sin(this.animTime * 1.6) * 0.04;
     }
 
     if (this.tempAuraRing && this.tempAuraRing.visible) {
@@ -1425,6 +1509,7 @@ export class CompanionManager {
     this.catPos = new THREE.Vector3(-1.3, 0, 6.4);
     this.turtlePos = new THREE.Vector3(1.3, 0, 6.4);
     this.juniorPos = new THREE.Vector3(2.2, 0, 5.2);
+    this.dragonPos = new THREE.Vector3(0.0, 1.5, 4.8);
 
     this.catChaseEventCooldown = 2.5;
     this.juniorSweepCooldown = 3.5;
@@ -1433,6 +1518,7 @@ export class CompanionManager {
     this.buildCalicoCat();
     this.buildSacredTurtle();
     this.buildJuniorMonk();
+    this.buildGoldenDragon();
   }
 
   buildCalicoCat() {
@@ -1672,54 +1758,194 @@ export class CompanionManager {
   }
 
   buildJuniorMonk() {
-    // Tiểu Sư Đệ chibi nhỏ xinh mặc áo tràng lam-nâu cầm chổi tre tự quét lá!
+    // === TIỂU SƯ ĐỆ QUÉT LÁ (ĐỘI NÓN LÁ VIỆT NAM, ÁO LAM THẮT ĐAI, MẮT LONG LANH MÁ HỒNG, 2 TAY VUNG CHỔI!) ===
     this.juniorGroup = new THREE.Group();
     this.juniorGroup.visible = false;
     this.group.add(this.juniorGroup);
 
-    const robeMat = new THREE.MeshPhysicalMaterial({ color: 0x5c7c99, roughness: 0.58 });
-    const skinMat = new THREE.MeshPhysicalMaterial({ color: 0xf6cbb0, roughness: 0.5 });
+    const robeMat = new THREE.MeshPhysicalMaterial({ color: 0x4b779e, roughness: 0.52, clearcoat: 0.12 });
+    const collarMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+    const beltMat = new THREE.MeshStandardMaterial({ color: 0x5c3620, roughness: 0.65 });
+    const skinMat = new THREE.MeshPhysicalMaterial({ color: 0xf6cbb0, roughness: 0.48, clearcoat: 0.15 });
+    const hatMat = new THREE.MeshStandardMaterial({ color: 0xe6c27a, roughness: 0.72, side: THREE.DoubleSide });
+    const blushMat = new THREE.MeshBasicMaterial({ color: 0xf48fb1, transparent: true, opacity: 0.55 });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1c120d });
+    const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
     this.juniorBody = new THREE.Group();
-    this.juniorBody.scale.setScalar(0.74);
+    this.juniorBody.scale.setScalar(0.8);
     this.juniorGroup.add(this.juniorBody);
 
-    const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.68, 20), robeMat);
-    robe.position.y = 0.36;
+    // Áo tràng lam + cổ áo trắng + đai thắt lưng nâu + đôi chân bước lon ton
+    const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.31, 0.68, 22), robeMat);
+    robe.position.y = 0.42;
     robe.castShadow = true;
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 20), skinMat);
-    head.position.y = 1.05;
-    head.castShadow = true;
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.185, 0.025, 8, 20), collarMat);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = 0.74;
 
-    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x241610 });
-    [-0.14, 0.14].forEach((ex) => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), eyeMat);
-      eye.position.set(ex, 1.04, 0.38);
-      this.juniorBody.add(eye);
+    const belt = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.028, 8, 22), beltMat);
+    belt.rotation.x = Math.PI / 2;
+    belt.position.y = 0.48;
+
+    this.juniorFeet = [];
+    [-0.12, 0.12].forEach((fx) => {
+      const foot = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), beltMat);
+      foot.scale.set(0.95, 0.55, 1.35);
+      foot.position.set(fx, 0.06, 0.04);
+      this.juniorBody.add(foot);
+      this.juniorFeet.push(foot);
     });
 
-    // Chổi tre mini của Tiểu Sư Đệ
-    this.juniorBroom = new THREE.Group();
-    this.juniorBroom.position.set(0.18, 0.42, 0.26);
-    const pole = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.02, 0.024, 0.95, 8),
-      new THREE.MeshStandardMaterial({ color: 0xa87c3e })
-    );
-    const bristles = new THREE.Mesh(
-      new THREE.ConeGeometry(0.15, 0.34, 12),
-      new THREE.MeshStandardMaterial({ color: 0xdfb154 })
-    );
-    bristles.position.y = -0.45;
-    this.juniorBroom.add(pole, bristles);
+    // Đầu chibi tròn xoe có tai, mắt long lanh catchlight, má hồng, miệng cười tươi & Nón Lá Việt Nam!
+    const headGroup = new THREE.Group();
+    headGroup.position.y = 1.08;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.41, 24, 20), skinMat);
+    head.castShadow = true;
+    headGroup.add(head);
 
-    this.juniorBody.add(robe, head, this.juniorBroom);
+    [-1, 1].forEach((side) => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), skinMat);
+      ear.scale.set(0.65, 1.05, 0.55);
+      ear.position.set(side * 0.4, -0.04, 0);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), eyeMat);
+      eye.position.set(side * 0.145, 0.01, 0.375);
+      const glint = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 8), whiteMat);
+      glint.position.set(side * 0.13, 0.028, 0.418);
+      const cheek = new THREE.Mesh(new THREE.CircleGeometry(0.065, 12), blushMat);
+      cheek.position.set(side * 0.23, -0.09, 0.355);
+      cheek.rotation.y = side * 0.45;
+      headGroup.add(ear, eye, glint, cheek);
+    });
+
+    const smileCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.08, -0.13, 0.385),
+      new THREE.Vector3(0, -0.16, 0.405),
+      new THREE.Vector3(0.08, -0.13, 0.385)
+    ]);
+    const smile = new THREE.Mesh(new THREE.TubeGeometry(smileCurve, 10, 0.012, 6, false), beltMat);
+    headGroup.add(smile);
+
+    // Nón Lá Việt Nam nghiêng duyên dáng kèm 1 chiếc lá xanh gắn trên chóp!
+    const nonLa = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.32, 24, 1, true), hatMat);
+    nonLa.position.set(0, 0.42, -0.02);
+    nonLa.rotation.x = -0.12;
+    const hatRim = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.016, 8, 28), beltMat);
+    hatRim.rotation.x = Math.PI / 2 - 0.12;
+    hatRim.position.set(0, 0.26, -0.04);
+    const hatLeaf = new THREE.Mesh(
+      new THREE.SphereGeometry(0.075, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0x4ade80 })
+    );
+    hatLeaf.scale.set(1.4, 0.35, 0.8);
+    hatLeaf.position.set(0.18, 0.44, 0.15);
+    headGroup.add(nonLa, hatRim, hatLeaf);
+
+    // Hai cánh tay áo lam cầm chặt chổi tre phía trước!
+    this.juniorArms = new THREE.Group();
+    this.juniorArms.position.set(0, 0.64, 0.06);
+    [-1, 1].forEach((side) => {
+      const armCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.22, 0.02, 0),
+        new THREE.Vector3(side * 0.24, -0.1, 0.14),
+        new THREE.Vector3(side * 0.06, -0.18, 0.28)
+      ]);
+      const sleeve = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 12, 0.062, 10, false), robeMat);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), skinMat);
+      hand.position.set(side * 0.06, -0.18, 0.29);
+      this.juniorArms.add(sleeve, hand);
+    });
+
+    // Chổi tre xòe quạt gắn vào tay Tiểu Sư Đệ
+    this.juniorBroom = new THREE.Group();
+    this.juniorBroom.position.set(0, -0.18, 0.3);
+    const pole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.022, 0.026, 1.08, 10),
+      new THREE.MeshStandardMaterial({ color: 0xa87c3e, roughness: 0.55 })
+    );
+    pole.position.y = 0.05;
+    const bristles = new THREE.Mesh(
+      new THREE.ConeGeometry(0.18, 0.38, 14),
+      new THREE.MeshStandardMaterial({ color: 0xe6b84f, roughness: 0.78 })
+    );
+    bristles.scale.set(1.15, 1, 0.55);
+    bristles.position.y = -0.44;
+    this.juniorBroom.add(pole, bristles);
+    this.juniorArms.add(this.juniorBroom);
+
+    this.juniorBody.add(robe, collar, belt, headGroup, this.juniorArms);
+  }
+
+  buildGoldenDragon() {
+    // === LINH THÚ 4 (MỚI): RỒNG CON HOÀNG KIM 3D BAY LƯỢN QUANH CHÚ TIỂU! ===
+    this.dragonGroup = new THREE.Group();
+    this.dragonGroup.visible = false;
+    this.group.add(this.dragonGroup);
+
+    const goldDragonMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffcf40,
+      emissive: 0xb45309,
+      emissiveIntensity: 0.38,
+      roughness: 0.24,
+      metalness: 0.72,
+      clearcoat: 0.5
+    });
+    const crimsonMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1c1410 });
+    const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+    this.dragonBody = new THREE.Group();
+    this.dragonGroup.add(this.dragonBody);
+
+    // Thân rồng uốn lượn mềm mại bằng chuỗi đốt tròn
+    this.dragonSegs = [];
+    for (let i = 0; i < 6; i++) {
+      const r = 0.145 - i * 0.016;
+      const seg = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 12), goldDragonMat);
+      seg.position.set(0, 0, -i * 0.16);
+      this.dragonBody.add(seg);
+      this.dragonSegs.push(seg);
+    }
+
+    // Đầu rồng chibi có sừng vàng, bờm đỏ & mắt to đáng yêu
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 18, 16), goldDragonMat);
+    head.scale.set(1.05, 0.92, 1.18);
+    head.position.set(0, 0.04, 0.16);
+    const snout = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), goldDragonMat);
+    snout.position.set(0, 0.0, 0.31);
+    const mane = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.042, 8, 16), crimsonMat);
+    mane.position.set(0, 0.04, 0.06);
+    this.dragonBody.add(head, snout, mane);
+
+    [-1, 1].forEach((side) => {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.16, 6), crimsonMat);
+      horn.position.set(side * 0.09, 0.22, 0.1);
+      horn.rotation.z = side * -0.35;
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 10), eyeMat);
+      eye.position.set(side * 0.1, 0.08, 0.31);
+      const glint = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), whiteMat);
+      glint.position.set(side * 0.095, 0.092, 0.34);
+      this.dragonBody.add(horn, eye, glint);
+    });
+
+    // Đôi cánh rồng vỗ nhẹ
+    this.dragonWings = [];
+    [-1, 1].forEach((side) => {
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.025, 0.18), crimsonMat);
+      wing.position.set(side * 0.22, 0.08, -0.08);
+      this.dragonBody.add(wing);
+      this.dragonWings.push(wing);
+    });
   }
 
   syncEquipped() {
     this.catGroup.visible = this.gameState.isCompanionEquipped('companion_cat');
     this.turtleGroup.visible = this.gameState.isCompanionEquipped('companion_turtle');
     this.juniorGroup.visible = this.gameState.isCompanionEquipped('companion_junior');
+    if (this.dragonGroup) {
+      this.dragonGroup.visible = this.gameState.isCompanionEquipped('companion_dragon');
+    }
   }
 
   update(dt, playerPos, playerRotY) {
@@ -1801,9 +2027,17 @@ export class CompanionManager {
       if (this.juniorSweepCooldown > 0) this.juniorSweepCooldown -= dt;
       if (this.juniorSwingTimer > 0) {
         this.juniorSwingTimer = Math.max(0, this.juniorSwingTimer - dt);
-        this.juniorBroom.rotation.z = Math.sin((1 - this.juniorSwingTimer / 0.5) * Math.PI * 2) * 0.75;
+        const sw = Math.sin((1 - this.juniorSwingTimer / 0.5) * Math.PI * 2);
+        this.juniorBroom.rotation.z = sw * 0.72;
+        if (this.juniorArms) this.juniorArms.rotation.y = sw * 0.38;
       } else {
-        this.juniorBroom.rotation.z = 0.18;
+        this.juniorBroom.rotation.z = 0.16;
+        if (this.juniorArms) this.juniorArms.rotation.y = 0;
+      }
+      if (this.juniorFeet && this.juniorFeet.length === 2) {
+        const fw = Math.sin(this.time * 11) * 0.08;
+        this.juniorFeet[0].position.z = 0.04 + fw;
+        this.juniorFeet[1].position.z = 0.04 - fw;
       }
 
       const targetLeaf = this.sweepingGame && this.sweepingGame.leaves.length > 0
@@ -1840,6 +2074,34 @@ export class CompanionManager {
 
       this.juniorPos.y = this.world.getGroundHeight(this.juniorPos.x, this.juniorPos.z);
       this.juniorGroup.position.copy(this.juniorPos);
+    }
+
+    // 4. Rồng Con Hoàng Kim bay lượn uốn khúc quanh chú tiểu!
+    if (this.dragonGroup && this.dragonGroup.visible) {
+      const ang = this.time * 1.45;
+      const goalX = playerPos.x + Math.cos(ang) * 1.55;
+      const goalZ = playerPos.z + Math.sin(ang) * 1.55;
+      const goalY = playerPos.y + 1.55 + Math.sin(this.time * 3.1) * 0.25;
+      const dx = goalX - this.dragonPos.x;
+      const dz = goalZ - this.dragonPos.z;
+      this.dragonPos.x += dx * Math.min(1, dt * 4.5);
+      this.dragonPos.y += (goalY - this.dragonPos.y) * Math.min(1, dt * 4.5);
+      this.dragonPos.z += dz * Math.min(1, dt * 4.5);
+      this.dragonGroup.position.copy(this.dragonPos);
+      if (Math.hypot(dx, dz) > 0.005) {
+        this.dragonGroup.rotation.y = Math.atan2(dx, dz);
+      }
+      if (this.dragonSegs) {
+        this.dragonSegs.forEach((seg, idx) => {
+          seg.position.x = Math.sin(this.time * 7.5 - idx * 0.7) * 0.05 * idx;
+          seg.position.y = Math.cos(this.time * 6.0 - idx * 0.6) * 0.03 * idx;
+        });
+      }
+      if (this.dragonWings && this.dragonWings.length === 2) {
+        const flap = Math.sin(this.time * 12) * 0.45;
+        this.dragonWings[0].rotation.z = flap;
+        this.dragonWings[1].rotation.z = -flap;
+      }
     }
   }
 }
@@ -2072,16 +2334,18 @@ export class BossBattle {
   }
 
   buildShadowBossMesh() {
+    // === TÂM MA VÔ DIỆN UỐNG TRÀ SỮA FULL TRÂN CHÂU (3D — VỪA NGẦU VỪA DỄ THƯƠNG GIỐNG ẢNH MẪU!) ===
     this.bossRoot = new THREE.Group();
     this.bossRoot.position.copy(this.bossPos);
     this.bossRoot.visible = false;
     this.group.add(this.bossRoot);
 
-    this.cloakMat = new THREE.MeshStandardMaterial({
-      color: 0x241335,
-      emissive: 0x45125c,
-      emissiveIntensity: 0.7,
-      roughness: 0.45
+    this.cloakMat = new THREE.MeshPhysicalMaterial({
+      color: 0x1b1921,
+      emissive: 0x2b1240,
+      emissiveIntensity: 0.45,
+      roughness: 0.48,
+      clearcoat: 0.18
     });
 
     // Vòng xoáy bóng tối dưới mặt sân
@@ -2098,31 +2362,111 @@ export class BossBattle {
     this.vortexRing.position.y = 0.06;
     this.bossRoot.add(this.vortexRing);
 
-    // Thân bóng ma Tâm Ma lơ lửng
+    // Thân bóng ma Vô Diện tròn bầu rủ gấu áo đen lơ lửng
     this.bossBodyWrap = new THREE.Group();
     this.bossBodyWrap.position.y = 1.65;
     this.bossRoot.add(this.bossBodyWrap);
 
-    const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.1, 14), this.cloakMat);
+    const nfPts = [
+      new THREE.Vector2(0.0, -0.95),
+      new THREE.Vector2(1.02, -0.95),
+      new THREE.Vector2(0.88, -0.55),
+      new THREE.Vector2(0.76, 0.1),
+      new THREE.Vector2(0.72, 0.72),
+      new THREE.Vector2(0.58, 1.18),
+      new THREE.Vector2(0.32, 1.44),
+      new THREE.Vector2(0.0, 1.50)
+    ];
+    const cloak = new THREE.Mesh(new THREE.LatheGeometry(nfPts, 32), this.cloakMat);
     cloak.castShadow = true;
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.56, 20, 18), this.cloakMat);
-    head.position.y = 1.15;
+    // Mặt nạ Vô Diện trắng ngà tròn bầu + vệt má hồng-đỏ + mắt đen long lanh + mày cong cute-spooky!
+    const maskMat = new THREE.MeshPhysicalMaterial({ color: 0xfefefe, roughness: 0.32, clearcoat: 0.35 });
+    const markMat = new THREE.MeshBasicMaterial({ color: 0xe66a78 });
+    const eyeDarkMat = new THREE.MeshBasicMaterial({ color: 0x141218 });
 
-    // Đôi mắt đỏ rực của Tâm Ma
-    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff3355 });
-    [-0.19, 0.19].forEach((ex) => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), eyeMat);
-      eye.scale.set(1.3, 0.7, 0.6);
-      eye.position.set(ex, 1.18, 0.48);
-      this.bossBodyWrap.add(eye);
+    const mask = new THREE.Mesh(new THREE.SphereGeometry(0.52, 24, 20), maskMat);
+    mask.scale.set(0.92, 1.15, 0.38);
+    mask.position.set(0, 0.88, 0.56);
+
+    [-1, 1].forEach((side) => {
+      // Mắt tròn đen sâu thẳm
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 12), eyeDarkMat);
+      eye.position.set(side * 0.17, 0.96, 0.75);
+      // Vệt má đỏ-hồng dọc đặc trưng của Vô Diện
+      const cheekMark = new THREE.Mesh(new THREE.CapsuleGeometry(0.044, 0.22, 6, 8), markMat);
+      cheekMark.position.set(side * 0.21, 0.68, 0.73);
+      cheekMark.rotation.z = side * -0.08;
+      // Nét mày cong hồng phía trên trán
+      const browArc = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.022, 8, 14, Math.PI), markMat);
+      browArc.position.set(side * 0.16, 1.20, 0.71);
+      browArc.rotation.z = side * -0.18;
+      this.bossBodyWrap.add(eye, cheekMark, browArc);
     });
 
-    // Các mảnh phiền não xoay quanh Tâm Ma
+    const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), eyeDarkMat);
+    mouth.scale.set(1.2, 0.65, 0.4);
+    mouth.position.set(0, 0.48, 0.73);
+
+    // Hàm tạo ly Trà Sữa Full Trân Châu 3D siêu chi tiết!
+    const createBobaCup = (scale = 1.0, hasDomeLid = false) => {
+      const cupG = new THREE.Group();
+      cupG.scale.setScalar(scale);
+      const teaMat = new THREE.MeshStandardMaterial({ color: 0xd9924c, roughness: 0.32 });
+      const foamMat = new THREE.MeshStandardMaterial({ color: 0xfff8eb, roughness: 0.45 });
+      const cupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.17, 0.5, 18), teaMat);
+      const foamTop = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.242, 0.08, 18), foamMat);
+      foamTop.position.y = 0.22;
+      cupG.add(cupBody, foamTop);
+
+      if (hasDomeLid) {
+        const lid = new THREE.Mesh(
+          new THREE.SphereGeometry(0.245, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5),
+          new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.42, roughness: 0.1 })
+        );
+        lid.position.y = 0.25;
+        cupG.add(lid);
+      }
+
+      const straw = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.028, 0.028, 0.32, 8),
+        new THREE.MeshStandardMaterial({ color: 0x7c4a21 })
+      );
+      straw.position.set(0.03, 0.38, 0);
+      straw.rotation.z = -0.18;
+      cupG.add(straw);
+
+      // Các hạt trân châu đen lấp ló dưới đáy ly!
+      for (let b = 0; b < 8; b++) {
+        const a = (b / 8) * Math.PI * 2;
+        const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), eyeDarkMat);
+        pearl.position.set(Math.cos(a) * 0.145, -0.17 + (b % 2) * 0.04, Math.sin(a) * 0.145);
+        cupG.add(pearl);
+      }
+      return cupG;
+    };
+
+    // Hai tay nhỏ ôm chặt 2 ly Trà Sữa Full Trân Châu trước bụng (đúng ảnh mẫu!)
+    const cupMain = createBobaCup(1.0, false);
+    cupMain.position.set(-0.22, 0.06, 0.88);
+    const cupSpare = createBobaCup(0.92, true);
+    cupSpare.position.set(0.32, -0.34, 0.86);
+
+    [-1, 1].forEach((side) => {
+      const armCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.65, 0.25, 0.25),
+        new THREE.Vector3(side * 0.58, 0.02, 0.72),
+        new THREE.Vector3(side * 0.16, 0.04, 0.92)
+      ]);
+      const arm = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 12, 0.075, 10, false), this.cloakMat);
+      this.bossBodyWrap.add(arm);
+    });
+
+    // Các hạt trân châu & mảnh phiền não tím xoay quanh Tâm Ma Vô Diện
     this.shards = [];
     const shardMat = new THREE.MeshBasicMaterial({ color: 0xb5179e });
     for (let i = 0; i < 6; i++) {
-      const sh = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), shardMat);
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), shardMat);
       this.bossBodyWrap.add(sh);
       this.shards.push({ mesh: sh, phase: (i / 6) * Math.PI * 2 });
     }
@@ -2131,7 +2475,7 @@ export class BossBattle {
     this.bossLight.position.set(0, 2.0, 0);
     this.bossRoot.add(this.bossLight);
 
-    this.bossBodyWrap.add(cloak, head);
+    this.bossBodyWrap.add(cloak, mask, mouth, cupMain, cupSpare);
   }
 
   bindDOM() {

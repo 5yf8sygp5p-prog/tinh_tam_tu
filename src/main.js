@@ -18,8 +18,7 @@ import {
   MeditationGame,
   TeaGame,
   CloudFlightGame,
-  TempleEvents,
-  FortuneGame
+  TempleEvents
 } from './minigames/minigames.js';
 import { PhotoMode, UIManager } from './ui/hudController.js';
 
@@ -111,7 +110,6 @@ class TempleGameApp {
       onQuickChant: () => this.handleQuickChant(),
       onUnlockApplied: () => this.syncWorldUnlocks(),
       onCycleTime: () => this.cycleTimeOfDay(),
-      onOpenFortune: () => this.fortuneGame.open(),
       onEnterPhotoMode: () => this.enterPhotoMode(),
       onStartBoss: () => this.triggerManualBoss(),
       onTogglePOV: () => this.toggleFirstPersonPOV(),
@@ -123,7 +121,6 @@ class TempleGameApp {
       onVisitAction: (actionType) => this.handleFriendVisitAction(actionType),
       onStartDeadlineBurst: () => this.startDeadlineStressBurst(),
       onConfirmLanternWish: (wishText) => this.executeKoiFeedAndLantern(wishText),
-      onRemixPadHit: (padIndex) => this.handleRemixPadHit(padIndex),
       onNameChanged: (newName) => {
         this.monk.setNameplate(newName && newName !== 'Tiểu Sa Di' ? newName : null);
         this.world.updateLeaderboardStele(this.gameState.getLeaderboard());
@@ -206,13 +203,6 @@ class TempleGameApp {
       ui: this.ui
     });
 
-    this.fortuneGame = new FortuneGame({
-      audio: this.audio,
-      gameState: this.gameState,
-      ui: this.ui,
-      onSyncVisuals: () => this.syncWorldUnlocks()
-    });
-
     this.sandboxDecor = new SandboxDecorManager({
       scene: this.scene,
       camera: this.camera,
@@ -250,7 +240,6 @@ class TempleGameApp {
       onStateChange: (active) => {
         if (active) {
           this.ui.closeAnyModal();
-          this.fortuneGame.close();
           if (this.sandboxDecor.active) this.sandboxDecor.exit();
         }
       }
@@ -329,7 +318,6 @@ class TempleGameApp {
   startCloudFlight() {
     if (!this.hasEnteredTemple || this.activeMinigame || this.photoMode.active || this.bossBattle.active) return;
     this.ui.closeAnyModal();
-    this.fortuneGame.close();
     if (this.sandboxDecor.active) this.sandboxDecor.exit();
     this.monk.setFirstPersonHidden(false);
     this.activeMinigame = 'cloud';
@@ -340,7 +328,6 @@ class TempleGameApp {
   toggleSandboxMode() {
     if (!this.hasEnteredTemple || this.activeMinigame || this.photoMode.active || this.bossBattle.active) return;
     this.ui.closeAnyModal();
-    this.fortuneGame.close();
     if (this.sandboxDecor.active) this.sandboxDecor.exit();
     else this.sandboxDecor.enter();
   }
@@ -376,7 +363,6 @@ class TempleGameApp {
   enterPhotoMode() {
     if (!this.hasEnteredTemple || this.activeMinigame || this.bossBattle.active) return;
     this.ui.closeAnyModal();
-    this.fortuneGame.close();
     this.photoMode.enter();
   }
 
@@ -393,13 +379,12 @@ class TempleGameApp {
     this.monk.setHaloUnlocked(this.gameState.isAccessoryEquipped('monk_halo'));
     this.monk.setCoolSunglasses(this.gameState.isAccessoryEquipped('cool_sunglasses'));
     this.monk.setGoldenBroom(this.gameState.isAccessoryEquipped('golden_broom'));
+    this.monk.setTangCrown(this.gameState.isAccessoryEquipped('tang_crown'));
+    this.monk.setZenStaff(this.gameState.isAccessoryEquipped('zen_staff'));
+    this.monk.setJadeOrbAura(this.gameState.isAccessoryEquipped('jade_rosary_aura'));
     this.monk.setTempGoldenAura(this.gameState.hasGoldenAuraBuff());
     this.syncPovVisibility();
     this.companions.syncEquipped();
-
-    if (this.fortuneGame && this.fortuneGame.isOpen()) {
-      this.fortuneGame.syncBalance();
-    }
   }
 
   // === CHUYỂN KHU VỰC 3D LIỀN MẠCH (SÂN CHÙA / ĐƯỜNG LEO NÚI / CHỢ CHAY) ===
@@ -407,7 +392,6 @@ class TempleGameApp {
     if (!this.hasEnteredTemple || this.activeMinigame || this.photoMode.active || this.bossBattle.active) return;
     if (this.sandboxDecor.active) this.sandboxDecor.exit();
     this.ui.closeAnyModal();
-    this.fortuneGame.close();
 
     // Nếu đang thăm chùa bạn mà chuyển sang khu vực khác thì tự quay về chùa mình trước
     if (this.gameState.visitingFriend && zoneId !== 'courtyard') {
@@ -617,7 +601,7 @@ class TempleGameApp {
   }
 
   handleQuickChant() {
-    if (!this.hasEnteredTemple || this.photoMode.active || this.ui.isModalOpen() || this.fortuneGame.isOpen()) return;
+    if (!this.hasEnteredTemple || this.photoMode.active || this.ui.isModalOpen()) return;
     this.audio.init();
 
     if (this.bossBattle.active) {
@@ -654,39 +638,6 @@ class TempleGameApp {
     );
   }
 
-  // === ĐÁNH NHẠC PHẬT REMIX (PHÍM 1–8 HOẶC CLICK PAD) ===
-  handleRemixPadHit(padIndex) {
-    if (!this.hasEnteredTemple || this.photoMode.active || this.ui.isModalOpen()) return;
-    this.audio.init();
-    this.audio.playRemixPad(padIndex);
-    this.ui.flashRemixPad(padIndex);
-
-    const padNames = [
-      '🥁 Bass Drop',
-      '🪵 Mõ Trap',
-      '🔔 Chuông Drop',
-      '🎶 Đô (C)',
-      '🎶 Rê (D)',
-      '🎶 Mi (E)',
-      '🎶 Sol (G)',
-      '🎶 La (A)'
-    ];
-    const gained = this.gameState.performQuickChant(false, padIndex === 2);
-
-    if (padIndex === 0 || padIndex === 2) {
-      this.monk.triggerQuickBow();
-      this.world.spawnStressShockwave(this.playerPos);
-    } else {
-      this.monk.triggerChantStrike();
-    }
-
-    const jitterX = (Math.random() - 0.5) * 1.0;
-    this.ui.spawnWorldPopup(
-      new THREE.Vector3(this.playerPos.x + jitterX, this.playerPos.y + 2.05, this.playerPos.z),
-      `${padNames[padIndex] || '🎵 Remix'} +${gained} 🪷`
-    );
-  }
-
   bindControls() {
     window.addEventListener('keydown', (e) => {
       const tag = document.activeElement?.tagName;
@@ -707,8 +658,6 @@ class TempleGameApp {
       if (e.code === 'Escape') {
         if (this.photoMode.active) { this.photoMode.exit(); return; }
         if (this.sandboxDecor.active) { this.sandboxDecor.exit(); return; }
-        if (this.fortuneGame.isOpen()) { this.fortuneGame.close(); return; }
-        if (this.ui.isRemixOpen()) { this.ui.closeRemixPanel(); return; }
         if (this.ui.closeAnyModal()) return;
         if (this.activeMinigame === 'rhythm') this.rhythmGame.stop(false);
         if (this.activeMinigame === 'meditate') this.meditationGame.stop(false);
@@ -717,12 +666,17 @@ class TempleGameApp {
         return;
       }
 
-      if (this.photoMode.active || this.fortuneGame.isOpen()) return;
+      if (this.photoMode.active) return;
 
-      // Hỗ trợ bấm phím SPACE trong Mini-game Bếp Chay Nấu Ăn ngay khi modal đang mở
+      // Hỗ trợ bấm phím SPACE trong Mini-game Bếp Chay & Bàn Thư Pháp ngay khi modal đang mở
       if (this.ui.isCookingActive() && e.code === 'Space') {
         e.preventDefault();
         if (!e.repeat) this.ui.handleCookingStepAction();
+        return;
+      }
+      if (this.ui.isCalligraphyActive() && e.code === 'Space') {
+        e.preventDefault();
+        if (!e.repeat) this.ui.handleCalligraphyStroke();
         return;
       }
 
@@ -738,15 +692,6 @@ class TempleGameApp {
       }
       if (e.code === 'KeyB' && !e.repeat && !this.activeMinigame) {
         this.toggleBroom();
-        return;
-      }
-      if (e.code === 'KeyM' && !e.repeat && !this.activeMinigame) {
-        this.ui.toggleRemixPanel();
-        return;
-      }
-      if (!e.repeat && !this.activeMinigame && /^Digit[1-8]$/.test(e.code)) {
-        const padIdx = Number(e.code.replace('Digit', '')) - 1;
-        this.handleRemixPadHit(padIdx);
         return;
       }
       if (e.code === 'KeyF' && !e.repeat && this.activeMinigame !== 'cloud') {
@@ -818,7 +763,7 @@ class TempleGameApp {
   }
 
   handlePrimaryAction() {
-    if (this.activeMinigame || this.photoMode.active || this.ui.isModalOpen() || this.fortuneGame.isOpen()) return;
+    if (this.activeMinigame || this.photoMode.active || this.ui.isModalOpen()) return;
     this.audio.init();
 
     if (this.bossBattle.active) {
@@ -882,7 +827,8 @@ class TempleGameApp {
         this.triggerPilgrimageEncounter(station);
         return;
       }
-      if (station.type === 'fortune') { this.fortuneGame.open(); return; }
+      if (station.type === 'offering') { this.ui.openOfferingModal(); return; }
+      if (station.type === 'calligraphy') { this.ui.openCalligraphyModal(); return; }
       if (station.type === 'cloud_flight') { this.startCloudFlight(); return; }
 
       if (station.type === 'bodhi') {
@@ -1040,7 +986,7 @@ class TempleGameApp {
       } else if (station.type === 'bodhi') {
         this.ui.setInteractionPrompt(`🌳 Tưới Nước Cây Bồ Đề (Cấp ${this.gameState.bodhiLevel}/20 • +3 🪷/s)`, 'SPACE');
       } else if (station.type === 'econ_worship') {
-        this.ui.setInteractionPrompt('🙏 Vái lạy Siêu Nhân Kinh Tế (Spam F nhận +25%)', 'SPACE');
+        this.ui.setInteractionPrompt('🙏 Vái lạy Phật Ultraman (Spam F nhận +25%)', 'SPACE');
       } else {
         this.ui.setInteractionPrompt(station.label, 'SPACE');
       }
@@ -1140,7 +1086,6 @@ class TempleGameApp {
         this.photoMode.active ||
         this.sandboxDecor.active ||
         this.ui.isModalOpen() ||
-        this.fortuneGame.isOpen() ||
         this.bossBattle.active;
 
       const inCourtyard = this.world.activeZone === 'courtyard';

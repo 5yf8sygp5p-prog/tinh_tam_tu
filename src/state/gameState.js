@@ -9,6 +9,7 @@ import {
   FARM_UPGRADES,
   MARKET_ITEMS,
   VEG_RECIPES,
+  OFFERING_PACKAGES,
   ACHIEVEMENTS,
   NPC_ACTIVITIES,
   DEFAULT_RIVALS,
@@ -208,8 +209,10 @@ export class GameState {
     if (p.farmLevels && typeof p.farmLevels === 'object') {
       this.farmLevels = { ...this.farmLevels, ...p.farmLevels };
     }
-    if (Array.isArray(p.quests) && p.quests.length === 4) {
+    if (Array.isArray(p.quests) && p.quests.length === 4 && p.quests.some((q) => q.id === 'offering_or_cook')) {
       this.quests = p.quests;
+    } else {
+      this.quests = createDailyQuests();
     }
     if (Array.isArray(p.rivals) && p.rivals.length > 0) {
       const savedById = new Map(p.rivals.map((r) => [r.id, r]));
@@ -269,6 +272,7 @@ export class GameState {
     this.herbs += amount;
     const meritGain = Math.round(18 * amount * this.getTotalMultiplier());
     this.addReward(meritGain, 10 * amount, `Hái ${label}`);
+    this.advanceQuest('mountain_zen', 1);
     this.recordStat('herbsCollected', amount);
     return meritGain;
   }
@@ -357,8 +361,40 @@ export class GameState {
       this.addTempBuff(recipe.buff);
     }
     this.recordStat('teasBrewed', 1);
+    this.advanceQuest('offering_or_cook', 1);
     this.emit({ type: 'dish_cooked', recipe, gain, stars, offerToUltraman });
     return { recipe, gain, stars, offerToUltraman };
+  }
+
+  // === CÚNG DƯỜNG HÒM CÔNG ĐỨC (THAY THẾ LẮC QUẺ) ===
+  makeOffering(pkgId) {
+    const pkg = OFFERING_PACKAGES.find((p) => p.id === pkgId);
+    if (!pkg || this.merit < pkg.cost) return null;
+    this.merit -= pkg.cost;
+    this.zenXp += pkg.xpGain * this.getPrestigeMultiplier();
+    if (pkg.mpsBonus > 0) this.relicMpsBonus += pkg.mpsBonus;
+    if (pkg.buff) this.addTempBuff(pkg.buff);
+    this.recordStat('fortunesDrawn', 1);
+    this.advanceQuest('offering_or_cook', 1);
+    this.emit({ type: 'offering_done', pkg });
+    return pkg;
+  }
+
+  // === VIẾT THƯ PHÁP CẦU AN BÊN HỒ SEN ===
+  completeCalligraphy(setTitle) {
+    const gain = Math.round(115 * this.getTotalMultiplier());
+    this.addReward(gain, 55, `Viết thư pháp "${setTitle}"`);
+    this.addTempBuff({
+      id: 'calligraphy_zen',
+      label: 'Bút Pháp Thanh Tịnh (x1.5 Công Đức)',
+      icon: '🖌️',
+      duration: 28,
+      meritMult: 1.5
+    });
+    this.advanceQuest('mountain_zen', 1);
+    this.recordStat('zenMoments', 1);
+    this.emit({ type: 'calligraphy_done', setTitle, gain });
+    return gain;
   }
 
   // === FRIEND TEMPLE VISIT ("THĂM CHÙA BẠN BÈ") ===
@@ -537,6 +573,11 @@ export class GameState {
 
   getTotalMultiplier() {
     let mult = this.getPrestigeMultiplier() * this.getAchievementBonusMultiplier();
+    if (this.isAccessoryEquipped('cool_sunglasses')) mult *= 1.1;
+    if (this.isAccessoryEquipped('monk_halo')) mult *= 1.15;
+    if (this.isAccessoryEquipped('tang_crown')) mult *= 1.25;
+    if (this.isAccessoryEquipped('zen_staff')) mult *= 1.2;
+    if (this.isUnlocked('jade_bell_tower')) mult *= 1.2;
     if (this.feverTimer > 0) mult *= 3;
     if (this.challengeActive) mult *= 2;
     if (this.deadlineBurstActive) mult *= 2;
@@ -554,8 +595,18 @@ export class GameState {
   }
 
   getMeritPerSecond() {
-    // Cây Bồ Đề (+3/cấp) + Cá Koi lớn (+1.5/cấp) + Pháp Khí Chợ Chay + Farm Upgrades
+    // Cây Bồ Đề (+3/cấp) + Cá Koi lớn (+1.5/cấp) + Pháp Khí Chợ Chay/Cúng Dường + Cảnh Chùa 3D + Farm Upgrades
     let baseRate = this.bodhiLevel * 3 + this.koiGrowthLevel * 1.5 + this.relicMpsBonus;
+    if (this.isCompanionEquipped('companion_dragon')) baseRate += 20;
+    if (this.isAccessoryEquipped('zen_staff')) baseRate += 15;
+    if (this.isUnlocked('koi_fish')) baseRate += 5;
+    if (this.isUnlocked('lanterns')) baseRate += 8;
+    if (this.isUnlocked('incense_burner')) baseRate += 12;
+    if (this.isUnlocked('sacred_tree')) baseRate += 15;
+    if (this.isUnlocked('stone_lions')) baseRate += 25;
+    if (this.isUnlocked('golden_lotus_fountain')) baseRate += 40;
+    if (this.isUnlocked('cherry_blossoms')) baseRate += 50;
+    if (this.isUnlocked('jade_bell_tower')) baseRate += 80;
     FARM_UPGRADES.forEach((u) => {
       baseRate += (this.farmLevels[u.id] || 0) * u.perSecBonus;
     });
@@ -688,11 +739,13 @@ export class GameState {
     return { grew, level: this.koiGrowthLevel, gain };
   }
 
-  // Hỗ trợ spam F ngay cả khi đang vái lạy Siêu Nhân Kinh Tế (+25% Thành Tâm Cầu Độ bonus!)
+  // Hỗ trợ spam F ngay cả khi đang vái lạy (+25% Thành Tâm Cầu Độ + bonus Rồng Con & Vòng Ngọc Bích!)
   performQuickChant(atSanctuaryBonus = false, isBowingAtAltar = false) {
     const base = (atSanctuaryBonus ? 4 : 2) + this.getFarmBonusPerAction();
     const altarWorshipMult = isBowingAtAltar ? 1.25 : 1.0;
-    const mult = this.getTotalMultiplier() * this.getChantExtraMultiplier() * altarWorshipMult;
+    const dragonMult = this.isCompanionEquipped('companion_dragon') ? 1.4 : 1.0;
+    const jadeMult = this.isAccessoryEquipped('jade_rosary_aura') ? 1.35 : 1.0;
+    const mult = this.getTotalMultiplier() * this.getChantExtraMultiplier() * altarWorshipMult * dragonMult * jadeMult;
     const gained = Math.round(base * mult);
 
     if (this.feverTimer <= 0) {

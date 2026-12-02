@@ -6,9 +6,7 @@ import * as THREE from 'three';
 import {
   CHANT_VERSES,
   DISTRACTING_THOUGHTS,
-  TEMPTATION_LABELS,
-  FORTUNE_COST,
-  FORTUNE_CARDS
+  TEMPTATION_LABELS
 } from '../config/gameData.js';
 import { createTemptationBubbleTexture } from '../scene/textures.js';
 
@@ -779,8 +777,8 @@ export class MeditationGame {
       const xp = this.harmonyScore >= 0.6 ? 18 : 10;
 
       this.sessionMerit += merit;
-      this.gameState.addReward(merit, xp, 'Thiền định bên hồ sen');
-      this.gameState.advanceQuest('zen_meditation', 1);
+      this.gameState.addReward(merit, xp, 'Thiền định đỉnh núi thỉnh kinh');
+      this.gameState.advanceQuest('mountain_zen', 1);
       this.gameState.recordStat('zenMoments', 1);
       this.dissolveOneThought();
       this.syncStatsUI();
@@ -1647,96 +1645,5 @@ export class TempleEvents {
     if (this.eventTimer <= 0) {
       this.finishEvent(false);
     }
-  }
-}
-
-
-export class FortuneGame {
-  constructor({ audio, gameState, ui, onSyncVisuals }) {
-    this.audio = audio;
-    this.gameState = gameState;
-    this.ui = ui;
-    this.onSyncVisuals = onSyncVisuals;
-    this.isShaking = false;
-
-    this.modalEl = document.getElementById('fortune-modal');
-    this.closeBtn = document.getElementById('btn-close-fortune');
-    this.shakeBtn = document.getElementById('btn-shake-fortune');
-    this.tubeVisualEl = document.getElementById('fortune-tube-visual');
-    this.balanceEl = document.getElementById('fortune-merit-balance');
-    this.resultCardEl = document.getElementById('fortune-result-card');
-    this.tierEl = document.getElementById('fortune-tier-badge');
-    this.numberEl = document.getElementById('fortune-number-label');
-    this.titleEl = document.getElementById('fortune-card-title');
-    this.poemEl = document.getElementById('fortune-card-poem');
-    this.buffEl = document.getElementById('fortune-card-buff');
-
-    if (this.closeBtn) this.closeBtn.addEventListener('click', () => this.close());
-    if (this.modalEl) {
-      this.modalEl.addEventListener('click', (e) => {
-        if (e.target === this.modalEl) this.close();
-      });
-    }
-    if (this.shakeBtn) {
-      this.shakeBtn.addEventListener('click', () => this.shakeAndDraw());
-    }
-  }
-
-  open() {
-    this.syncBalance();
-    this.modalEl.classList.remove('hidden');
-  }
-
-  close() {
-    if (this.isShaking) return;
-    this.modalEl.classList.add('hidden');
-  }
-
-  isOpen() {
-    return this.modalEl && !this.modalEl.classList.contains('hidden');
-  }
-
-  syncBalance() {
-    if (this.balanceEl) {
-      this.balanceEl.textContent = `🪷 ${Math.floor(this.gameState.merit).toLocaleString('vi-VN')}`;
-    }
-    if (this.shakeBtn) {
-      this.shakeBtn.disabled = this.isShaking || this.gameState.merit < FORTUNE_COST;
-    }
-  }
-
-  shakeAndDraw() {
-    if (this.isShaking) return;
-    if (!this.gameState.spendMerit(FORTUNE_COST)) {
-      this.ui.showToast(`Cần ${FORTUNE_COST} Công Đức để Lắc Quẻ Tâm Linh!`);
-      return;
-    }
-
-    this.isShaking = true;
-    this.syncBalance();
-    this.resultCardEl.classList.add('hidden');
-    this.tubeVisualEl.classList.add('shaking');
-    this.audio.playFortuneShake();
-
-    setTimeout(() => {
-      this.tubeVisualEl.classList.remove('shaking');
-      const card = FORTUNE_CARDS[Math.floor(Math.random() * FORTUNE_CARDS.length)];
-      card.apply(this.gameState);
-      this.gameState.recordStat('fortunesDrawn', 1);
-      if (this.onSyncVisuals) this.onSyncVisuals();
-
-      this.tierEl.textContent = card.tier;
-      this.tierEl.className = `fortune-tier-badge ${card.tierClass}`;
-      this.numberEl.textContent = card.number;
-      this.titleEl.textContent = card.title;
-      this.poemEl.textContent = card.poem;
-      this.buffEl.textContent = card.buffLabel;
-      this.resultCardEl.classList.remove('hidden');
-
-      this.audio.playFortuneReveal(card.tier === 'THƯỢNG THƯỢNG');
-      this.ui.setTickerAnnouncement(`🎋 ${this.gameState.playerName} vừa lắc được ${card.tier}: "${card.title}"!`);
-      this.isShaking = false;
-      this.syncBalance();
-    }, 950);
   }
 }

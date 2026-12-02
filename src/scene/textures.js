@@ -530,27 +530,27 @@ export function createUltramanScrollTexture() {
   ctx.arc(256, 350, 152, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Chữ thư pháp phía trên: "要永远相信光" & "LUÔN TIN VÀO ÁNH SÁNG"
-  ctx.fillStyle = '#fff3b0';
-  ctx.strokeStyle = '#9c5a06';
+  // Chữ thư pháp thuần Việt phía trên: "LUÔN TIN VÀO ÁNH SÁNG"
+  ctx.fillStyle = '#fff5b8';
+  ctx.strokeStyle = '#944a04';
   ctx.lineWidth = 4;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = 'bold 46px "Noto Serif", Georgia, serif';
-  ctx.strokeText('要永远相信光', 256, 76);
-  ctx.fillText('要永远相信光', 256, 76);
+  ctx.font = 'bold 34px "Noto Serif", Georgia, serif';
+  ctx.strokeText('LUÔN TIN VÀO ÁNH SÁNG', 256, 74);
+  ctx.fillText('LUÔN TIN VÀO ÁNH SÁNG', 256, 74);
 
-  ctx.font = 'bold 26px "Be Vietnam Pro", system-ui, sans-serif';
-  ctx.fillStyle = '#8f4704';
-  ctx.fillText('A O T E Z H I G U A N G', 256, 128);
+  ctx.font = 'bold 21px "Be Vietnam Pro", system-ui, sans-serif';
+  ctx.fillStyle = '#8a3f04';
+  ctx.fillText('PHẬT QUANG SIÊU NHÂN • TỊNH TÂM TỰ', 256, 122);
 
-  // Đôi câu đối dọc hai bên cuộn tranh
-  ctx.font = 'bold 24px "Noto Serif", Georgia, serif';
-  ctx.fillStyle = '#9c4e04';
-  const leftCols = ['Đ', 'ạ', 'i', ' ', 'C', 'á', 't', ' ', 'Đ', 'ạ', 'i', ' ', 'L', 'ợ', 'i'];
-  const rightCols = ['T', 'â', 'm', ' ', 'T', 'ị', 'n', 'h', ' ', 'Q', 'u', 'a', ' ', 'M', 'ô', 'n'];
-  leftCols.forEach((ch, idx) => ctx.fillText(ch, 42, 200 + idx * 32));
-  rightCols.forEach((ch, idx) => ctx.fillText(ch, 470, 200 + idx * 30));
+  // Đôi câu đối thuần Việt dọc hai bên cuộn tranh
+  ctx.font = 'bold 22px "Noto Serif", Georgia, serif';
+  ctx.fillStyle = '#9c4504';
+  const leftCols = ['Đ', 'Ạ', 'I', ' ', 'C', 'Á', 'T', ' ', 'Đ', 'Ạ', 'I', ' ', 'L', 'Ợ', 'I'];
+  const rightCols = ['T', 'Â', 'M', ' ', 'T', 'Ị', 'N', 'H', ' ', 'Q', 'U', 'A', ' ', 'M', 'Ô', 'N'];
+  leftCols.forEach((ch, idx) => ctx.fillText(ch, 40, 195 + idx * 32));
+  rightCols.forEach((ch, idx) => ctx.fillText(ch, 472, 195 + idx * 30));
 
   // Hạt ánh sao lấp lánh quanh hào quang
   ctx.fillStyle = 'rgba(255, 255, 240, 0.85)';

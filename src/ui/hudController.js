@@ -7,6 +7,8 @@ import {
   ACHIEVEMENTS,
   MARKET_ITEMS,
   VEG_RECIPES,
+  OFFERING_PACKAGES,
+  CALLIGRAPHY_SETS,
   TICKER_MESSAGES
 } from '../config/gameData.js';
 
@@ -281,7 +283,6 @@ export class UIManager {
     onUnlockApplied,
     onNameChanged,
     onCycleTime,
-    onOpenFortune,
     onEnterPhotoMode,
     onStartBoss,
     onTogglePOV,
@@ -292,8 +293,7 @@ export class UIManager {
     onLeaveFriend,
     onVisitAction,
     onStartDeadlineBurst,
-    onConfirmLanternWish,
-    onRemixPadHit
+    onConfirmLanternWish
   }) {
     this.gameState = gameState;
     this.audio = audio;
@@ -306,7 +306,6 @@ export class UIManager {
     this.onUnlockApplied = onUnlockApplied;
     this.onNameChanged = onNameChanged;
     this.onCycleTime = onCycleTime;
-    this.onOpenFortune = onOpenFortune;
     this.onEnterPhotoMode = onEnterPhotoMode;
     this.onStartBoss = onStartBoss;
     this.onTogglePOV = onTogglePOV;
@@ -318,7 +317,6 @@ export class UIManager {
     this.onVisitAction = onVisitAction;
     this.onStartDeadlineBurst = onStartDeadlineBurst;
     this.onConfirmLanternWish = onConfirmLanternWish;
-    this.onRemixPadHit = onRemixPadHit;
 
     this.toastTimeout = null;
     this.verseTimeout = null;
@@ -435,7 +433,21 @@ export class UIManager {
     this.openLeaderboardBtn = document.getElementById('btn-open-leaderboard');
     this.cycleTimeBtn = document.getElementById('btn-cycle-time');
     this.timeBtnLabelEl = document.getElementById('time-btn-label');
-    this.openFortuneBtn = document.getElementById('btn-open-fortune');
+    this.openOfferingBtn = document.getElementById('btn-open-offering');
+    this.offeringModalEl = document.getElementById('offering-modal');
+    this.closeOfferingBtn = document.getElementById('btn-close-offering');
+    this.offeringMeritEl = document.getElementById('offering-merit-balance');
+    this.offeringXpEl = document.getElementById('offering-xp-balance');
+    this.offeringGridEl = document.getElementById('offering-packages-grid');
+
+    this.calligraphyModalEl = document.getElementById('calligraphy-modal');
+    this.closeCalligraphyBtn = document.getElementById('btn-close-calligraphy');
+    this.calligraphyTitleEl = document.getElementById('calligraphy-set-title');
+    this.calligraphyCharsEl = document.getElementById('calligraphy-chars-row');
+    this.calligraphyMeaningEl = document.getElementById('calligraphy-meaning');
+    this.calligraphyStrokeBtn = document.getElementById('btn-calligraphy-stroke');
+    this.calligraphyState = null;
+
     this.photoModeBtn = document.getElementById('btn-photo-mode');
     this.togglePovBtn = document.getElementById('btn-toggle-pov');
     this.povBtnLabelEl = document.getElementById('pov-btn-label');
@@ -482,11 +494,6 @@ export class UIManager {
     this.startChallengeBtn = document.getElementById('btn-start-challenge');
     this.startBossBtn = document.getElementById('btn-start-boss');
     this.shareChallengeBtn = document.getElementById('btn-share-challenge');
-    this.openRemixBtn = document.getElementById('btn-open-remix');
-    this.remixPanelEl = document.getElementById('remix-panel');
-    this.closeRemixBtn = document.getElementById('btn-close-remix');
-    this.remixBeatBtn = document.getElementById('btn-remix-beat');
-    this.remixPadBtns = document.querySelectorAll('.remix-pad');
 
     this.interactPromptEl = document.getElementById('interaction-prompt');
     this.interactKeyEl = document.getElementById('interaction-key');
@@ -551,8 +558,27 @@ export class UIManager {
     if (this.cycleTimeBtn) {
       this.cycleTimeBtn.addEventListener('click', () => this.onCycleTime && this.onCycleTime());
     }
-    if (this.openFortuneBtn) {
-      this.openFortuneBtn.addEventListener('click', () => this.onOpenFortune && this.onOpenFortune());
+    if (this.openOfferingBtn) {
+      this.openOfferingBtn.addEventListener('click', () => this.openOfferingModal());
+    }
+    if (this.closeOfferingBtn) {
+      this.closeOfferingBtn.addEventListener('click', () => this.offeringModalEl.classList.add('hidden'));
+    }
+    if (this.offeringModalEl) {
+      this.offeringModalEl.addEventListener('click', (e) => {
+        if (e.target === this.offeringModalEl) this.offeringModalEl.classList.add('hidden');
+      });
+    }
+    if (this.closeCalligraphyBtn) {
+      this.closeCalligraphyBtn.addEventListener('click', () => this.calligraphyModalEl.classList.add('hidden'));
+    }
+    if (this.calligraphyModalEl) {
+      this.calligraphyModalEl.addEventListener('click', (e) => {
+        if (e.target === this.calligraphyModalEl) this.calligraphyModalEl.classList.add('hidden');
+      });
+    }
+    if (this.calligraphyStrokeBtn) {
+      this.calligraphyStrokeBtn.addEventListener('click', () => this.handleCalligraphyStroke());
     }
     if (this.photoModeBtn) {
       this.photoModeBtn.addEventListener('click', () => this.onEnterPhotoMode && this.onEnterPhotoMode());
@@ -775,31 +801,6 @@ export class UIManager {
         if (this.onConfirmLanternWish) this.onConfirmLanternWish('');
       });
     }
-
-    // DJ Nhạc Phật Remix Floating Keyboard
-    if (this.openRemixBtn) {
-      this.openRemixBtn.addEventListener('click', () => this.toggleRemixPanel());
-    }
-    if (this.closeRemixBtn) {
-      this.closeRemixBtn.addEventListener('click', () => this.closeRemixPanel());
-    }
-    if (this.remixBeatBtn) {
-      this.remixBeatBtn.addEventListener('click', () => {
-        const playing = this.audio.toggleRemixBeat((barStep) => {
-          if (barStep % 2 === 0) this.flashRemixPad(0);
-          else if (barStep === 2 || barStep === 6) this.flashRemixPad(1);
-        });
-        this.remixBeatBtn.classList.toggle('playing', playing);
-        this.remixBeatBtn.textContent = playing ? '⏸️ Tắt Beat 128 BPM' : '▶️ Beat Vinahouse 128 BPM';
-      });
-    }
-    this.remixPadBtns.forEach((btn) => {
-      btn.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        const idx = Number(btn.dataset.pad);
-        if (this.onRemixPadHit) this.onRemixPadHit(idx);
-      });
-    });
   }
 
   onEnterTemple(callback) {
@@ -908,6 +909,15 @@ export class UIManager {
       const label = event.actionType === 'incense' ? 'Thắp Hương Chúc Phúc' : 'Quét Lá Giúp';
       const fName = event.friend ? event.friend.name : 'bạn bè';
       this.showToast(`🏡 Đã ${label} tại chùa của ${fName}! Nhận +${event.gain} Công Đức!`);
+    } else if (event.type === 'offering_done') {
+      this.audio.playBronzeBell(0.9);
+      this.showToast(`${event.pkg.emoji} Đã cúng dường "${event.pkg.name}"! Nhận +${event.pkg.xpGain} Tâm Tĩnh${event.pkg.mpsBonus ? ` & +${event.pkg.mpsBonus} 🪷/s` : ''}!`);
+      this.setTickerAnnouncement(`🪙 ${this.gameState.playerName} vừa gieo duyên "${event.pkg.name}" tại Hòm Công Đức!`);
+      if (this.onUnlockApplied) this.onUnlockApplied();
+    } else if (event.type === 'calligraphy_done') {
+      this.audio.playSuccessArpeggio();
+      this.showToast(`🖌️ Hoàn thành bức thư pháp "${event.setTitle}"! Nhận +${event.gain} Công Đức & Buff Bút Pháp!`);
+      this.showFloatingVerse(`“${event.setTitle} — Nét bút thanh tịnh lưu truyền chốn thiền môn!”`);
     }
   }
 
@@ -1032,6 +1042,9 @@ export class UIManager {
     }
     if (this.visitModalEl && !this.visitModalEl.classList.contains('hidden')) {
       this.renderVisitModal();
+    }
+    if (this.offeringModalEl && !this.offeringModalEl.classList.contains('hidden')) {
+      this.renderOfferingPackages();
     }
   }
 
@@ -1519,38 +1532,95 @@ export class UIManager {
     }
   }
 
-  toggleRemixPanel() {
-    if (!this.remixPanelEl) return;
-    const willOpen = this.remixPanelEl.classList.contains('hidden');
-    if (willOpen) {
-      this.remixPanelEl.classList.remove('hidden');
-      if (this.openRemixBtn) this.openRemixBtn.classList.add('active-tool');
-      this.showToast('🎧 Bàn DJ Nhạc Phật Remix đã mở! Gõ phím 1–8 để đánh nhạc & bật Beat 128 BPM!');
+  openOfferingModal() {
+    this.renderOfferingPackages();
+    if (this.offeringModalEl) this.offeringModalEl.classList.remove('hidden');
+  }
+
+  renderOfferingPackages() {
+    if (!this.offeringGridEl) return;
+    if (this.offeringMeritEl) {
+      this.offeringMeritEl.textContent = `🪷 ${Math.floor(this.gameState.merit).toLocaleString('vi-VN')}`;
+    }
+    if (this.offeringXpEl) {
+      this.offeringXpEl.textContent = `${Math.floor(this.gameState.zenXp).toLocaleString('vi-VN')}`;
+    }
+
+    this.offeringGridEl.innerHTML = '';
+    OFFERING_PACKAGES.forEach((pkg) => {
+      const canAfford = this.gameState.merit >= pkg.cost;
+      const card = document.createElement('div');
+      card.className = 'shop-card';
+      card.innerHTML = `
+        <div class="shop-card-top">
+          <div class="shop-emoji">${pkg.emoji}</div>
+          <div>
+            <div class="shop-name">${pkg.name}</div>
+            <div class="shop-level-tag">+${pkg.xpGain} Tâm Tĩnh${pkg.mpsBonus > 0 ? ` • +${pkg.mpsBonus} 🪷/s vĩnh viễn` : ''}</div>
+            <div class="shop-desc">${pkg.desc}</div>
+          </div>
+        </div>
+        <button class="btn-buy-upgrade" ${!canAfford ? 'disabled' : ''}>
+          🪙 Cúng Dường • ${pkg.cost.toLocaleString('vi-VN')} 🪷
+        </button>
+      `;
+      card.querySelector('button').addEventListener('click', () => {
+        this.gameState.makeOffering(pkg.id);
+      });
+      this.offeringGridEl.appendChild(card);
+    });
+  }
+
+  openCalligraphyModal() {
+    if (!this.calligraphyModalEl) return;
+    const set = CALLIGRAPHY_SETS[Math.floor(Math.random() * CALLIGRAPHY_SETS.length)];
+    this.calligraphyState = { set, index: 0, done: false };
+
+    if (this.calligraphyTitleEl) this.calligraphyTitleEl.textContent = `📜 "${set.title}"`;
+    if (this.calligraphyMeaningEl) this.calligraphyMeaningEl.textContent = 'Hạ từng nét bút vàng thanh tịnh để hoàn thiện bức liễn cầu an...';
+    if (this.calligraphyCharsEl) {
+      this.calligraphyCharsEl.innerHTML = set.chars
+        .map((ch, idx) => `<div class="calligraphy-char-cell" data-cidx="${idx}">${ch}</div>`)
+        .join('');
+    }
+    if (this.calligraphyStrokeBtn) {
+      this.calligraphyStrokeBtn.textContent = `🖌️ Hạ Bút Chữ "${set.chars[0]}" (SPACE)`;
+    }
+    this.calligraphyModalEl.classList.remove('hidden');
+  }
+
+  isCalligraphyActive() {
+    return Boolean(this.calligraphyModalEl && !this.calligraphyModalEl.classList.contains('hidden'));
+  }
+
+  handleCalligraphyStroke() {
+    if (!this.calligraphyState) return;
+    if (this.calligraphyState.done) {
+      this.openCalligraphyModal();
+      return;
+    }
+
+    const { set, index } = this.calligraphyState;
+    const cell = this.calligraphyCharsEl && this.calligraphyCharsEl.querySelector(`[data-cidx="${index}"]`);
+    if (cell) cell.classList.add('painted');
+    this.audio.playWindChime(index === set.chars.length - 1);
+
+    this.calligraphyState.index += 1;
+    if (this.calligraphyState.index < set.chars.length) {
+      const nextChar = set.chars[this.calligraphyState.index];
+      if (this.calligraphyStrokeBtn) {
+        this.calligraphyStrokeBtn.textContent = `🖌️ Hạ Bút Chữ "${nextChar}" (SPACE)`;
+      }
     } else {
-      this.closeRemixPanel();
+      this.calligraphyState.done = true;
+      this.gameState.completeCalligraphy(set.title);
+      if (this.calligraphyMeaningEl) {
+        this.calligraphyMeaningEl.textContent = `✨ "${set.title}": ${set.meaning}`;
+      }
+      if (this.calligraphyStrokeBtn) {
+        this.calligraphyStrokeBtn.textContent = '🖌️ Viết Bức Liễn Mới (SPACE)';
+      }
     }
-  }
-
-  closeRemixPanel() {
-    if (!this.remixPanelEl) return;
-    this.remixPanelEl.classList.add('hidden');
-    if (this.openRemixBtn) this.openRemixBtn.classList.remove('active-tool');
-    this.audio.stopRemixBeat();
-    if (this.remixBeatBtn) {
-      this.remixBeatBtn.classList.remove('playing');
-      this.remixBeatBtn.textContent = '▶️ Beat Vinahouse 128 BPM';
-    }
-  }
-
-  isRemixOpen() {
-    return Boolean(this.remixPanelEl && !this.remixPanelEl.classList.contains('hidden'));
-  }
-
-  flashRemixPad(padIndex) {
-    const btn = this.remixPadBtns && this.remixPadBtns[padIndex];
-    if (!btn) return;
-    btn.classList.add('pad-lit');
-    setTimeout(() => btn.classList.remove('pad-lit'), 130);
   }
 
   openShop() {
@@ -1638,6 +1708,14 @@ export class UIManager {
       this.lanternWishModalEl.classList.add('hidden');
       closed = true;
     }
+    if (this.offeringModalEl && !this.offeringModalEl.classList.contains('hidden')) {
+      this.offeringModalEl.classList.add('hidden');
+      closed = true;
+    }
+    if (this.calligraphyModalEl && !this.calligraphyModalEl.classList.contains('hidden')) {
+      this.calligraphyModalEl.classList.add('hidden');
+      closed = true;
+    }
     if (!this.leaderboardModalEl.classList.contains('hidden')) {
       this.closeLeaderboard();
       closed = true;
@@ -1661,7 +1739,9 @@ export class UIManager {
       (this.achModalEl && !this.achModalEl.classList.contains('hidden')) ||
       (this.marketModalEl && !this.marketModalEl.classList.contains('hidden')) ||
       (this.visitModalEl && !this.visitModalEl.classList.contains('hidden')) ||
-      (this.lanternWishModalEl && !this.lanternWishModalEl.classList.contains('hidden'))
+      (this.lanternWishModalEl && !this.lanternWishModalEl.classList.contains('hidden')) ||
+      (this.offeringModalEl && !this.offeringModalEl.classList.contains('hidden')) ||
+      (this.calligraphyModalEl && !this.calligraphyModalEl.classList.contains('hidden'))
     );
   }
 
