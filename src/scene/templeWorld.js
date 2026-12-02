@@ -25,7 +25,7 @@ import {
 
 export function createScenePipeline(container) {
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 260);
 
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -261,18 +261,18 @@ export class TempleWorld {
         type: 'zone_portal',
         targetZone: 'mountain',
         label: '⛰️ Lên Đường Leo Núi Hành Hương',
-        position: new THREE.Vector3(-11.8, 0.0, -4.6),
-        lookTarget: new THREE.Vector3(-13.5, 1.4, -4.6),
-        radius: 2.3
+        position: new THREE.Vector3(-20.8, 0.0, -4.6),
+        lookTarget: new THREE.Vector3(-22.4, 1.4, -4.6),
+        radius: 2.5
       },
       portalMarket: {
         id: 'portalMarket',
         type: 'zone_portal',
         targetZone: 'market',
         label: '🥬 Xuống Chợ Chay Cổng Chùa',
-        position: new THREE.Vector3(11.8, 0.0, 4.6),
-        lookTarget: new THREE.Vector3(13.5, 1.4, 4.6),
-        radius: 2.3
+        position: new THREE.Vector3(20.8, 0.0, 4.6),
+        lookTarget: new THREE.Vector3(22.4, 1.4, 4.6),
+        radius: 2.5
       }
     };
 
@@ -503,9 +503,9 @@ export class TempleWorld {
   }
 
   buildGroundAndWalls() {
-    // Thảm cỏ bao quanh ngoài khuôn viên chùa
+    // Thảm cỏ bao quanh ngoài khuôn viên chùa quy mô mở rộng lớn
     const outerGrass = new THREE.Mesh(
-      new THREE.CircleGeometry(88, 48),
+      new THREE.CircleGeometry(130, 56),
       new THREE.MeshStandardMaterial({ color: 0x6f8c4f, roughness: 0.92 })
     );
     outerGrass.rotation.x = -Math.PI / 2;
@@ -513,10 +513,12 @@ export class TempleWorld {
     outerGrass.receiveShadow = true;
     this.group.add(outerGrass);
 
-    // Nền sân chùa lát phiến đá rêu phong cổ kính (Albedo + Bump Map)
+    // Nền sân chùa đại khuôn viên 48x46 lát phiến đá rêu phong cổ kính (Albedo + Bump Map)
     const courtyardTex = createCourtyardTileTextures();
+    courtyardTex.map.repeat.set(11, 11);
+    courtyardTex.bumpMap.repeat.set(11, 11);
     const courtyard = new THREE.Mesh(
-      new THREE.BoxGeometry(30, 0.12, 29),
+      new THREE.BoxGeometry(48, 0.12, 44),
       new THREE.MeshStandardMaterial({
         map: courtyardTex.map,
         bumpMap: courtyardTex.bumpMap,
@@ -524,48 +526,136 @@ export class TempleWorld {
         roughness: 0.78
       })
     );
-    courtyard.position.set(0, -0.06, 2.2);
+    courtyard.position.set(0, -0.06, 5.4);
     courtyard.receiveShadow = true;
     this.group.add(courtyard);
 
-    // Đường lát đá xanh dẫn từ Cổng Tam Quan tới Chánh Điện
-    for (let i = 0; i < 9; i++) {
+    // Đường lát đá xanh dẫn từ Cổng Tam Quan (z=25) thẳng tới Chánh Điện
+    for (let i = 0; i < 16; i++) {
       const slab = new THREE.Mesh(
-        new THREE.BoxGeometry(2.3, 0.03, 1.15),
+        new THREE.BoxGeometry(2.5, 0.03, 1.15),
         this.stoneMat
       );
-      slab.position.set(0, 0.012, 12.2 - i * 1.75);
+      slab.position.set(0, 0.012, 24.4 - i * 1.75);
       slab.receiveShadow = true;
       this.group.add(slab);
     }
 
-    // Tường vôi vàng bao quanh sân chùa mở rộng
+    // Hai nhánh lối đá mở sang Cánh Tây (lên Đường Leo Núi) và Cánh Đông (xuống Chợ Chay)
+    for (let i = 0; i < 6; i++) {
+      const wSlab = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.028, 1.7), this.stoneMat);
+      wSlab.position.set(-12.2 - i * 1.65, 0.011, -4.6);
+      wSlab.receiveShadow = true;
+      this.group.add(wSlab);
+
+      const eSlab = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.028, 1.7), this.stoneMat);
+      eSlab.position.set(12.2 + i * 1.65, 0.011, 4.6);
+      eSlab.receiveShadow = true;
+      this.group.add(eSlab);
+    }
+
+    // Tường vôi vàng bao quanh Đại Khuôn Viên Sân Chùa (48 x 44) sẵn sàng mở rộng thêm công trình!
     const wallSegments = [
-      { x: -10.5, z: -11.5, w: 9.0, d: 0.45 },
-      { x: 10.5, z: -11.5, w: 9.0, d: 0.45 },
-      { x: -14.8, z: 2.2, w: 0.45, d: 28.0 },
-      { x: 14.8, z: 2.2, w: 0.45, d: 28.0 },
-      { x: -9.3, z: 16.0, w: 11.4, d: 0.45 },
-      { x: 9.3, z: 16.0, w: 11.4, d: 0.45 }
+      { x: 0, z: -16.2, w: 47.6, d: 0.5 },
+      { x: -23.6, z: 5.3, w: 0.5, d: 43.2 },
+      { x: 23.6, z: 5.3, w: 0.5, d: 43.2 },
+      { x: -13.7, z: 26.8, w: 20.0, d: 0.5 },
+      { x: 13.7, z: 26.8, w: 20.0, d: 0.5 }
     ];
 
     wallSegments.forEach((seg) => {
       const wall = new THREE.Mesh(
-        new THREE.BoxGeometry(seg.w, 1.85, seg.d),
+        new THREE.BoxGeometry(seg.w, 2.0, seg.d),
         this.wallCreamMat
       );
-      wall.position.set(seg.x, 0.92, seg.z);
+      wall.position.set(seg.x, 1.0, seg.z);
       wall.castShadow = true;
       wall.receiveShadow = true;
       this.group.add(wall);
 
       const roofCap = new THREE.Mesh(
-        new THREE.BoxGeometry(seg.w + 0.22, 0.18, seg.d + 0.22),
+        new THREE.BoxGeometry(seg.w + 0.24, 0.2, seg.d + 0.24),
         this.roofTileMat
       );
-      roofCap.position.set(seg.x, 1.9, seg.z);
+      roofCap.position.set(seg.x, 2.06, seg.z);
       roofCap.castShadow = true;
       this.group.add(roofCap);
+    });
+
+    // === MỞ RỘNG CẢNH QUAN SÂN TÂY & SÂN ĐÔNG (CHỪA QUẢNG TRƯỜNG RỘNG ĐỂ THÊM CÔNG TRÌNH SAU) ===
+    // 1) Bảo Tháp Trí Tuệ 5 Tầng góc Tây Nam (-18.5, 19.5)
+    const pagoda = new THREE.Group();
+    pagoda.position.set(-18.5, 0, 19.5);
+    const pgBase = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.4, 0.48, 8), this.stoneDarkMat);
+    pgBase.position.y = 0.24;
+    pgBase.receiveShadow = true;
+    pagoda.add(pgBase);
+    for (let lv = 0; lv < 5; lv++) {
+      const r = 1.45 - lv * 0.2;
+      const tierY = 0.48 + lv * 1.15;
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.72, r * 0.78, 0.92, 8), this.wallCreamMat);
+      core.position.y = tierY + 0.46;
+      core.castShadow = true;
+      const eave = new THREE.Mesh(new THREE.ConeGeometry(r * 1.18, 0.42, 8), this.roofTileMat);
+      eave.position.y = tierY + 0.96;
+      eave.castShadow = true;
+      pagoda.add(core, eave);
+    }
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.1, 10), this.goldMat);
+    spire.position.y = 6.75;
+    pagoda.add(spire);
+    this.group.add(pagoda);
+    this.circleColliders.push({ x: -18.5, z: 19.5, r: 2.35 });
+
+    // 2) Vườn Đá Thiền & Khóm Trúc góc Đông Nam (18.5, 19.5)
+    const zenPark = new THREE.Group();
+    zenPark.position.set(18.5, 0, 19.5);
+    const sandRing = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.2, 3.35, 0.14, 24),
+      new THREE.MeshStandardMaterial({ color: 0xe6dec8, roughness: 0.92 })
+    );
+    sandRing.position.y = 0.07;
+    sandRing.receiveShadow = true;
+    zenPark.add(sandRing);
+    [
+      [-0.7, 0.55, -0.4, 0.65],
+      [0.65, 0.42, 0.55, 0.5],
+      [0.15, 0.35, -0.95, 0.42]
+    ].forEach(([rx, ry, rz, rr]) => {
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rr, 0), this.stoneDarkMat);
+      rock.position.set(rx, ry, rz);
+      rock.scale.set(1.2, 0.85, 1.0);
+      rock.castShadow = true;
+      zenPark.add(rock);
+    });
+    this.group.add(zenPark);
+    this.circleColliders.push({ x: 18.5, z: 19.5, r: 1.5 });
+
+    // Đèn đá & khóm trúc rải đều 4 góc đại khuôn viên
+    [
+      [-17.5, -10.5],
+      [17.5, -10.5],
+      [-18.0, 9.5],
+      [18.0, 11.5],
+      [-7.5, 21.5],
+      [7.5, 21.5]
+    ].forEach(([lx, lz]) => {
+      const lan = this.createStoneLantern(true);
+      lan.position.set(lx, 0, lz);
+      this.group.add(lan);
+      this.circleColliders.push({ x: lx, z: lz, r: 0.45 });
+    });
+
+    [
+      [-21.2, 13.5],
+      [21.2, -10.2],
+      [21.2, 14.5],
+      [-21.2, -12.2]
+    ].forEach(([bx, bz]) => {
+      const grove = this.createBambooGrove();
+      grove.position.set(bx, 0, bz);
+      this.group.add(grove);
+      this.circleColliders.push({ x: bx, z: bz, r: 0.85 });
     });
   }
 
@@ -2196,29 +2286,29 @@ export class TempleWorld {
 
   buildTamQuanGate() {
     const gate = new THREE.Group();
-    gate.position.set(0, 0, 16.0);
+    gate.position.set(0, 0, 26.8);
     this.group.add(gate);
 
-    const pillarXs = [-3.4, -1.55, 1.55, 3.4];
+    const pillarXs = [-3.6, -1.65, 1.65, 3.6];
     pillarXs.forEach((px, idx) => {
-      const h = idx === 1 || idx === 2 ? 3.8 : 2.9;
+      const h = idx === 1 || idx === 2 ? 4.1 : 3.1;
       const p = new THREE.Mesh(
-        new THREE.BoxGeometry(0.48, h, 0.48),
+        new THREE.BoxGeometry(0.52, h, 0.52),
         this.wallCreamMat
       );
       p.position.set(px, h * 0.5, 0);
       p.castShadow = true;
       gate.add(p);
-      this.circleColliders.push({ x: px, z: 16.0, r: 0.48 });
+      this.circleColliders.push({ x: px, z: 26.8, r: 0.52 });
     });
 
-    const mainRoof = this.createCurvedPagodaRoof(4.2, 1.9, 1.15, 0.72);
-    mainRoof.position.set(0, 3.75, 0);
+    const mainRoof = this.createCurvedPagodaRoof(4.5, 2.1, 1.25, 0.78);
+    mainRoof.position.set(0, 4.05, 0);
     gate.add(mainRoof);
 
-    [-2.5, 2.5].forEach((sx) => {
-      const sideRoof = this.createCurvedPagodaRoof(2.2, 1.5, 0.85, 0.55);
-      sideRoof.position.set(sx, 2.85, 0);
+    [-2.65, 2.65].forEach((sx) => {
+      const sideRoof = this.createCurvedPagodaRoof(2.35, 1.6, 0.9, 0.58);
+      sideRoof.position.set(sx, 3.05, 0);
       gate.add(sideRoof);
     });
   }
@@ -2261,8 +2351,8 @@ export class TempleWorld {
       '• Quét Lá Sân Chùa',
       '• Gõ Mõ Tụng Kinh',
       '• Thỉnh Đại Hồng Chung',
-      '• Ngồi Thiền Hồ Sen',
-      '• Niệm Phật Cúng Dường',
+      '• Viết Thư Pháp Hồ Sen',
+      '• Cúng Dường Tam Bảo',
       '',
       'Công Đức Vô Lượng'
     ];
@@ -2764,14 +2854,14 @@ export class TempleWorld {
 
   buildCourtyardZonePortals() {
     // Cổng Tây Bắc -> Đường Leo Núi Hành Hương
-    const mtnGate = this.createZonePortalGate('⛰️ ĐƯỜNG LEO NÚI', 'Hái Thảo Dược • Kỳ Ngộ', '#7ae582', 0x52b788);
-    mtnGate.position.set(-12.6, 0, -4.6);
+    const mtnGate = this.createZonePortalGate('⛰️ ĐƯỜNG LEO NÚI', 'Hái Thảo Dược • Thiền Đỉnh Núi', '#7ae582', 0x52b788);
+    mtnGate.position.set(-22.1, 0, -4.6);
     mtnGate.rotation.y = Math.PI / 2;
     this.group.add(mtnGate);
 
     // Cổng Đông Nam -> Chợ Chay Cổng Chùa
-    const mktGate = this.createZonePortalGate('🥬 CHỢ CHAY', 'Món Chay • Xá Lợi • Pháp Khí', '#ffd166', 0xf4a261);
-    mktGate.position.set(12.6, 0, 4.6);
+    const mktGate = this.createZonePortalGate('🥬 CHỢ CHAY', 'Món Chay • Bếp Nấu Chay', '#ffd166', 0xf4a261);
+    mktGate.position.set(22.1, 0, 4.6);
     mktGate.rotation.y = -Math.PI / 2;
     this.group.add(mktGate);
   }
@@ -4072,9 +4162,9 @@ export class TempleWorld {
       return pos;
     }
 
-    // Giới hạn tường bao sân chùa mở rộng
-    pos.x = Math.max(-13.8, Math.min(13.8, pos.x));
-    pos.z = Math.max(-10.6, Math.min(14.8, pos.z));
+    // Giới hạn tường bao đại khuôn viên sân chùa mở rộng (48 x 44)
+    pos.x = Math.max(-22.5, Math.min(22.5, pos.x));
+    pos.z = Math.max(-15.0, Math.min(25.5, pos.z));
 
     // Nếu Lư Hương Đồng đã mở khóa thì tránh đi xuyên qua giữa lư hương
     if (this.incenseUpgradeGroup && this.incenseUpgradeGroup.visible) {

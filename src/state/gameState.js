@@ -199,12 +199,19 @@ export class GameState {
     if (Array.isArray(p.triggeredBossMilestones)) {
       this.triggeredBossMilestones = new Set(p.triggeredBossMilestones);
     }
-    if (Array.isArray(p.unlockedItems)) this.unlockedItems = new Set(p.unlockedItems);
+    if (Array.isArray(p.unlockedItems)) {
+      this.unlockedItems = new Set(
+        p.unlockedItems.filter((id) => id !== 'companion_cat' && id !== 'companion_turtle')
+      );
+    }
     if (p.equippedAccessories && typeof p.equippedAccessories === 'object') {
       this.equippedAccessories = { ...this.equippedAccessories, ...p.equippedAccessories };
     }
     if (p.equippedCompanions && typeof p.equippedCompanions === 'object') {
-      this.equippedCompanions = { ...this.equippedCompanions, ...p.equippedCompanions };
+      const cleaned = { ...this.equippedCompanions, ...p.equippedCompanions };
+      delete cleaned.companion_cat;
+      delete cleaned.companion_turtle;
+      this.equippedCompanions = cleaned;
     }
     if (p.farmLevels && typeof p.farmLevels === 'object') {
       this.farmLevels = { ...this.farmLevels, ...p.farmLevels };
@@ -535,11 +542,7 @@ export class GameState {
   }
 
   getAchievementBonusPct() {
-    let pct = 0;
-    ACHIEVEMENTS.forEach((a) => {
-      if (this.unlockedAchievements.has(a.id)) pct += a.permBonusPct;
-    });
-    return pct + this.relicPctBonus;
+    return this.relicPctBonus;
   }
 
   getAchievementBonusMultiplier() {
@@ -556,19 +559,10 @@ export class GameState {
     if (Object.prototype.hasOwnProperty.call(this.stats, statKey)) {
       this.stats[statKey] += delta;
     }
-    this.checkAchievements();
   }
 
   checkAchievements() {
-    ACHIEVEMENTS.forEach((ach) => {
-      if (this.unlockedAchievements.has(ach.id)) return;
-      if (this.getStatValue(ach.statKey) >= ach.target) {
-        this.unlockedAchievements.add(ach.id);
-        this.merit += ach.rewardMerit;
-        this.totalMerit += ach.rewardMerit;
-        this.emit({ type: 'achievement_unlock', achievement: ach });
-      }
-    });
+    // Hệ thống Thành Tựu đã được gỡ bỏ theo yêu cầu.
   }
 
   getTotalMultiplier() {
@@ -590,7 +584,6 @@ export class GameState {
   getSweepMultiplier() {
     let bonus = 1.0;
     if (this.isAccessoryEquipped('golden_broom')) bonus += 0.3;
-    if (this.isCompanionEquipped('companion_cat')) bonus += 0.3;
     return this.getTotalMultiplier() * bonus;
   }
 
@@ -610,7 +603,6 @@ export class GameState {
     FARM_UPGRADES.forEach((u) => {
       baseRate += (this.farmLevels[u.id] || 0) * u.perSecBonus;
     });
-    if (this.isCompanionEquipped('companion_turtle')) baseRate *= 1.5;
     return baseRate;
   }
 

@@ -20,22 +20,6 @@ export const ZONES = [
 
 export const SHOP_ITEMS = [
   {
-    id: 'companion_cat',
-    category: 'companion',
-    name: 'Mèo Máy Doraemon (3D)',
-    emoji: '🤖',
-    cost: 140,
-    desc: 'Bay chong chóng tre cực cute theo chú tiểu! Tự động xua mây tạp niệm & tăng +30% Công Đức khi quét lá.'
-  },
-  {
-    id: 'companion_turtle',
-    category: 'companion',
-    name: 'Ninja Rùa Thiền Môn (3D)',
-    emoji: '🥷',
-    cost: 180,
-    desc: 'Băng đô đỏ tung bay & song kiếm tre đeo mai! Tăng +50% Công Đức tự động/giây & hỗ trợ ngồi thiền.'
-  },
-  {
     id: 'companion_junior',
     category: 'companion',
     name: 'Tiểu Sư Đệ Nón Lá (AI 3D)',
@@ -209,10 +193,56 @@ export const OFFERING_PACKAGES = [
 ];
 
 export const CALLIGRAPHY_SETS = [
-  { title: 'Tâm Tịnh Qua Môn', chars: ['TÂM', 'TỊNH', 'QUA', 'MÔN'], meaning: 'Giữ lòng an định, bài khó đến mấy cũng vượt qua nhẹ nhàng!' },
-  { title: 'Đại Cát Đại Lợi', chars: ['ĐẠI', 'CÁT', 'ĐẠI', 'LỢI'], meaning: 'Phước lành viên mãn, vạn sự hanh thông tốt đẹp!' },
-  { title: 'An Nhiên Tự Tại', chars: ['AN', 'NHIÊN', 'TỰ', 'TẠI'], meaning: 'Bình thản trước sóng gió, niềm vui khởi sinh từ nội tâm!' },
-  { title: 'Từ Bi Hỷ Xả', chars: ['TỪ', 'BI', 'HỶ', 'XẢ'], meaning: 'Sống bao dung nhẹ nhõm, gieo nhân lành gặt quả ngọt!' }
+  {
+    title: 'Tâm Tịnh Qua Môn',
+    chars: ['TÂM', 'TỊNH', 'QUA', 'MÔN'],
+    meaning: 'Giữ lòng an định trước mùa thi, từ Vi Mô tới Kinh Tế Lượng đều qua nhẹ nhàng!'
+  },
+  {
+    title: 'Bất Đa Cộng Tuyến',
+    chars: ['BẤT', 'ĐA', 'CỘNG', 'TUYẾN'],
+    meaning: 'Chạy hồi quy OLS một phát ăn ngay: VIF nhỏ đẹp, không phương sai sai số thay đổi, p-value < 0.01!'
+  },
+  {
+    title: 'Nợ Có Bằng Nhau',
+    chars: ['NỢ', 'CÓ', 'BẰNG', 'NHAU'],
+    meaning: 'Phước báu lớn nhất đời sinh viên Kinh tế: lập Bảng Cân Đối Kế Toán khớp từng đồng ngay lần đầu!'
+  },
+  {
+    title: 'Cung Cầu Cân Bằng',
+    chars: ['CUNG', 'CẦU', 'CÂN', 'BẰNG'],
+    meaning: 'Thị trường hài hòa, năng lực đi đôi cơ hội — tâm an định giữa mọi biến động kinh tế!'
+  },
+  {
+    title: 'Dòng Tiền Dương Mãi',
+    chars: ['DÒNG', 'TIỀN', 'DƯƠNG', 'MÃI'],
+    meaning: 'NPV lớn hơn 0, IRR vượt xa WACC — ví sinh viên cuối tháng vẫn rủng rỉnh bình an!'
+  },
+  {
+    title: 'Cân Bằng Nash Đạt',
+    chars: ['CÂN', 'BẰNG', 'NASH', 'ĐẠT'],
+    meaning: 'Thấu hiểu Lý Thuyết Trò Chơi: làm việc nhóm ăn ý, không ai phải gánh slide một mình lúc 2h sáng!'
+  },
+  {
+    title: 'Học Bổng Toàn Phần',
+    chars: ['HỌC', 'BỔNG', 'TOÀN', 'PHẦN'],
+    meaning: 'GPA chạm đỉnh 3.8+, điểm A+ đều tay, chi phí cơ hội của những đêm ôn bài nở hoa rực rỡ!'
+  },
+  {
+    title: 'Lãi Kép Tri Thức',
+    chars: ['LÃI', 'KÉP', 'TRI', 'THỨC'],
+    meaning: 'Mỗi ngày tiến bộ 1%, sức mạnh lãi kép của kiến thức kinh tế sẽ tạo nên kỳ tích đường dài!'
+  },
+  {
+    title: 'Tăng Trưởng Bền Vững',
+    chars: ['TĂNG', 'TRƯỞNG', 'BỀN', 'VỮNG'],
+    meaning: 'GDP bản thân tăng trưởng ổn định, lạm phát áp lực giảm dần, hạnh phúc nội tâm đạt đỉnh!'
+  },
+  {
+    title: 'Định Giá Chuẩn Xác',
+    chars: ['ĐỊNH', 'GIÁ', 'CHUẨN', 'XÁC'],
+    meaning: 'Nhìn thấu giá trị nội tại của mình và thị trường — không FOMO, không hoảng loạn, đầu tư sáng suốt!'
+  }
 ];
 
 export const FARM_UPGRADES = [
@@ -731,162 +761,148 @@ export const SANDBOX_PROPS = [
 ];
 
 export const TEMPTATION_LABELS = [
-  '🧋 Trà sữa full topping',
-  '🛒 Chốt đơn 0đ Flash Sale',
-  '📱 Lướt TikTok 5 phút nữa',
-  '🍗 Gà rán giòn cay nửa đêm',
-  '📉 FOMO bắt đáy chứng khoán'
+  '🧋 Trà sữa full topping quên chạy Stata',
+  '🛒 Chốt đơn 0đ vượt ngân sách tiêu dùng',
+  '📱 Lướt TikTok 5 phút (chi phí cơ hội 2 tiếng)',
+  '📉 FOMO bắt đáy chứng khoán không phân tích',
+  '😴 Bỏ tiết Kinh Tế Lượng 7h sáng'
 ];
 
 export const PILGRIM_PROFILES = [
   {
-    role: 'Sinh Viên Mùa Thi',
+    role: 'Sinh Viên Kinh Tế Lượng',
     shirtColor: 0x3b82f6,
-    speech: '📚 Cầu qua môn Kinh Tế Lượng ạ!',
+    speech: '📊 Chạy Stata ra p-value = 0.89, cứu con!',
     advices: [
-      '“Mô hình hồi quy không bị đa cộng tuyến là phước đức ba đời — ôn kỹ đề ắt qua môn!”',
-      '“P-value nhỏ hơn 0.05 là duyên lành, ngủ đủ giấc trước ngày thi mới không quên công thức!”',
-      '“Luôn tin vào ánh sáng Ultraman, nhưng nhớ mang máy tính bấm pin đầy vào phòng thi nhé!”'
+      '“Mô hình hồi quy không bị đa cộng tuyến là phước đức ba đời — kiểm tra lại biến trễ & cỡ mẫu nhé thí chủ!”',
+      '“P-value lớn không phải trời sập, có khi lý thuyết kinh tế đang bảo thí chủ xem lại biến kiểm soát đấy!”',
+      '“R-squared cao quá cũng chớ vội mừng kẻo hồi quy giả mạo — tâm tĩnh đọc kỹ kiểm định Durbin-Watson nha!”',
+      '“Đừng chỉ thuộc lòng công thức OLS, hiểu ý nghĩa kinh tế của từng hệ số β thì vào phòng thi auto A+!”'
     ]
   },
   {
-    role: 'Dân Văn Phòng Chạy Deadline',
-    shirtColor: 0x475569,
-    speech: '💼 Sếp dí 5 việc lúc 5h chiều...',
+    role: 'Sinh Viên Kế Toán - Kiểm Toán',
+    shirtColor: 0x0ea5e9,
+    speech: '🧾 Bảng cân đối lệch 100 đồng từ tối qua...',
     advices: [
-      '“Hít thở sâu một hơi, giữ tâm cân bằng Nash thì deadline tự khắc tan biến!”',
-      '“Việc hôm nay làm từng gạch đầu dòng một, tâm rối càng gõ càng sai chính tả đấy thí chủ!”',
-      '“Uống ngụm trà sen cho mát gan, 5h chiều sếp giao việc thì 5h01 mình mỉm cười an nhiên!”'
+      '“Nợ phải bằng Có cũng như Tâm phải cân bằng với Cảnh — nghỉ 5 phút uống trà rồi dò lại bút toán kết chuyển!”',
+      '“Lệch số chia hết cho 9 thường là do gõ đảo ngược hai chữ số đấy thí chủ, soi nhẹ một lượt là ra ngay!”',
+      '“Chi phí chìm đã qua thì buông bỏ, đừng tiếc nuối như khoản lỗ không thể thu hồi trong sổ sách!”'
     ]
   },
   {
-    role: 'Thanh Niên Thất Tình',
-    shirtColor: 0xec4899,
-    speech: '💔 Bao giờ mới có người yêu ạ?',
-    advices: [
-      '“Hoa nở hữu duyên, đường cầu dịch phải tự khắc người thương tìm tới!”',
-      '“Đừng nhìn tin nhắn cũ nữa thí chủ, buông bỏ quá khứ thì duyên mới có chỗ bước vào!”',
-      '“Yêu bản thân trước một bậc, người hợp tần số sẽ tự xuất hiện lúc tâm an nhất!”'
-    ]
-  },
-  {
-    role: 'Nhà Đầu Tư Bất Ổn',
+    role: 'Sinh Viên Tài Chính Doanh Nghiệp',
     shirtColor: 0x0f766e,
-    speech: '📉 Thị trường đỏ rực, xin tịnh tâm!',
+    speech: '💰 Tính NPV hoài mà chiết khấu toàn âm...',
     advices: [
-      '“Tâm bất biến giữa bảng điện vạn biến — tắt app đi dạo một vòng cho nhẹ đầu!”',
-      '“Tham lam khi người ta FOMO là gốc khổ, giữ kỷ luật mới giữ được giấc ngủ ngon!”',
-      '“Nến xanh nến đỏ đều là vô thường, chỉ có sức khỏe và cơm chay nóng là thật!”'
+      '“Đầu tư vào tri thức và sức khỏe luôn có NPV dương vô cực và tỷ suất sinh lời nội bộ IRR cao nhất đời người!”',
+      '“Lãi kép là kỳ quan thứ 8 của thế giới: mỗi ngày đọc thêm 15 trang sách kinh tế, 4 năm sau khác biệt một trời!”',
+      '“Đừng bỏ hết trứng vào một giỏ — học chuyên ngành thật sâu nhưng nhớ rèn thêm tiếng Anh & Excel/Python nữa nha!”'
     ]
   },
   {
-    role: 'Cú Đêm Trà Sữa',
-    shirtColor: 0xd97706,
-    speech: '🧋 3h sáng vẫn thèm trà sữa...',
+    role: 'Sinh Viên Kinh Tế Vi Mô',
+    shirtColor: 0x6366f1,
+    speech: '📈 Đường bàng quan với đường ngân sách loạn quá!',
     advices: [
-      '“Bớt 50% đường, giảm topping một chút, ngủ sớm một canh, thân tâm nhẹ nhàng!”',
-      '“Cơn thèm lúc 2h sáng chỉ là ảo ảnh của dạ dày — uống ly nước ấm rồi đi ngủ nha!”',
-      '“Thay trân châu đường đen bằng chén trà sen chùa, sáng mai dậy da đẹp tâm sáng!”'
+      '“Mọi lựa chọn đều có chi phí cơ hội: ngủ nướng thêm 1 tiếng có thể đổi bằng 1 buổi học mất gốc đấy thí chủ!”',
+      '“Lợi ích cận biên giảm dần: cày 8 tiếng liên tục không hiệu quả bằng học sâu 2 tiếng rồi nghỉ ngơi có kỷ luật!”',
+      '“Tối đa hóa hàm hữu dụng không nằm ở việc mua thật nhiều, mà ở việc biết đủ và chọn đúng thứ mình cần!”'
     ]
   },
   {
-    role: 'Lập Trình Viên Fix Bug 2h Sáng',
-    shirtColor: 0x1d4ed8,
-    speech: '💻 Code chạy ở máy con mà lên server lỗi...',
+    role: 'Sinh Viên Kinh Tế Vĩ Mô',
+    shirtColor: 0x2563eb,
+    speech: '🏛️ Đường IS-LM dịch trái hay dịch phải ạ?',
     advices: [
-      '“Đừng sửa bug lúc mắt đã díu lại — ngủ một giấc sáng mai nhìn ra dấu chấm phẩy liền!”',
-      '“Tâm tĩnh thì đọc log thấy gốc rễ, tâm nóng chỉ tạo thêm 3 bug mới mà thôi!”',
-      '“Nhớ commit trước khi refactor, đó là giới luật đầu tiên của thiền môn IT!”'
+      '“Chính sách tài khóa đẩy IS, chính sách tiền tệ đẩy LM — vẽ ra giấy nháp 3 lần là nhớ cả đời không quên!”',
+      '“Lạm phát tri thức không bao giờ xảy ra, chỉ có lạm phát lo âu mới làm giảm GDP hạnh phúc của sinh viên thôi!”',
+      '“Đọc thêm bản tin vĩ mô, lãi suất và tỷ giá mỗi sáng: lý thuyết trong giáo trình sẽ sống dậy cực kỳ dễ hiểu!”'
     ]
   },
   {
-    role: 'Tín Đồ Săn Sale 0h',
-    shirtColor: 0xe11d48,
-    speech: '🛒 Giỏ hàng 49 món mà ví còn 50k...',
+    role: 'Sinh Viên Marketing & Kinh Doanh',
+    shirtColor: 0xec4899,
+    speech: '📣 2h sáng vẫn sửa slide thuyết trình nhóm...',
     advices: [
-      '“Món gì giảm 50% nhưng không cần dùng vẫn là tốn 100% tiền đấy thí chủ ơi!”',
-      '“Đóng app mua sắm 24 giờ: nếu mai vẫn nhớ tên món đó thì hãy mua!”',
-      '“Thiểu dục tri túc — ít đơn hàng lại, tiền trong tài khoản tự khắc bình an!”'
+      '“Định vị bản thân rõ ràng như thương hiệu lớn: biết điểm mạnh của mình thì ra trường nhà tuyển dụng tự tìm tới!”',
+      '“Làm bài nhóm nhớ áp dụng Lý thuyết trò chơi: phân chia KPI rõ ràng ngay từ ngày đầu để đạt Cân bằng Nash!”',
+      '“Insight sâu sắc nhất luôn đến từ sự lắng nghe chân thành — tắt điện thoại 10 phút rồi viết lại brief sẽ cực mượt!”'
     ]
   },
   {
-    role: 'Sinh Viên Làm Khóa Luận',
+    role: 'Sinh Viên Làm Khóa Luận Kinh Tế',
     shirtColor: 0x7c3aed,
     speech: '📝 Thầy hướng dẫn vừa thả 68 comment đỏ...',
     advices: [
-      '“Mỗi comment đỏ là một bậc thang đưa thí chủ tới lễ tốt nghiệp rực rỡ!”',
-      '“Đừng cố viết hoàn hảo từ câu đầu — viết nháp xong rồi gọt dần sẽ nhẹ đầu gấp mười!”',
-      '“Nhớ sao lưu file lên Drive hai nơi, mất file lúc 3h sáng là đại kiếp nạn đấy!”'
+      '“Mỗi comment đỏ là một lần kiểm định giúp khóa luận của thí chủ vững chắc trước hội đồng bảo vệ!”',
+      '“Chạy dữ liệu bảng (Panel Data) nhớ kiểm tra Hausman Test để chọn FEM hay REM, và luôn sao lưu file lên Drive!”',
+      '“Đừng chờ hoàn hảo mới gõ phím — cứ viết hết phần tổng quan nghiên cứu trước rồi gọt giũa sau sẽ nhẹ đầu gấp mười!”'
     ]
   },
   {
-    role: 'Freelancer Chờ Chuyển Khoản',
+    role: 'Nhà Đầu Tư Sinh Viên F0',
     shirtColor: 0x059669,
-    speech: '💸 Khách bảo “chút nữa anh chuyển” từ tuần trước...',
+    speech: '📉 Thị trường đỏ rực, xin sư phụ độ trì!',
     advices: [
-      '“Từ bi nhưng phải có hợp đồng và cọc 50%, đó là trí tuệ của người hành nghề tự do!”',
-      '“Nhắn nhắc nhẹ nhàng kèm nụ cười thân thiện, tâm an thì tiền tự chảy về túi!”',
-      '“Khách khó giúp ta rèn nhẫn nại, khách sộp là phước báu — giữ tâm vui vẻ nhé!”'
+      '“Tâm bất biến giữa bảng điện vạn biến — đầu tư bằng tiền nhàn rỗi và kiến thức, tuyệt đối không all-in theo tin đồn!”',
+      '“Biên an toàn (Margin of Safety) trong đầu tư cũng giống sự điềm tĩnh trong tâm: giữ vững kỷ luật mới ngủ ngon!”',
+      '“Nến xanh nến đỏ đều là vô thường, chỉ có GPA đẹp và năng lực tạo dòng tiền của bản thân mới là tài sản thật!”'
     ]
   },
   {
-    role: 'Game Thủ Đứt Chuỗi Thắng',
-    shirtColor: 0x9333ea,
-    speech: '🎮 Thua 7 trận liên tiếp, cay quá sư phụ!',
-    advices: [
-      '“Thua 2 trận liên tiếp là lúc nên tắt máy uống nước — càng gỡ lúc nóng càng tụt hạng!”',
-      '“Đồng đội chỉ là ngoại cảnh vô thường, giữ tâm vui chơi giải trí mới là cao thủ thật sự!”',
-      '“Quét vài chiếc lá vàng sân chùa cho hạ hỏa, lát nữa vào trận auto MVP!”'
-    ]
-  },
-  {
-    role: 'Người Tập Gym Bỏ Buổi',
+    role: 'Sinh Viên Săn Thực Tập',
     shirtColor: 0xd97706,
-    speech: '🏋️ Đóng thẻ 1 năm mới đi được 2 buổi...',
+    speech: '💼 Rải 20 chiếc CV mà chưa thấy mail phỏng vấn...',
     advices: [
-      '“Hành trình vạn dặm bắt đầu từ việc xỏ giày bước ra khỏi cửa hôm nay!”',
-      '“Đừng đặt mục tiêu 2 tiếng rồi nản — chỉ cần tập đều 15 phút mỗi ngày là thắng!”',
-      '“Thân khỏe thì tâm mới vững, leo vài bậc đá Đường Leo Núi cùng tiểu sư phụ đi nào!”'
+      '“Mỗi lần chỉnh CV là một bước tăng năng suất biên — nhớ lượng hóa thành tích bằng con số cụ thể nhé thí chủ!”',
+      '“Từ chối không có nghĩa là mình kém, chỉ là chưa gặp điểm cân bằng cung – cầu lao động phù hợp mà thôi!”',
+      '“Tự tin trình bày tư duy giải quyết vấn đề khi phỏng vấn, nhà tuyển dụng thích sinh viên ham học và chân thành!”'
     ]
   },
   {
-    role: 'Chủ Quán Cà Phê Mất Ngủ',
-    shirtColor: 0x78350f,
-    speech: '☕ Uống thử 4 ly espresso giờ mắt thao láo...',
+    role: 'Cú Đêm Ôn Thi Cuối Kỳ',
+    shirtColor: 0x475569,
+    speech: '☕ Uống 3 ly cà phê ôn Nguyên Lý Kinh Tế...',
     advices: [
-      '“Chiều muộn đừng nếm thêm cà phê nữa, tối về ngồi thiền 4 nhịp thở là ngủ êm ru!”',
-      '“Tắt điện thoại trước giờ ngủ 30 phút, tâm lặng như mặt Hồ Sen thì giấc mộng sẽ lành!”',
-      '“Mời thí chủ ly Trà Sen chùa Tịnh Tâm, an thần mát dạ dễ ngủ cực kỳ!”'
+      '“Thức trắng đêm khiến năng suất cận biên về âm — ngủ đủ 6–7 tiếng não mới lưu được đồ thị cung cầu vào trí nhớ dài hạn!”',
+      '“Ôn thi theo quy luật Pareto 80/20: nắm chắc 20% chương trọng tâm chiếm 80% điểm số trước khi lan man!”',
+      '“Mời thí chủ chén Trà Sen Tịnh Tâm: hít sâu thở đều, tâm sáng thì đọc đề câu nào cũng thấy quen!”'
     ]
   }
 ];
 
 export const CHANT_VERSES = [
-  '“Tâm bất biến giữa dòng đời vạn biến...”',
+  '“Tâm bất biến giữa bảng điện vạn biến, GPA vững vàng giữa mùa thi bão giông...”',
   '“Mô hình hồi quy không bị đa cộng tuyến là phước đức ba đời...”',
-  '“Tâm tịnh thì tự khắc qua môn...”',
-  '“Hàm hữu dụng đạt cực đại khi lòng an nhiên...”',
-  '“Mỗi tiếng chuông ngân, phiền não nhẹ tan...”',
-  '“Từ bi hỷ xả, an lạc hiện tiền...”'
+  '“Chi phí cơ hội lớn nhất của tuổi trẻ là để âu lo đánh cắp sự tập trung hôm nay...”',
+  '“Hàm hữu dụng đạt cực đại khi lòng an nhiên và tri thức mỗi ngày một đầy...”',
+  '“Nợ và Có cân bằng trong sổ sách, Tâm và Trí cân bằng trong cuộc đời...”',
+  '“Lãi kép của kỷ luật nhỏ mỗi ngày tạo nên sự giàu có bền vững mai sau...”',
+  '“Biết đủ là giàu có nhất, ham học là tài sản sinh lời cao nhất...”',
+  '“Áp dụng quy luật 80/20: bỏ bớt phiền não thừa, giữ lại điều thật sự giá trị...”',
+  '“Tâm tịnh thì tự khắc qua môn, chăm chỉ đều tay tự khắc hái học bổng...”',
+  '“Đừng để chi phí chìm quá khứ níu chân quyết định sáng suốt ở hiện tại...”'
 ];
 
 export const DISTRACTING_THOUGHTS = [
-  '☁️ Deadline kinh tế lượng tối nay...',
-  '☁️ Mô hình bị đa cộng tuyến rồi...',
-  '☁️ Điện thoại vừa rung kìa...',
-  '☁️ Trà sữa full topping ít đá...',
+  '☁️ Deadline Kinh Tế Lượng tối nay...',
+  '☁️ Mô hình hồi quy bị đa cộng tuyến rồi...',
   '☁️ P-value > 0.05 làm sao đây...',
-  '☁️ Hơn thua được mất...',
-  '☁️ Lát nữa ăn gì nhỉ...'
+  '☁️ Bảng Cân Đối Kế Toán lệch 100 đồng...',
+  '☁️ Đường IS-LM dịch sang đâu nhỉ...',
+  '☁️ Nhóm trưởng hỏi đã làm slide chưa...',
+  '☁️ Cuối tháng dòng tiền hơi âm...',
+  '☁️ Hôm nay thị trường xanh hay đỏ...'
 ];
 
 export const TICKER_MESSAGES = [
-  '🦸 Vào Chánh Điện spam F hoặc SPACE vái lạy Phật Ultraman Kim Thân nhận Buff Phù Hộ!',
-  '🪙 Ghé Hòm Công Đức bên trái Chánh Điện để Cúng Dường nhận Tâm Tĩnh & tăng Công Đức/giây vĩnh viễn!',
-  '🖌️ Tới Bàn Thư Pháp bên Hồ Sen chép kinh cầu an — Lên đỉnh Đường Leo Núi để Ngồi Thiền Thỉnh Kinh!',
-  '🍳 Khám phá Chợ Chay nhộn nhịp & tự tay vào Bếp Chay nấu Phở, Bánh Bao, Lẩu Nấm!',
-  '👻 Triệu hồi Tâm Ma Vô Diện Uống Trà Sữa giữa sân chùa để bắn Phật Quang cảm hóa nhận thưởng khủng!',
-  '🐾 Vào Cửa Hàng rước Doraemon, Ninja Rùa, Rồng Con Hoàng Kim, Mão Đường Tăng & Cây Hoa Anh Đào!'
+  '📈 Châm ngôn SV Kinh Tế: “Chi phí cơ hội lớn nhất của sự trì hoãn là phiên bản xuất sắc hơn của chính mình!”',
+  '📊 Kinh Tế Lượng độ trì: “Chúc mô hình OLS sạch đa cộng tuyến, VIF < 2, R² đẹp và p-value < 0.05!”',
+  '💰 Tài Chính & Đời Sống: “Đầu tư vào tri thức & sức khỏe luôn là dự án có NPV dương vĩnh viễn!”',
+  '🧾 Triết lý Kế Toán: “Sunk cost (chi phí chìm) đã qua thì buông bỏ — tập trung tối ưu hóa hiện tại!”',
+  '🖌️ Ghé Bàn Thư Pháp bên Hồ Sen viết liễn Sinh Viên Kinh Tế & lên đỉnh núi Ngồi Thiền Thỉnh Kinh!',
+  '🏯 Khuôn viên Tịnh Tâm Tự vừa mở rộng đại quy mô! Khám phá Bảo Tháp Trí Tuệ, Vườn Đá Thiền, Chợ Chay & Hòm Công Đức!'
 ];
 
 export function createDailyQuests() {

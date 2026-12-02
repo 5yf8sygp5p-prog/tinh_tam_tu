@@ -39,7 +39,6 @@ export class SweepingGame {
     this.leaves = [];
     this.swirlingLeaves = [];
     this.sparkles = [];
-    this.piles = [];
 
     this.clusterCenters = [
       { x: -3.2, z: 4.8 },
@@ -48,30 +47,7 @@ export class SweepingGame {
       { x: 2.3, z: -0.6 }
     ];
 
-    this.buildNeatLeafPiles();
     this.spawnFreshLeaves(false);
-  }
-
-  buildNeatLeafPiles() {
-    this.clusterCenters.forEach((c) => {
-      const mound = new THREE.Mesh(
-        new THREE.SphereGeometry(0.32, 14, 10),
-        new THREE.MeshStandardMaterial({
-          color: 0xe8a325,
-          roughness: 0.78
-        })
-      );
-      mound.scale.set(1.25, 0.35, 1.2);
-      mound.position.set(c.x, 0.02, c.z);
-      mound.visible = false;
-      this.group.add(mound);
-      this.piles.push({
-        x: c.x,
-        z: c.z,
-        mound,
-        collectedCount: 0
-      });
-    });
   }
 
   spawnFreshLeaves(playNotice = true) {
@@ -81,11 +57,6 @@ export class SweepingGame {
       }
       return;
     }
-
-    this.piles.forEach((p) => {
-      p.mound.visible = false;
-      p.collectedCount = 0;
-    });
 
     this.clusterCenters.forEach((center, cIdx) => {
       const countInCluster = 5;
@@ -156,14 +127,13 @@ export class SweepingGame {
         sweptNow += 1;
         touchedClusters.add(lf.clusterIndex);
 
-        const pile = this.piles[lf.clusterIndex];
+        const c = this.clusterCenters[lf.clusterIndex];
         this.swirlingLeaves.push({
           mesh: lf.mesh,
           startPos: lf.mesh.position.clone(),
-          targetPos: new THREE.Vector3(pile.x, 0.12, pile.z),
-          pile,
+          targetPos: new THREE.Vector3(c.x, 1.05, c.z),
           age: 0,
-          duration: 0.52 + Math.random() * 0.16,
+          duration: 0.48 + Math.random() * 0.14,
           spinOffset: Math.random() * Math.PI * 2
         });
 
@@ -286,12 +256,6 @@ export class SweepingGame {
       if (t >= 1) {
         this.group.remove(sw.mesh);
         sw.mesh.material.dispose();
-        if (sw.pile) {
-          sw.pile.collectedCount += 1;
-          sw.pile.mound.visible = true;
-          const s = Math.min(1.45, 0.65 + sw.pile.collectedCount * 0.14);
-          sw.pile.mound.scale.set(1.25 * s, 0.36 * s, 1.2 * s);
-        }
         this.swirlingLeaves.splice(i, 1);
       }
     }
@@ -591,11 +555,7 @@ export class MeditationGame {
     this.active = true;
     this.isHoldingBreathKey = false;
     this.cycleTimer = 0;
-    // Rùa Thần Hồ Sen giúp làm chậm vòng hơi thở để dễ hòa hợp hơn!
-    this.hasTurtle = this.gameState.isCompanionEquipped('companion_turtle');
-    this.hasCat = this.gameState.isCompanionEquipped('companion_cat');
-    this.cycleDuration = this.hasTurtle ? 9.2 : 6.8;
-    this.catChaseTimer = 2.8;
+    this.cycleDuration = 6.8;
     this.playerRadius = 0.1;
     this.guideRadius = 0.1;
     this.harmonyScore = 0.85;
@@ -718,19 +678,8 @@ export class MeditationGame {
     }
 
     const diff = Math.abs(this.guideRadius - this.playerRadius);
-    const tolerance = this.hasTurtle ? 0.36 : 0.28;
+    const tolerance = 0.30;
     const inHarmony = diff < tolerance;
-
-    // Mèo Mướp Tam Thể tự động đuổi mây tạp niệm định kỳ trong lúc ngồi thiền!
-    if (this.hasCat && this.clouds.some((c) => !c.dissolving)) {
-      this.catChaseTimer -= dt;
-      if (this.catChaseTimer <= 0) {
-        this.catChaseTimer = 3.6;
-        this.audio.playCatMeow();
-        this.dissolveOneThought('🤖 Doraemon đã dùng bảo bối đuổi tạp niệm!');
-        this.syncStatsUI();
-      }
-    }
 
     if (inHarmony) {
       this.harmonyScore = Math.min(1, this.harmonyScore + dt * 0.28);
@@ -1307,14 +1256,12 @@ export class TempleEvents {
     this.group = new THREE.Group();
     this.scene.add(this.group);
 
-    this.activeEvent = null; // null | 'coins' | 'temptations'
+    this.activeEvent = null; // null | 'temptations'
     this.eventTimer = 0;
-    this.nextEventCountdown = 46 + Math.random() * 14; // 45–60 giây
-    this.collectedCount = 0;
+    this.nextEventCountdown = 55 + Math.random() * 18;
     this.totalTargets = 0;
     this.banishedCount = 0;
 
-    this.coins = [];
     this.temptations = [];
     this.bursts = [];
 
@@ -1333,72 +1280,9 @@ export class TempleEvents {
     return this.activeEvent === 'temptations';
   }
 
-  triggerRandomEvent(forcedType = null) {
+  triggerRandomEvent() {
     if (this.activeEvent) return;
-    const type = forcedType || (Math.random() < 0.5 ? 'coins' : 'temptations');
-    if (type === 'coins') {
-      this.startLotusCoinsEvent();
-    } else {
-      this.startTemptationsEvent();
-    }
-  }
-
-  startLotusCoinsEvent() {
-    this.clearObjects();
-    this.activeEvent = 'coins';
-    this.eventTimer = 12.0;
-    this.collectedCount = 0;
-    this.totalTargets = 10;
-
-    const coinGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.08, 22);
-    coinGeo.rotateX(Math.PI / 2);
-    const coinMat = new THREE.MeshStandardMaterial({
-      color: 0xffcf40,
-      emissive: 0xd98a00,
-      emissiveIntensity: 0.45,
-      metalness: 0.78,
-      roughness: 0.22
-    });
-    const haloGeo = new THREE.RingGeometry(0.36, 0.48, 24);
-    const haloMat = new THREE.MeshBasicMaterial({
-      color: 0xffe985,
-      transparent: true,
-      opacity: 0.65,
-      side: THREE.DoubleSide
-    });
-
-    const spawnPoints = [
-      [-3.5, 4.2], [3.5, 4.2], [-2.0, 7.6], [2.0, 7.6],
-      [-4.2, 6.8], [4.2, 6.8], [0.0, 3.2], [-2.8, 0.6],
-      [2.8, 0.6], [0.0, 9.2]
-    ];
-
-    spawnPoints.forEach(([cx, cz], idx) => {
-      const wrap = new THREE.Group();
-      wrap.position.set(cx, 0.72, cz);
-
-      const coin = new THREE.Mesh(coinGeo, coinMat);
-      const halo = new THREE.Mesh(haloGeo, haloMat);
-      halo.rotation.x = -Math.PI / 2;
-      halo.position.y = -0.64;
-
-      wrap.add(coin, halo);
-      this.group.add(wrap);
-      this.coins.push({
-        group: wrap,
-        coin,
-        phase: idx * 0.7,
-        collected: false
-      });
-    });
-
-    this.audio.playEventAlert(true);
-    this.updateBannerUI();
-    if (this.bannerEl) {
-      this.bannerEl.className = 'event-banner glass-panel event-good';
-      this.bannerEl.classList.remove('hidden');
-    }
-    this.ui.setTickerAnnouncement('🪙 Cơ Duyên: Khách Thập Phương đang cúng dường đồng tiền hoa sen vàng khắp sân chùa!');
+    this.startTemptationsEvent();
   }
 
   startTemptationsEvent() {
@@ -1515,16 +1399,7 @@ export class TempleEvents {
     if (this.bannerEl) this.bannerEl.classList.add('hidden');
     this.nextEventCountdown = 45 + Math.random() * 15; // 45–60 giây tiếp theo
 
-    if (prevType === 'coins') {
-      if (completedFully) {
-        this.audio.playSuccessArpeggio();
-        const bonus = Math.round(60 * this.gameState.getTotalMultiplier());
-        this.gameState.addReward(bonus, 30, 'Thu trọn lộc cúng dường');
-        this.ui.showToast(`🪙 Tuyệt vời! Bạn đã nhặt đủ ${this.totalTargets} đồng tiền hoa sen! (+${bonus} Công Đức thưởng)`);
-      } else {
-        this.ui.showToast(`🪙 Khách thập phương đã hồi hướng! Bạn nhặt được ${this.collectedCount}/${this.totalTargets} đồng hoa sen.`);
-      }
-    } else if (prevType === 'temptations') {
+    if (prevType === 'temptations') {
       if (completedFully) {
         this.audio.playSuccessArpeggio();
         this.gameState.addTempBuff({
@@ -1543,8 +1418,6 @@ export class TempleEvents {
   }
 
   clearObjects() {
-    this.coins.forEach((c) => this.group.remove(c.group));
-    this.coins = [];
     this.temptations.forEach((t) => {
       this.group.remove(t.sprite);
       if (t.sprite.material.map) t.sprite.material.map.dispose();
@@ -1555,11 +1428,7 @@ export class TempleEvents {
 
   updateBannerUI() {
     if (!this.bannerEl || !this.activeEvent) return;
-    if (this.activeEvent === 'coins') {
-      this.bannerIconEl.textContent = '🪙';
-      this.bannerTitleEl.textContent = 'Cơ Duyên: Khách Thập Phương Cúng Dường!';
-      this.bannerDescEl.textContent = `Chạy quanh sân nhặt đồng tiền hoa sen vàng (${this.collectedCount}/${this.totalTargets})`;
-    } else if (this.activeEvent === 'temptations') {
+    if (this.activeEvent === 'temptations') {
       this.bannerIconEl.textContent = '🧋';
       this.bannerTitleEl.textContent = 'Kiếp Nạn: Cám Dỗ Trần Gian!';
       this.bannerDescEl.textContent = `Nhấn SPACE để Tịnh Tâm xua tan cám dỗ (${this.banishedCount}/${this.totalTargets}) → Nhận x2 Công Đức!`;
@@ -1600,35 +1469,7 @@ export class TempleEvents {
     this.eventTimer -= dt;
     this.updateBannerUI();
 
-    if (this.activeEvent === 'coins') {
-      for (const c of this.coins) {
-        if (c.collected) continue;
-        c.phase += dt * 3.2;
-        c.coin.rotation.y += dt * 3.8;
-        c.coin.position.y = Math.sin(c.phase) * 0.16;
-
-        const d = Math.hypot(playerPos.x - c.group.position.x, playerPos.z - c.group.position.z);
-        if (d < 1.35) {
-          c.collected = true;
-          this.collectedCount += 1;
-          this.group.remove(c.group);
-
-          this.audio.playCoinCollect(this.collectedCount);
-          const gain = Math.round(25 * this.gameState.getTotalMultiplier());
-          this.gameState.addReward(gain, 8, 'Nhặt đồng tiền hoa sen');
-          this.spawnGoldenBurst(c.group.position, 10);
-          this.ui.spawnWorldPopup(
-            new THREE.Vector3(c.group.position.x, 1.35, c.group.position.z),
-            `+${gain} Công Đức 🪙`
-          );
-
-          if (this.collectedCount >= this.totalTargets) {
-            this.finishEvent(true);
-            return;
-          }
-        }
-      }
-    } else if (this.activeEvent === 'temptations') {
+    if (this.activeEvent === 'temptations') {
       for (const t of this.temptations) {
         if (t.banished) continue;
         t.bobPhase += dt * 2.6;

@@ -4,7 +4,6 @@
 import {
   SHOP_ITEMS,
   FARM_UPGRADES,
-  ACHIEVEMENTS,
   MARKET_ITEMS,
   VEG_RECIPES,
   OFFERING_PACKAGES,
@@ -453,16 +452,6 @@ export class UIManager {
     this.povBtnLabelEl = document.getElementById('pov-btn-label');
     this.startCloudBtn = document.getElementById('btn-start-cloud');
     this.toggleSandboxBtn = document.getElementById('btn-toggle-sandbox');
-    this.openAchievementsBtn = document.getElementById('btn-open-achievements');
-    this.achModalEl = document.getElementById('achievements-modal');
-    this.closeAchBtn = document.getElementById('btn-close-achievements');
-    this.achCountEl = document.getElementById('ach-unlocked-count');
-    this.achBonusEl = document.getElementById('ach-total-bonus');
-    this.achGridEl = document.getElementById('achievements-grid');
-    this.achBannerEl = document.getElementById('achievement-banner');
-    this.achBannerIconEl = document.getElementById('ach-banner-icon');
-    this.achBannerTitleEl = document.getElementById('ach-banner-title');
-    this.achBannerRewardEl = document.getElementById('ach-banner-reward');
     this.activeBuffsBarEl = document.getElementById('active-buffs-bar');
     this.farmBadgeEl = document.getElementById('farm-badge');
     this.broomBtn = document.getElementById('btn-toggle-broom');
@@ -591,17 +580,6 @@ export class UIManager {
     }
     if (this.toggleSandboxBtn) {
       this.toggleSandboxBtn.addEventListener('click', () => this.onToggleSandbox && this.onToggleSandbox());
-    }
-    if (this.openAchievementsBtn) {
-      this.openAchievementsBtn.addEventListener('click', () => this.openAchievements());
-    }
-    if (this.closeAchBtn) {
-      this.closeAchBtn.addEventListener('click', () => this.achModalEl.classList.add('hidden'));
-    }
-    if (this.achModalEl) {
-      this.achModalEl.addEventListener('click', (e) => {
-        if (e.target === this.achModalEl) this.achModalEl.classList.add('hidden');
-      });
     }
 
     this.openLeaderboardBtn.addEventListener('click', () => this.openLeaderboard('board'));
@@ -885,9 +863,6 @@ export class UIManager {
       if (this.onUnlockApplied) this.onUnlockApplied();
     } else if (event.type === 'buff_change' || event.type === 'bodhi_grow') {
       if (this.onUnlockApplied) this.onUnlockApplied();
-    } else if (event.type === 'achievement_unlock') {
-      this.audio.playSuccessArpeggio();
-      this.showAchievementBanner(event.achievement);
     } else if (event.type === 'new_day') {
       this.showToast(`🌅 Sang Ngày tu tập thứ ${event.day}! (+${event.bonusMerit} Công Đức)`);
     } else if (event.type === 'market_buy') {
@@ -1641,61 +1616,8 @@ export class UIManager {
     }
   }
 
-  openAchievements() {
-    this.renderAchievements();
-    if (this.achModalEl) this.achModalEl.classList.remove('hidden');
-  }
-
-  renderAchievements() {
-    if (!this.achGridEl) return;
-    const unlockedCount = this.gameState.unlockedAchievements.size;
-    if (this.achCountEl) this.achCountEl.textContent = `${unlockedCount} / ${ACHIEVEMENTS.length}`;
-    if (this.achBonusEl) this.achBonusEl.textContent = `+${this.gameState.getAchievementBonusPct()}% Công Đức`;
-
-    this.achGridEl.innerHTML = '';
-    ACHIEVEMENTS.forEach((ach) => {
-      const done = this.gameState.unlockedAchievements.has(ach.id);
-      const val = Math.min(ach.target, this.gameState.getStatValue(ach.statKey));
-      const pct = Math.min(100, Math.round((val / ach.target) * 100));
-
-      const card = document.createElement('div');
-      card.className = `shop-card${done ? ' unlocked' : ''}`;
-      card.innerHTML = `
-        <div class="shop-card-top">
-          <div class="shop-emoji">${ach.icon}</div>
-          <div>
-            <div class="shop-name">${done ? '✅ ' : ''}${ach.title}</div>
-            <div class="shop-desc">${ach.desc}</div>
-            <div class="ach-card-bonus">+${ach.rewardMerit} 🪷 • +${ach.permBonusPct}% Công Đức vĩnh viễn</div>
-          </div>
-        </div>
-        <div class="quest-prog-bar">
-          <div class="quest-prog-fill" style="width:${pct}%"></div>
-        </div>
-        <div class="xp-caption"><span>Tiến độ: <strong>${val.toLocaleString('vi-VN')} / ${ach.target.toLocaleString('vi-VN')}</strong></span><span>${done ? 'Đã đạt' : `${pct}%`}</span></div>
-      `;
-      this.achGridEl.appendChild(card);
-    });
-  }
-
-  showAchievementBanner(ach) {
-    if (!this.achBannerEl || !ach) return;
-    this.achBannerIconEl.textContent = ach.icon;
-    this.achBannerTitleEl.textContent = ach.title;
-    this.achBannerRewardEl.textContent = `+${ach.rewardMerit} Công Đức • +${ach.permBonusPct}% Công Đức Vĩnh Viễn`;
-    this.achBannerEl.classList.remove('hidden');
-    if (this.achBannerTimer) clearTimeout(this.achBannerTimer);
-    this.achBannerTimer = setTimeout(() => {
-      this.achBannerEl.classList.add('hidden');
-    }, 4200);
-  }
-
   closeAnyModal() {
     let closed = false;
-    if (this.achModalEl && !this.achModalEl.classList.contains('hidden')) {
-      this.achModalEl.classList.add('hidden');
-      closed = true;
-    }
     if (this.marketModalEl && !this.marketModalEl.classList.contains('hidden')) {
       this.closeMarket();
       closed = true;
@@ -1736,7 +1658,6 @@ export class UIManager {
       !this.leaderboardModalEl.classList.contains('hidden') ||
       !this.shopModalEl.classList.contains('hidden') ||
       !this.helpModalEl.classList.contains('hidden') ||
-      (this.achModalEl && !this.achModalEl.classList.contains('hidden')) ||
       (this.marketModalEl && !this.marketModalEl.classList.contains('hidden')) ||
       (this.visitModalEl && !this.visitModalEl.classList.contains('hidden')) ||
       (this.lanternWishModalEl && !this.lanternWishModalEl.classList.contains('hidden')) ||
