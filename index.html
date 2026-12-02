@@ -83,14 +83,17 @@
         </div>
       </div>
 
-      <!-- Top Right Action Buttons -->
+      <!-- Top Right Action Buttons (Gọn 1 hàng: Bảng Vàng, Cửa Hàng, Thành Tựu, Lắc Quẻ, Chổi, Thời tiết & Âm thanh) -->
       <div class="top-actions">
-        <button id="btn-cycle-time" class="action-chip glass-panel" title="Chuyển thời gian: Hoàng Hôn / Đêm Trăng Rằm / Bình Minh / Tự Động">
-          <span id="time-btn-label">🌇 Hoàng Hôn</span>
+        <button id="btn-open-leaderboard" class="action-chip glass-panel highlight-gold-chip" title="Bảng Vàng Đua Top, Nâng Cấp Farm & Bế Quan Độ Kiếp">
+          <span class="chip-icon">🏆</span>
+          <span>Bảng Vàng</span>
+          <span id="farm-badge" class="notify-dot hidden">!</span>
         </button>
-        <button id="btn-start-cloud" class="action-chip glass-panel highlight-sky-chip" title="Mini-game 30s Cưỡi Mây Thỉnh Kinh">
-          <span class="chip-icon">☁️</span>
-          <span>Cưỡi Mây</span>
+        <button id="btn-open-shop" class="action-chip glass-panel highlight-chip" title="Linh Thú 3D, Phụ Kiện & Trang Hoàng Chùa">
+          <span class="chip-icon">🐾</span>
+          <span>Cửa Hàng</span>
+          <span id="shop-badge" class="notify-dot hidden">!</span>
         </button>
         <button id="btn-open-achievements" class="action-chip glass-panel highlight-gold-chip" title="Danh Hiệu Thành Tựu (+Thưởng vĩnh viễn)">
           <span class="chip-icon">🎖️</span>
@@ -100,23 +103,15 @@
           <span class="chip-icon">🎋</span>
           <span>Lắc Quẻ</span>
         </button>
-        <button id="btn-open-leaderboard" class="action-chip glass-panel highlight-gold-chip" title="Bảng Vàng Đua Top, Nâng Cấp Farm & Bế Quan Độ Kiếp">
-          <span class="chip-icon">🏆</span>
-          <span>Bảng Vàng</span>
-          <span id="farm-badge" class="notify-dot hidden">!</span>
-        </button>
-        <button id="btn-toggle-broom" class="action-chip glass-panel" title="Cầm hoặc cất chổi tre (Phím B)">
+        <button id="btn-toggle-broom" class="action-chip glass-panel" title="Rút hoặc cất chổi tre (Phím B)">
           <span class="chip-icon">🧹</span>
           <span id="broom-btn-label">Chổi</span>
         </button>
-        <button id="btn-open-shop" class="action-chip glass-panel highlight-chip" title="Linh Thú 3D, Phụ Kiện & Trang Hoàng Chùa">
-          <span class="chip-icon">🐾</span>
-          <span>Cửa Hàng</span>
-          <span id="shop-badge" class="notify-dot hidden">!</span>
+        <button id="btn-cycle-time" class="action-chip glass-panel" title="Đổi thời gian: Hoàng Hôn / Đêm Trăng / Bình Minh / Tự Động">
+          <span id="time-btn-label">🌇 Hoàng Hôn</span>
         </button>
-        <button id="btn-toggle-music" class="action-chip glass-panel music-chip active-tool" title="Bật / Tắt Nhạc Thiền nền">
-          <span class="chip-icon">🎵</span>
-          <span id="music-btn-label">Nhạc Thiền</span>
+        <button id="btn-toggle-music" class="icon-btn glass-panel active-tool" title="Bật / Tắt Nhạc Thiền nền">
+          <span id="music-btn-label">🎵</span>
         </button>
         <button id="btn-toggle-audio" class="icon-btn glass-panel" title="Bật / Tắt toàn bộ âm thanh">
           <span id="audio-icon">🔊</span>
@@ -127,34 +122,36 @@
       </div>
     </header>
 
-    <!-- Compact Zone Switcher & Friend Visit Pill Bar -->
-    <nav id="zone-switcher-bar" class="zone-switcher-bar glass-panel" aria-label="Chuyển khu vực">
-      <button class="zone-pill active" data-zone="courtyard" title="Sân Chùa Chính Tịnh Tâm Tự">🏯 Sân Chùa</button>
-      <button class="zone-pill" data-zone="mountain" title="Đường Leo Núi Hành Hương (Hái Thảo Dược & Kỳ Ngộ)">⛰️ Leo Núi</button>
-      <button class="zone-pill" data-zone="market" title="Chợ Chay Cổng Chùa (Đổi Công Đức & Thảo Dược)">🥬 Chợ Chay</button>
-      <span class="zone-divider"></span>
-      <button id="btn-open-visit" class="zone-pill visit-pill" title="Ghé thăm chùa bạn bè & đồng tu trên Bảng Vàng">🏡 Thăm Chùa</button>
-    </nav>
+    <!-- Sub-bar Bản Đồ & Thăm Chùa (nằm gọn ngay dưới Top Bar, không bao giờ đè chữ) -->
+    <div class="hud-subbar-stack">
+      <nav id="zone-switcher-bar" class="zone-switcher-bar glass-panel" aria-label="Chuyển khu vực">
+        <button class="zone-pill active" data-zone="courtyard" title="Sân Chùa Chính Tịnh Tâm Tự">🏯 Sân Chùa</button>
+        <button class="zone-pill" data-zone="mountain" title="Đường Leo Núi Hành Hương (Hái Thảo Dược & Kỳ Ngộ)">⛰️ Leo Núi</button>
+        <button class="zone-pill" data-zone="market" title="Chợ Chay Cổng Chùa (Đổi Công Đức & Thảo Dược)">🥬 Chợ Chay</button>
+        <span class="zone-divider"></span>
+        <button id="btn-open-visit" class="zone-pill visit-pill" title="Ghé thăm chùa bạn bè & đồng tu trên Bảng Vàng">🏡 Thăm Chùa</button>
+      </nav>
 
-    <!-- Friend Temple Visit Banner -->
-    <div id="visit-banner" class="visit-banner glass-panel hidden">
-      <div class="visit-banner-info">
-        <strong id="visit-banner-title">🏡 Đang Thăm Chùa Của Thích Viên Giác</strong>
-        <span id="visit-banner-meta" class="visit-banner-meta">Thiền Sư • 1,200 🪷</span>
+      <!-- Friend Temple Visit Banner -->
+      <div id="visit-banner" class="visit-banner glass-panel hidden">
+        <div class="visit-banner-info">
+          <strong id="visit-banner-title">🏡 Đang Thăm Chùa Của Thích Viên Giác</strong>
+          <span id="visit-banner-meta" class="visit-banner-meta">Thiền Sư • 1,200 🪷</span>
+        </div>
+        <div class="visit-banner-actions">
+          <button id="btn-visit-incense" class="btn-visit-act">🕯️ Thắp Hương Chúc Phúc</button>
+          <button id="btn-visit-sweep" class="btn-visit-act">🧹 Quét Lá Giúp</button>
+          <button id="btn-visit-leave" class="btn-visit-leave">🏠 Về Chùa Mình</button>
+        </div>
       </div>
-      <div class="visit-banner-actions">
-        <button id="btn-visit-incense" class="btn-visit-act">🕯️ Thắp Hương Chúc Phúc</button>
-        <button id="btn-visit-sweep" class="btn-visit-act">🧹 Quét Lá Giúp</button>
-        <button id="btn-visit-leave" class="btn-visit-leave">🏠 Về Chùa Mình</button>
-      </div>
-    </div>
 
-    <!-- 15s Deadline Stress Burst Banner -->
-    <div id="deadline-banner" class="deadline-banner glass-panel hidden">
-      <div class="challenge-banner-row">
-        <span>🔥 <strong>XẢ STRESS DEADLINE — SPAM SPACE / F / CLICK!</strong></span>
-        <span class="challenge-timer">⏱ <strong id="deadline-time-left">15.0s</strong></span>
-        <span class="challenge-score">Sóng Phật Quang: <strong id="deadline-hits">0</strong> • <strong id="deadline-merit">+0</strong> 🪷</span>
+      <!-- 15s Deadline Stress Burst Banner -->
+      <div id="deadline-banner" class="deadline-banner glass-panel hidden">
+        <div class="challenge-banner-row">
+          <span>🔥 <strong>XẢ STRESS DEADLINE — SPAM F / SPACE / CLICK!</strong></span>
+          <span class="challenge-timer">⏱ <strong id="deadline-time-left">15.0s</strong></span>
+          <span class="challenge-score">Sóng Phật Quang: <strong id="deadline-hits">0</strong> • <strong id="deadline-merit">+0</strong> 🪷</span>
+        </div>
       </div>
     </div>
 
@@ -222,11 +219,11 @@
         <div id="fever-bar-fill" class="fever-bar-fill" style="width: 0%"></div>
       </div>
 
-      <button id="btn-quick-chant" class="btn-farm-chant" title="Nhấn liên tục hoặc bấm phím F để Niệm Phật tích Công Đức">
-        <span class="farm-chant-icon">🪷</span>
+      <button id="btn-quick-chant" class="btn-farm-chant" title="Spam liên tục hoặc bấm phím F để Vái Lạy Cầu Độ tích Công Đức!">
+        <span class="farm-chant-icon">🙏</span>
         <span class="farm-chant-main">
-          <strong>Gõ Mõ Niệm Phật</strong>
-          <small id="chant-gain-hint">+2 Công Đức • Phím F</small>
+          <strong>Vái Lạy Cầu Độ</strong>
+          <small id="chant-gain-hint">+2 Công Đức • Spam phím F</small>
         </span>
       </button>
 
@@ -234,16 +231,19 @@
         <button id="btn-start-challenge" class="btn-challenge-30s" title="Thử thách 30 giây nhân đôi Công Đức">
           ⚡ Đua 30s
         </button>
-        <button id="btn-start-deadline" class="btn-deadline-15s" title="Sự kiện 15s Xả Stress Deadline — Spam Space/F tạo sóng vàng & mưa Công Đức!">
-          🔥 Xả Stress 15s
+        <button id="btn-start-deadline" class="btn-deadline-15s" title="Sự kiện 15s Xả Stress Deadline — Spam F/Space tạo sóng vàng & mưa Công Đức!">
+          🔥 Xả Stress
         </button>
         <button id="btn-start-boss" class="btn-boss-summon" title="Triệu hồi trận chiến 20 giây Cảm Hóa Tâm Ma">
           👹 Tâm Ma
         </button>
-        <button id="btn-share-challenge" class="btn-share-rival" title="Tạo link thách đấu bạn bè vượt điểm của bạn">
-          ⚔️ Thách Đấu
+        <button id="btn-start-cloud" class="btn-cloud-dock" title="Mini-game 30s Cưỡi Mây Thỉnh Kinh">
+          ☁️ Cưỡi Mây
         </button>
       </div>
+      <button id="btn-share-challenge" class="btn-share-rival btn-share-full" title="Tạo link thách đấu bạn bè vượt điểm của bạn">
+        ⚔️ Thách Đấu Bạn Bè
+      </button>
     </div>
 
     <!-- Boss Battle Showdown HUD Overlay -->
@@ -297,11 +297,11 @@
     <footer class="bottom-hint glass-panel">
       <span><kbd>WASD</kbd> Di chuyển</span>
       <span class="sep">•</span>
+      <span><kbd>F</kbd> Spam Vái Lạy Farm Công Đức</span>
+      <span class="sep">•</span>
       <span><kbd>B</kbd> Rút/Cất chổi</span>
       <span class="sep">•</span>
       <span><kbd>Space</kbd> Quét lá (khi cầm chổi) / Tương tác</span>
-      <span class="sep">•</span>
-      <span><kbd>F</kbd> Niệm Phật (cả khi vái lạy!)</span>
       <span class="sep">•</span>
       <span><kbd>V</kbd> Góc nhìn</span>
     </footer>

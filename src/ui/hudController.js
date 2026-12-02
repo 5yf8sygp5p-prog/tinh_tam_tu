@@ -611,8 +611,8 @@ export class UIManager {
     this.musicBtn.addEventListener('click', () => {
       const on = this.audio.toggleMusic();
       this.musicBtn.classList.toggle('active-tool', on);
-      this.musicLabelEl.textContent = on ? 'Nhạc Thiền' : 'Đã tắt nhạc';
-      this.showToast(on ? '🎵 Đang phát Nhạc Thiền Tịnh Tâm không lời' : '🎵 Đã tạm dừng nhạc thiền');
+      this.musicLabelEl.textContent = on ? '🎵' : '🔕';
+      this.showToast(on ? '🎵 Đang phát Nhạc Thiền Tịnh Tâm không lời' : '🔕 Đã tạm dừng nhạc thiền');
     });
 
     this.audioBtn.addEventListener('click', () => {
@@ -845,7 +845,7 @@ export class UIManager {
     }
 
     const perTap = Math.round((2 + this.gameState.getFarmBonusPerAction()) * this.gameState.getTotalMultiplier());
-    this.chantGainHintEl.textContent = `+${perTap} Công Đức • Phím F`;
+    this.chantGainHintEl.textContent = `+${perTap} Công Đức • Spam phím F`;
 
     this.challengeBannerEl.classList.toggle('hidden', !this.gameState.challengeActive);
     if (this.gameState.challengeActive) {

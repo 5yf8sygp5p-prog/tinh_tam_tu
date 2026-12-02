@@ -485,15 +485,21 @@ class TempleGameApp {
     }
   }
 
-  // === VÁI LẠY SIÊU NHÂN KINH TẾ & NHẬN PHÙ HỘ KINH TẾ ===
+  // === VÁI LẠY SIÊU NHÂN ĐIỆN QUANG & SPAM VÁI LẠY NHẬN PHÙ HỘ ===
   triggerEconWorship() {
+    const st = this.world.stations.econAltar;
+    this.monk.group.rotation.y = Math.atan2(
+      st.lookTarget.x - this.playerPos.x,
+      st.lookTarget.z - this.playerPos.z
+    );
+
+    // Nếu đang trong hồi chiêu Buff lớn: vẫn cho spam vái lạy nguyên người ăn Công Đức +25% liên tục!
     if (this.econWorshipCooldown > 0) {
-      this.ui.showToast(`🦸 Siêu Nhân Kinh Tế vừa ban độ, chờ ${Math.ceil(this.econWorshipCooldown)}s nữa nhé! (Bấm F spam Niệm Phật ngay lúc này!)`);
+      this.handleQuickChant();
       return;
     }
-    this.econWorshipCooldown = 7.5;
 
-    const st = this.world.stations.econAltar;
+    this.econWorshipCooldown = 7.5;
     this.playerPos.copy(st.position);
     this.world.resolvePosition(this.playerPos);
     this.monk.group.position.copy(this.playerPos);
@@ -502,13 +508,13 @@ class TempleGameApp {
       st.lookTarget.z - this.playerPos.z
     );
 
-    this.monk.startWorship(3, 3.6);
+    this.monk.startWorship(3, 2.8);
     this.world.triggerAltarBlessingWave();
     this.audio.playBronzeBell(0.88);
 
     const blessing = ECON_GOD_BLESSINGS[Math.floor(Math.random() * ECON_GOD_BLESSINGS.length)];
     const baseMerit = Math.round(45 * this.gameState.getTotalMultiplier());
-    this.gameState.addReward(baseMerit, 25, 'Vái lạy Siêu Nhân Kinh Tế');
+    this.gameState.addReward(baseMerit, 25, 'Vái lạy Siêu Nhân Điện Quang');
     if (blessing.instantMerit) {
       const extra = Math.round(blessing.instantMerit * this.gameState.getTotalMultiplier());
       this.gameState.addReward(extra, 20, blessing.name);
@@ -518,11 +524,11 @@ class TempleGameApp {
     }
     this.gameState.recordStat('econWorships', 1);
 
-    this.ui.showToast(`🦸 ${blessing.name}: ${blessing.desc} (Spam F khi đang vái nhận thêm +25% Công Đức!)`);
-    this.ui.showFloatingVerse(`“${blessing.name} — Tâm tịnh tự khắc qua môn!”`);
+    this.ui.showToast(`🦸 ${blessing.name}: ${blessing.desc} (Spam F hoặc SPACE để vái lạy farm Công Đức liên tục!)`);
+    this.ui.showFloatingVerse(`“${blessing.name} — Siêu Nhân bắn tim độ trì qua môn!”`);
     this.ui.spawnWorldPopup(
       new THREE.Vector3(0, 2.5, -5.2),
-      `🦸 ${blessing.name} (+${baseMerit} 🪷)`
+      `❤️ ${blessing.name} (+${baseMerit} 🪷)`
     );
   }
 
@@ -600,7 +606,7 @@ class TempleGameApp {
       return;
     }
 
-    // Cho phép spam phím F liên tục ngay cả khi đang thực hiện hoạt ảnh vái lạy trước Siêu Nhân Kinh Tế!
+    // Farm Công Đức bằng cách spam Vái Lạy nguyên người (phím F / nút Vái Lạy Cầu Độ)
     const onVeranda = this.world.activeZone === 'courtyard' && this.playerPos.y >= 0.45 && this.playerPos.z < -3.0;
     const nearEconAltar =
       this.world.activeZone === 'courtyard' &&
@@ -610,7 +616,7 @@ class TempleGameApp {
     const gained = this.gameState.performQuickChant(onVeranda, isBowingOrAtAltar);
 
     this.audio.playWoodenFish(0.95 + Math.random() * 0.14, 'perfect');
-    this.monk.triggerChantStrike();
+    this.monk.triggerQuickBow();
 
     if (this.gameState.deadlineBurstActive) {
       this.world.spawnStressShockwave(this.playerPos);
@@ -619,10 +625,10 @@ class TempleGameApp {
 
     const jitterX = (Math.random() - 0.5) * 0.7;
     const label = isBowingOrAtAltar
-      ? `🙏 Thành Tâm +${gained} 🪷`
+      ? `🙏 Vái Lạy +${gained} 🪷 (+25%)`
       : this.gameState.feverTimer > 0
-      ? `🔥 +${gained} Công Đức`
-      : `🪷 +${gained} Công Đức`;
+      ? `🔥 Vái Lạy +${gained} 🪷`
+      : `🙏 Vái Lạy +${gained} 🪷`;
     this.ui.spawnWorldPopup(
       new THREE.Vector3(this.playerPos.x + jitterX, this.playerPos.y + 1.95, this.playerPos.z),
       label

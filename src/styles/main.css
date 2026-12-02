@@ -1242,11 +1242,12 @@ kbd {
 .btn-challenge-30s,
 .btn-deadline-15s,
 .btn-boss-summon,
+.btn-cloud-dock,
 .btn-share-rival {
-  padding: 8px 4px;
+  padding: 7px 6px;
   border-radius: 10px;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 800;
   cursor: pointer;
   border: 1px solid var(--border-warm);
@@ -1256,6 +1257,17 @@ kbd {
   background: linear-gradient(135deg, #ffe3c4, #fca35d);
   color: #7a2705;
   border-color: #d95d16;
+}
+
+.btn-cloud-dock {
+  background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+  color: #075985;
+  border-color: rgba(2, 132, 199, 0.4);
+}
+
+.btn-share-full {
+  width: 100%;
+  margin-top: 2px;
 }
 
 .btn-challenge-30s {
@@ -1925,28 +1937,36 @@ kbd {
 .help-item p { font-size: 12.5px; line-height: 1.5; color: var(--wood-medium); }
 
 /* Multi-Zone Switcher, Friend Visit, Market, Lantern Wish & Deadline Stress Burst */
-.zone-switcher-bar {
-  position: fixed;
-  top: 104px;
-  left: 50%;
-  transform: translateX(-50%);
+/* Đặt trong normal flow ngay dưới top-bar nên tuyệt đối không bao giờ đè lên hàng nút trên */
+.hud-subbar-stack {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  padding: 4px 16px 0;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.zone-switcher-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 5px 8px;
   border-radius: 999px;
   pointer-events: auto;
-  z-index: 25;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .zone-pill {
   border: 1px solid transparent;
-  background: rgba(255, 250, 240, 0.55);
+  background: rgba(255, 250, 240, 0.65);
   color: var(--wood-dark);
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
-  padding: 6px 12px;
+  padding: 5px 12px;
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.16s ease;
@@ -1977,20 +1997,15 @@ kbd {
 }
 
 .visit-banner {
-  position: fixed;
-  top: 152px;
-  left: 50%;
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 10px 16px;
+  padding: 8px 16px;
   border-radius: 16px;
   border: 2px solid #22c55e;
   background: linear-gradient(135deg, rgba(240, 253, 244, 0.95), rgba(254, 249, 195, 0.94));
   pointer-events: auto;
-  z-index: 36;
   max-width: 92vw;
 }
 
@@ -2046,16 +2061,12 @@ kbd {
 }
 
 .deadline-banner {
-  position: fixed;
-  top: 150px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 10px 20px;
+  padding: 8px 20px;
   border-radius: 999px;
   border: 2px solid #f97316;
   background: linear-gradient(135deg, rgba(124, 45, 18, 0.94), rgba(180, 83, 9, 0.94));
   color: #fff7ed;
-  z-index: 44;
+  pointer-events: auto;
   box-shadow: 0 10px 26px rgba(194, 65, 12, 0.45);
 }
 

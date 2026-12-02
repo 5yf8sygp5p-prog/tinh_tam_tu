@@ -62,8 +62,10 @@ export class ChibiMonk {
     this.purifyPulseTimer = 0;
     this.squashTimer = 0;
     this.worshipTimer = 0;
-    this.worshipDuration = 5.4;
+    this.worshipDuration = 2.8;
     this.worshipBows = 3;
+    this.quickBowTimer = 0;
+    this.quickBowDuration = 0.34;
     this.isFirstPersonHidden = false;
 
     this.initMaterials();
@@ -1107,8 +1109,15 @@ export class ChibiMonk {
     this.squashTimer = 0.2;
   }
 
-  // Vái lạy 3 lần trước bàn thờ Siêu Nhân Kinh Tế
-  startWorship(bows = 3, duration = 3.6) {
+  // Nhịp cúi lạy nguyên người mượt mà mỗi lần spam phím F / nút Vái Lạy Farm Công Đức
+  triggerQuickBow() {
+    this.quickBowTimer = this.quickBowDuration;
+    this.strikeActionTimer = 0.24;
+    this.squashTimer = 0.16;
+  }
+
+  // Vái lạy 3 lần nguyên người trước bàn thờ Siêu Nhân
+  startWorship(bows = 3, duration = 2.8) {
     this.worshipBows = bows;
     this.worshipDuration = duration;
     this.worshipTimer = duration;
@@ -1309,21 +1318,34 @@ export class ChibiMonk {
       this.rightFoot.rotation.set(0, 0, 0);
     }
 
-    // Vái lạy cầu độ: cúi người chắp tay 3 lần, mượt, không xê dịch áo — và vẫn hỗ trợ spam phím F niệm Phật song song
+    // Vái lạy nguyên người (xoay cả bodyRoot để đầu, kính, thân, tay & hào quang cúi liền mạch không tách rời!)
     const wasWorshipping = this.worshipTimer > 0;
+    let totalBowAngle = 0;
     if (this.worshipTimer > 0) {
       this.worshipTimer = Math.max(0, this.worshipTimer - dt);
       const prog = 1 - this.worshipTimer / this.worshipDuration;
       const frac = (prog * this.worshipBows) % 1;
-      const bow = Math.sin(Math.min(1, frac / 0.85) * Math.PI);
-      this.torsoGroup.rotation.x = bow * 0.62;
-      this.headGroup.rotation.x = bow * 0.30;
-      this.bodyRoot.position.y = -bow * 0.035;
-      this.rightArmPivot.rotation.x = 0.14 + bow * 0.12;
-      this.leftArmPivot.rotation.x = 0.14 + bow * 0.12;
+      const bow = Math.sin(Math.min(1, frac / 0.88) * Math.PI);
+      totalBowAngle = Math.max(totalBowAngle, bow * 0.68);
       if (this.worshipTimer === 0 && wasWorshipping) {
         this.updatePropsVisibility();
       }
+    }
+
+    // Nhịp spam vái lạy nhanh (mỗi cú bấm F cúi nguyên người mượt rồi bật lên)
+    if (this.quickBowTimer > 0) {
+      this.quickBowTimer = Math.max(0, this.quickBowTimer - dt);
+      const qp = 1 - this.quickBowTimer / this.quickBowDuration;
+      const qBow = Math.sin(qp * Math.PI);
+      totalBowAngle = Math.min(0.78, Math.max(totalBowAngle, qBow * 0.56) + (this.worshipTimer > 0 ? qBow * 0.14 : 0));
+    }
+
+    if (totalBowAngle > 0.001) {
+      this.bodyRoot.rotation.x = totalBowAngle;
+      this.bodyRoot.position.y -= totalBowAngle * 0.07;
+      this.headGroup.rotation.x += totalBowAngle * 0.14;
+      this.rightArmPivot.rotation.x -= totalBowAngle * 0.22;
+      this.leftArmPivot.rotation.x -= totalBowAngle * 0.22;
     }
 
     // Hiệu ứng đưa chổi quét lá qua lại mượt mà (chỉ khi đang cầm chổi)
@@ -1342,7 +1364,7 @@ export class ChibiMonk {
       this.broomGroup.position.x = 0;
     }
 
-    // Hiệu ứng gõ mõ / cúi lễ thỉnh chuông / spam F niệm Phật khi đang vái lạy
+    // Hiệu ứng gõ mõ / cúi lễ thỉnh chuông
     if (this.strikeActionTimer > 0) {
       const sp = Math.sin((1 - this.strikeActionTimer / 0.28) * Math.PI);
       if (this.state === 'chant') {
@@ -1350,19 +1372,9 @@ export class ChibiMonk {
         this.malletGroup.rotation.x = sp * 0.52;
         this.headGroup.rotation.x = sp * 0.12;
       } else if (this.state === 'bell') {
-        // Chắp tay cúi đầu thành kính khi thỉnh Đại Hồng Chung
-        this.torsoGroup.rotation.x = sp * 0.22;
-        this.headGroup.rotation.x = sp * 0.26;
-      } else if (this.worshipTimer > 0) {
-        // Cộng dồn nhịp gõ mõ / chắp tay thành kính lên hoạt ảnh đang vái lạy mà không hủy động tác vái
-        this.rightArmPivot.rotation.x += sp * 0.16;
-        this.leftArmPivot.rotation.x += sp * 0.16;
-        this.headGroup.rotation.x += sp * 0.08;
-      } else {
-        // Niệm Phật nhanh tại chỗ (phím F)
-        this.rightArmPivot.rotation.x += sp * 0.2;
-        this.leftArmPivot.rotation.x += sp * 0.2;
-        this.headGroup.rotation.x += sp * 0.09;
+        // Chắp tay cúi nguyên người thành kính khi thỉnh Đại Hồng Chung
+        this.bodyRoot.rotation.x = Math.max(this.bodyRoot.rotation.x, sp * 0.28);
+        this.headGroup.rotation.x += sp * 0.12;
       }
     } else {
       this.malletGroup.rotation.x = 0;
