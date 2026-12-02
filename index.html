@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tịnh Tâm Tự — Game Tu Chùa 3D &amp; Đua Công Đức</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪷</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Loading / Welcome Splash -->
+  <div id="splash-screen" class="splash-overlay">
+    <div class="splash-card">
+      <div class="splash-portrait-wrap">
+        <img src="/monk-portrait.jpg" alt="Chú Tiểu Chibi 3D" class="splash-portrait-img" />
+      </div>
+      <p class="splash-subtitle">Chốn Thiền Môn Thanh Tịnh • Nhạc Thiền Tịnh Tâm Không Lời</p>
+      <h1 class="splash-title">Tịnh Tâm Tự</h1>
+      <p class="splash-desc">
+        Khám phá sân chùa 3D mở rộng: quét lá, pha trà đạo, tưới Cây Bồ Đề, cho cá Koi ăn, thả hoa đăng, nuôi Linh Thú 3D, đón Khách Thập Phương, Cảm Hóa Tâm Ma và Bế Quan Độ Kiếp!
+      </p>
+
+      <div id="friend-challenge-banner" class="friend-challenge-banner hidden"></div>
+
+      <div class="name-input-row">
+        <label for="input-player-name">Pháp danh lên Bảng Vàng:</label>
+        <input id="input-player-name" type="text" maxlength="22" placeholder="Nhập pháp danh của bạn (VD: Thích Huy Trụ)" />
+      </div>
+
+      <div class="splash-controls-grid">
+        <div class="ctrl-pill"><kbd>WASD</kbd> / <kbd>↑↓←→</kbd><span>Di chuyển</span></div>
+        <div class="ctrl-pill"><kbd>Space</kbd><span>Quét lá / Hành lễ</span></div>
+        <div class="ctrl-pill"><kbd>F</kbd><span>Niệm Phật Farm nhanh</span></div>
+        <div class="ctrl-pill"><kbd>B</kbd><span>Cầm / Cất chổi tre</span></div>
+      </div>
+
+      <button id="btn-enter-temple" class="btn-primary-zen">
+        <span>🪷 Bước Vào Sân Chùa</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main HUD -->
+  <div id="hud-root" class="hud-root hidden">
+    <!-- Global Temple Announcement Ticker -->
+    <div class="temple-ticker-bar">
+      <span class="ticker-badge">📢 Chùa Tịnh Tâm</span>
+      <span id="temple-ticker-text" class="ticker-text">Nhạc Thiền Tịnh Tâm không lời đang ngân vang • Ghé Trà Thất, Cây Bồ Đề &amp; Hồ Cá Koi để tu tập!</span>
+      <button id="btn-ticker-farm" class="ticker-cta">Đua Top ngay</button>
+    </div>
+
+    <!-- Top Bar: Profile Card + Actions -->
+    <header class="top-bar">
+      <div class="profile-card glass-panel">
+        <div class="avatar-medallion" title="Chú Tiểu Chibi">
+          <img src="/monk-portrait.jpg" alt="Chú Tiểu Chibi" class="avatar-portrait-img" />
+        </div>
+        <div class="profile-stats">
+          <div class="dharma-name-row">
+            <span id="hud-player-name" class="dharma-name">Tiểu Sa Di</span>
+            <span id="zen-rank-title" class="rank-pill">Tiểu Sa Di</span>
+            <span id="hud-rank-pos" class="board-rank-pill" title="Thứ hạng Bảng Vàng">Hạng #7</span>
+            <span id="hud-xaloi-badge" class="xaloi-pill hidden" title="Huy hiệu Xá Lợi Độ Kiếp">💎 0</span>
+          </div>
+          <div class="xp-bar-wrap" title="Điểm Tâm Tĩnh">
+            <div id="zen-xp-fill" class="xp-bar-fill" style="width: 0%"></div>
+          </div>
+          <div class="xp-caption">
+            <span>Tâm Tĩnh: <strong id="zen-xp-text">0 / 120</strong></span>
+            <span class="mps-badge">⚡ <strong id="hud-mps">+0</strong>/s • 🍵 <strong id="hud-tea-count">1</strong></span>
+          </div>
+        </div>
+        <div class="merit-counter" title="Điểm Công Đức hiện có">
+          <span class="merit-icon">🪷</span>
+          <div>
+            <div class="merit-label">Công Đức</div>
+            <div id="merit-points" class="merit-value">65</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Right Action Buttons -->
+      <div class="top-actions">
+        <button id="btn-cycle-time" class="action-chip glass-panel" title="Chuyển thời gian: Hoàng Hôn / Đêm Trăng Rằm / Bình Minh / Tự Động">
+          <span id="time-btn-label">🌇 Hoàng Hôn</span>
+        </button>
+        <button id="btn-start-cloud" class="action-chip glass-panel highlight-sky-chip" title="Mini-game 30s Cưỡi Mây Thỉnh Kinh">
+          <span class="chip-icon">☁️</span>
+          <span>Cưỡi Mây</span>
+        </button>
+        <button id="btn-open-achievements" class="action-chip glass-panel highlight-gold-chip" title="Danh Hiệu Thành Tựu (+Thưởng vĩnh viễn)">
+          <span class="chip-icon">🎖️</span>
+          <span>Thành Tựu</span>
+        </button>
+        <button id="btn-open-fortune" class="action-chip glass-panel highlight-crimson-chip" title="Lắc Quẻ Tâm Linh (Ống Xăm)">
+          <span class="chip-icon">🎋</span>
+          <span>Lắc Quẻ</span>
+        </button>
+        <button id="btn-open-leaderboard" class="action-chip glass-panel highlight-gold-chip" title="Bảng Vàng Đua Top, Nâng Cấp Farm & Bế Quan Độ Kiếp">
+          <span class="chip-icon">🏆</span>
+          <span>Bảng Vàng</span>
+          <span id="farm-badge" class="notify-dot hidden">!</span>
+        </button>
+        <button id="btn-toggle-broom" class="action-chip glass-panel" title="Cầm hoặc cất chổi tre (Phím B)">
+          <span class="chip-icon">🧹</span>
+          <span id="broom-btn-label">Chổi</span>
+        </button>
+        <button id="btn-open-shop" class="action-chip glass-panel highlight-chip" title="Linh Thú 3D, Phụ Kiện & Trang Hoàng Chùa">
+          <span class="chip-icon">🐾</span>
+          <span>Cửa Hàng</span>
+          <span id="shop-badge" class="notify-dot hidden">!</span>
+        </button>
+        <button id="btn-toggle-music" class="action-chip glass-panel music-chip active-tool" title="Bật / Tắt Nhạc Thiền nền">
+          <span class="chip-icon">🎵</span>
+          <span id="music-btn-label">Nhạc Thiền</span>
+        </button>
+        <button id="btn-toggle-audio" class="icon-btn glass-panel" title="Bật / Tắt toàn bộ âm thanh">
+          <span id="audio-icon">🔊</span>
+        </button>
+        <button id="btn-help" class="icon-btn glass-panel" title="Hướng dẫn điều khiển">
+          <span>?</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Celebratory Achievement Unlock Banner -->
+    <div id="achievement-banner" class="achievement-banner glass-panel hidden">
+      <span id="ach-banner-icon" class="ach-banner-icon">🎖️</span>
+      <div>
+        <div class="ach-banner-kicker">🎉 MỞ KHÓA DANH HIỆU THÀNH TỰU!</div>
+        <strong id="ach-banner-title">Chiến Thần Gõ Mõ</strong>
+        <div id="ach-banner-reward" class="ach-banner-reward">+60 Công Đức • +5% Công Đức Vĩnh Viễn</div>
+      </div>
+    </div>
+
+    <!-- Active Temporary Buffs Strip -->
+    <div id="active-buffs-bar" class="active-buffs-bar hidden"></div>
+
+    <!-- Random Temple Event Notification Banner -->
+    <div id="event-banner" class="event-banner glass-panel hidden">
+      <span id="event-banner-icon" class="event-icon">🪙</span>
+      <div class="event-text-col">
+        <strong id="event-banner-title">Cơ Duyên Xuất Hiện!</strong>
+        <span id="event-banner-desc">Nhặt đồng tiền hoa sen vàng khắp sân chùa</span>
+      </div>
+      <span id="event-banner-timer" class="event-timer-pill">12.0s</span>
+    </div>
+
+    <!-- 30s Challenge Active Banner -->
+    <div id="challenge-banner" class="challenge-banner glass-panel hidden">
+      <div class="challenge-banner-row">
+        <span>⚡ <strong>ĐẠI LỄ PHÁP HỘI (x2 Công Đức)</strong></span>
+        <span class="challenge-timer">⏱ <strong id="challenge-time-left">30.0s</strong></span>
+        <span class="challenge-score">Đã cày: <strong id="challenge-current-score">0</strong> 🪷</span>
+      </div>
+    </div>
+
+    <!-- Left Side: Daily Cultivation Checklist -->
+    <aside id="quest-panel" class="quest-panel glass-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">📜 Công Phu Hàng Ngày</h2>
+          <p id="day-counter-label" class="panel-subtitle">Ngày tu tập thứ 1</p>
+        </div>
+        <button id="btn-collapse-quests" class="mini-icon-btn" title="Thu gọn">−</button>
+      </div>
+      <div id="quest-list-body">
+        <ul id="quest-list" class="quest-list"></ul>
+        <div class="quest-footer-actions">
+          <button id="btn-spawn-leaves" class="btn-subtle" title="Gọi gió thu thổi thêm lá vàng rơi trên sân">
+            🍂 Thêm lá rơi
+          </button>
+          <button id="btn-new-day" class="btn-subtle accent hidden">
+            🌅 Sang Ngày Mới (+80)
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Side Bottom: Active Merit Farming Deck -->
+    <div class="farm-dock glass-panel">
+      <div class="fever-header">
+        <span id="fever-label">🔥 Nhất Tâm Bất Loạn</span>
+        <strong id="fever-status-val">0%</strong>
+      </div>
+      <div class="fever-bar-bg">
+        <div id="fever-bar-fill" class="fever-bar-fill" style="width: 0%"></div>
+      </div>
+
+      <button id="btn-quick-chant" class="btn-farm-chant" title="Nhấn liên tục hoặc bấm phím F để Niệm Phật tích Công Đức">
+        <span class="farm-chant-icon">🪷</span>
+        <span class="farm-chant-main">
+          <strong>Gõ Mõ Niệm Phật</strong>
+          <small id="chant-gain-hint">+2 Công Đức • Phím F</small>
+        </span>
+      </button>
+
+      <div class="farm-dock-actions">
+        <button id="btn-start-challenge" class="btn-challenge-30s" title="Thử thách 30 giây nhân đôi Công Đức">
+          ⚡ Đua 30s
+        </button>
+        <button id="btn-start-boss" class="btn-boss-summon" title="Triệu hồi trận chiến 20 giây Cảm Hóa Tâm Ma">
+          👹 Tâm Ma
+        </button>
+        <button id="btn-share-challenge" class="btn-share-rival" title="Tạo link thách đấu bạn bè vượt điểm của bạn">
+          ⚔️ Thách Đấu
+        </button>
+      </div>
+    </div>
+
+    <!-- Boss Battle Showdown HUD Overlay -->
+    <div id="boss-overlay" class="boss-overlay glass-panel hidden">
+      <div class="boss-header-row">
+        <span>👹 <strong>CẢM HÓA TÂM MA</strong></span>
+        <span class="boss-timer-pill">⏱ <strong id="boss-timer-text">20.0s</strong></span>
+      </div>
+      <div class="boss-hp-bar-bg">
+        <div id="boss-hp-fill" class="boss-hp-fill" style="width: 100%"></div>
+      </div>
+      <div class="boss-footer-row">
+        <span>Bóng tối phiền não: <strong id="boss-hp-text">28 / 28</strong></span>
+        <button id="btn-boss-attack" class="btn-boss-orb">✨ Phóng Phật Quang (SPACE / CLICK)</button>
+      </div>
+    </div>
+
+    <!-- Contextual 3D Interaction Prompt -->
+    <div id="interaction-prompt" class="interaction-prompt hidden">
+      <span class="key-badge">SPACE</span>
+      <span id="interaction-text">Quét lá sân chùa</span>
+    </div>
+
+    <!-- Floating Verse / Chanting Subtitle -->
+    <div id="floating-verse" class="floating-verse hidden"></div>
+
+    <!-- Floating Popups Container -->
+    <div id="popup-layer" class="popup-layer"></div>
+
+    <!-- Toast Banner -->
+    <div id="toast-banner" class="toast-banner hidden"></div>
+
+    <!-- Sandbox Temple Decoration Placement Bar -->
+    <div id="sandbox-bar" class="sandbox-bar glass-panel hidden">
+      <div class="sandbox-row">
+        <span class="sandbox-title">🪴 Bài Trí Sân Chùa:</span>
+        <button class="photo-pill-btn sandbox-prop-btn active" data-prop="bonsai">🪴 Bonsai (25🪷)</button>
+        <button class="photo-pill-btn sandbox-prop-btn" data-prop="lantern">🏮 Đèn Đá (30🪷)</button>
+        <button class="photo-pill-btn sandbox-prop-btn" data-prop="zen_garden">🪨 Vườn Thiền (45🪷)</button>
+        <button class="photo-pill-btn sandbox-prop-btn" data-prop="bamboo">🎋 Khóm Trúc (35🪷)</button>
+      </div>
+      <div class="sandbox-row">
+        <button id="btn-sandbox-rotate" class="btn-subtle">🔄 Xoay 45° (R)</button>
+        <button id="btn-sandbox-undo" class="btn-subtle">↩️ Hoàn tác</button>
+        <button id="btn-sandbox-clear" class="btn-subtle">🗑️ Dọn sạch</button>
+        <button id="btn-sandbox-exit" class="btn-subtle accent">✓ Xong (ESC)</button>
+      </div>
+    </div>
+
+    <!-- Bottom Controls Hint Bar -->
+    <footer class="bottom-hint glass-panel">
+      <span><kbd>WASD</kbd> Di chuyển</span>
+      <span class="sep">•</span>
+      <span><kbd>Space</kbd> Quét lá / Tương tác</span>
+      <span class="sep">•</span>
+      <span><kbd>F</kbd> Farm Niệm Phật</span>
+      <span class="sep">•</span>
+      <span><kbd>V</kbd> Góc nhìn 1st/3rd</span>
+      <span class="sep">•</span>
+      <span><kbd>B</kbd> Chổi tre</span>
+    </footer>
+  </div>
+
+  <!-- Cloud Flight 3D Mini-game Overlay -->
+  <div id="cloud-overlay" class="cloud-overlay glass-panel hidden">
+    <div class="cloud-hud-row">
+      <span>☁️ <strong>CƯỠI MÂY THỈNH KINH</strong></span>
+      <span class="cloud-pill">⏱ <strong id="cloud-timer">30.0s</strong></span>
+      <span class="cloud-pill">📜 <strong id="cloud-sutras">0</strong></span>
+      <span class="cloud-pill">🔥 <strong id="cloud-combo">x0</strong></span>
+      <span class="cloud-pill">🪷 <strong id="cloud-merit">+0</strong></span>
+      <button id="btn-exit-cloud" class="mini-icon-btn" title="Hạ cánh (ESC)">✕</button>
+    </div>
+    <div class="cloud-sub-hint">Dùng <kbd>WASD</kbd> hoặc <strong>di chuột</strong> thu thập Kinh Sách Vàng &amp; Cúng Phẩm • Né Mây Giông &amp; Quạ Đen!</div>
+  </div>
+
+  <!-- Mini-game 2 Overlay: Rhythm Chanting & Bell Ringing -->
+  <div id="rhythm-overlay" class="minigame-overlay hidden">
+    <div class="minigame-card glass-panel">
+      <div class="mg-header">
+        <span id="rhythm-station-icon" class="mg-icon">🔔</span>
+        <div>
+          <h3 id="rhythm-title" class="mg-title">Gõ Mõ Tụng Kinh</h3>
+          <p id="rhythm-subtitle" class="mg-subtitle">Nhấn <kbd>SPACE</kbd> hoặc chạm vào vòng tròn khi vòng sáng hội tụ</p>
+        </div>
+      </div>
+
+      <div id="rhythm-stage" class="rhythm-stage" role="button" tabindex="0" aria-label="Nhấn đúng nhịp">
+        <div class="rhythm-outer-decor"></div>
+        <div id="rhythm-target-ring" class="rhythm-target-ring"></div>
+        <div id="rhythm-approach-ring" class="rhythm-approach-ring"></div>
+        <div id="rhythm-center-symbol" class="rhythm-center-symbol">🪷</div>
+        <div id="rhythm-judge-label" class="rhythm-judge-label">Chuẩn bị...</div>
+      </div>
+
+      <div class="mg-stats-row">
+        <div class="mg-stat">
+          <span class="mg-stat-label">Nhịp điệu</span>
+          <strong id="rhythm-progress">0 / 8</strong>
+        </div>
+        <div class="mg-stat">
+          <span class="mg-stat-label">Chuỗi định tâm</span>
+          <strong id="rhythm-combo">x0</strong>
+        </div>
+        <div class="mg-stat">
+          <span class="mg-stat-label">Công đức nhận</span>
+          <strong id="rhythm-merit">+0</strong>
+        </div>
+      </div>
+
+      <button id="btn-exit-rhythm" class="btn-secondary-zen">Đứng dậy (ESC)</button>
+    </div>
+  </div>
+
+  <!-- Mini-game 3 Overlay: Zen Meditation -->
+  <div id="meditation-overlay" class="minigame-overlay hidden">
+    <div id="thought-clouds-layer" class="thought-clouds-layer"></div>
+
+    <div class="minigame-card meditation-card glass-panel">
+      <div class="mg-header">
+        <span class="mg-icon">🪷</span>
+        <div>
+          <h3 class="mg-title">Ngồi Thiền Định Tâm</h3>
+          <p class="mg-subtitle"><strong>Giữ SPACE</strong> (hoặc giữ chuột) khi <em>Hít Vào</em> • <strong>Thả ra</strong> khi <em>Thở Ra</em></p>
+        </div>
+      </div>
+
+      <div id="meditation-stage" class="meditation-stage">
+        <div id="breath-guide-ring" class="breath-guide-ring"></div>
+        <div id="breath-player-circle" class="breath-player-circle"></div>
+        <div class="breath-center-content">
+          <div id="breath-phase-label" class="breath-phase-label">Hít Vào...</div>
+          <div id="breath-harmony-label" class="breath-harmony-label">Tâm An Tịnh</div>
+        </div>
+      </div>
+
+      <div class="harmony-meter-wrap">
+        <div class="harmony-meter-header">
+          <span>Độ Hòa Hợp Hơi Thở</span>
+          <strong id="meditation-harmony-pct">100%</strong>
+        </div>
+        <div class="harmony-bar-bg">
+          <div id="meditation-harmony-fill" class="harmony-bar-fill" style="width: 50%"></div>
+        </div>
+      </div>
+
+      <div class="mg-stats-row">
+        <div class="mg-stat">
+          <span class="mg-stat-label">Chu kỳ thở</span>
+          <strong id="meditation-cycles">0 / 4</strong>
+        </div>
+        <div class="mg-stat">
+          <span class="mg-stat-label">Tạp niệm tan biến</span>
+          <strong id="meditation-thoughts-cleared">0</strong>
+        </div>
+        <div class="mg-stat">
+          <span class="mg-stat-label">Công đức nhận</span>
+          <strong id="meditation-merit">+0</strong>
+        </div>
+      </div>
+
+      <button id="btn-exit-meditation" class="btn-secondary-zen">Xả Thiền (ESC)</button>
+    </div>
+  </div>
+
+  <!-- Tea Pavilion Mini-game Overlay -->
+  <div id="tea-overlay" class="minigame-overlay hidden">
+    <div class="minigame-card tea-card glass-panel">
+      <div class="mg-header">
+        <span class="mg-icon">🍵</span>
+        <div>
+          <h3 class="mg-title">Canh Lửa Pha Trà Sen</h3>
+          <p class="mg-subtitle">Giữ <kbd>SPACE</kbd> hoặc nút Quạt Lửa để giữ nhiệt độ trong vùng xanh <strong>78°C – 92°C</strong></p>
+        </div>
+      </div>
+
+      <div class="tea-thermometer-box">
+        <div class="tea-temp-readout">
+          <span>Nhiệt độ ấm trà</span>
+          <strong id="tea-temp-value">65°C</strong>
+        </div>
+        <div class="tea-bar-track">
+          <div class="tea-sweet-zone" title="Vùng chuẩn vị 78°C – 92°C"></div>
+          <div id="tea-temp-needle" class="tea-temp-needle" style="left: 30%"></div>
+        </div>
+        <div class="tea-bar-scale">
+          <span>50°C</span>
+          <span>78°C Chuẩn Vị 92°C</span>
+          <span>100°C</span>
+        </div>
+        <div id="tea-status-label" class="tea-status-label">🔥 Lửa hơi nhỏ — Giữ SPACE quạt lửa!</div>
+      </div>
+
+      <div class="harmony-meter-wrap">
+        <div class="harmony-meter-header">
+          <span>Độ Ngấm Hương Trà Sen</span>
+          <strong id="tea-brew-pct">0%</strong>
+        </div>
+        <div class="harmony-bar-bg">
+          <div id="tea-brew-fill" class="harmony-bar-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <button id="btn-tea-fan" class="btn-primary-zen" style="margin-bottom: 10px;">🔥 Giữ Quạt Lửa (SPACE)</button>
+      <button id="btn-exit-tea" class="btn-secondary-zen">Rời Trà Thất (ESC)</button>
+    </div>
+  </div>
+
+  <!-- Competitive Leaderboard, Farm Upgrades & Prestige Modal -->
+  <div id="leaderboard-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog leaderboard-dialog glass-panel">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">🏆 Bảng Vàng Công Đức &amp; Đài Farm Tu Tập <span id="online-count-badge" class="online-count-pill">🟢 28 đang online</span></h2>
+          <p class="modal-subtitle">Tích lũy tổng Công Đức để khắc tên lên Bia Vàng 3D Chánh Điện và vượt mặt các đồng tu</p>
+        </div>
+        <button id="btn-close-leaderboard" class="mini-icon-btn" title="Đóng">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button id="tab-btn-board" class="modal-tab active">🏆 Bảng Vàng</button>
+        <button id="tab-btn-farm" class="modal-tab">⚡ Nâng Cấp Farm</button>
+        <button id="tab-btn-prestige" class="modal-tab">☸️ Bế Quan Độ Kiếp</button>
+      </div>
+
+      <!-- Tab 1: Live Leaderboard -->
+      <div id="tab-panel-board">
+        <div class="board-my-summary">
+          <div>
+            <div class="summary-small">Pháp danh của bạn</div>
+            <div class="inline-rename-row">
+              <input id="rename-player-input" type="text" maxlength="22" />
+              <button id="btn-save-name" class="btn-subtle">Đổi tên</button>
+            </div>
+          </div>
+          <div class="summary-metrics">
+            <span>Tổng Công Đức: <strong id="board-total-merit">65</strong> 🪷</span>
+            <span>Kỷ lục Pháp Hội 30s: <strong id="board-best-30s">0</strong> ⚡</span>
+          </div>
+          <button id="btn-modal-share" class="btn-primary-zen small-zen-btn">
+            ⚔️ Copy Link Thách Đấu Bạn Bè
+          </button>
+        </div>
+
+        <div id="leaderboard-list" class="leaderboard-list"></div>
+      </div>
+
+      <!-- Tab 2: Farm Upgrades -->
+      <div id="tab-panel-farm" class="hidden">
+        <div class="modal-balance-bar">
+          <span>Công Đức hiện có: <strong id="farm-merit-balance">🪷 65</strong></span>
+          <span>Tốc độ tự động: <strong id="farm-mps-summary">+0 🪷/giây</strong></span>
+        </div>
+        <div id="farm-upgrades-grid" class="shop-items-grid"></div>
+      </div>
+
+      <!-- Tab 3: Prestige -->
+      <div id="tab-panel-prestige" class="hidden">
+        <div class="prestige-panel-box">
+          <div class="prestige-emblem">💎</div>
+          <h3 class="prestige-heading">Bế Quan Độ Kiếp — Kết Tinh Xá Lợi</h3>
+          <p class="prestige-desc">
+            Khi đạt Pháp Vị tối thượng <strong>Thiền Sư Viên Minh</strong>, bạn có thể Bế Quan Độ Kiếp: đặt lại Công Đức hiện có &amp; cấp Farm để kết tinh <strong>+1 viên Xá Lợi (💎)</strong> vĩnh viễn! Mỗi viên Xá Lợi cộng thêm <strong>+50% hệ số Công Đức &amp; Tâm Tĩnh trọn đời</strong> (giữ nguyên toàn bộ Linh Thú, Phụ Kiện 3D, Trang Hoàng Chùa &amp; Cây Bồ Đề).
+          </p>
+          <div class="prestige-stats-grid">
+            <div class="mg-stat">
+              <span class="mg-stat-label">Xá Lợi hiện có</span>
+              <strong id="prestige-xaloi-count">💎 0</strong>
+            </div>
+            <div class="mg-stat">
+              <span class="mg-stat-label">Hệ số vĩnh viễn</span>
+              <strong id="prestige-mult-text">x1.0</strong>
+            </div>
+            <div class="mg-stat">
+              <span class="mg-stat-label">Tâm Ma đã cảm hóa</span>
+              <strong id="prestige-boss-count">0</strong>
+            </div>
+          </div>
+          <p id="prestige-req-note" class="prestige-req-note">Cần đạt Pháp vị Thiền Sư Viên Minh (2,800 Tâm Tĩnh) để Độ Kiếp.</p>
+          <button id="btn-do-prestige" class="btn-primary-zen" disabled>☸️ Bế Quan Độ Kiếp (+1 Xá Lợi)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop Modal -->
+  <div id="shop-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog glass-panel">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">🐾 Cửa Hàng Linh Thú, Phụ Kiện &amp; Cảnh Chùa</h2>
+          <p class="modal-subtitle">Thỉnh Linh Thú 3D đồng hành, phụ kiện 3D cho chú tiểu và trang hoàng sân chùa</p>
+        </div>
+        <button id="btn-close-shop" class="mini-icon-btn" title="Đóng">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button id="shop-tab-companion" class="modal-tab active">🐾 Linh Thú &amp; Đệ Tử</button>
+        <button id="shop-tab-accessory" class="modal-tab">✨ Phụ Kiện 3D</button>
+        <button id="shop-tab-temple" class="modal-tab">🏯 Cảnh Chùa</button>
+      </div>
+      <div class="modal-balance-bar">
+        <span>Công Đức hiện có:</span>
+        <strong id="shop-merit-balance">🪷 65</strong>
+      </div>
+      <div id="shop-items-grid" class="shop-items-grid"></div>
+    </div>
+  </div>
+
+  <!-- Fortune Stick Gacha Modal -->
+  <div id="fortune-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog fortune-dialog glass-panel">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">🎋 Lắc Quẻ Tâm Linh — Ống Xăm Chùa</h2>
+          <p class="modal-subtitle">Thành tâm lắc ống xăm tre nhận lời chúc vui nhộn &amp; Buff tu tập tạm thời</p>
+        </div>
+        <button id="btn-close-fortune" class="mini-icon-btn" title="Đóng">✕</button>
+      </div>
+
+      <div class="modal-balance-bar">
+        <span>Công Đức hiện có: <strong id="fortune-merit-balance">🪷 65</strong></span>
+        <span>Phí thỉnh quẻ: <strong>🪷 35 / lượt</strong></span>
+      </div>
+
+      <div class="fortune-stage">
+        <div id="fortune-tube-visual" class="fortune-tube-visual" aria-hidden="true">
+          <div class="tube-sticks">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="tube-body">
+            <div class="tube-label">XĂM</div>
+          </div>
+        </div>
+
+        <button id="btn-shake-fortune" class="btn-primary-zen fortune-shake-btn">
+          🎋 Thành Tâm Lắc Quẻ (🪷 35 Công Đức)
+        </button>
+
+        <div id="fortune-result-card" class="fortune-result-card hidden">
+          <div class="fortune-card-top">
+            <span id="fortune-number-label" class="fortune-number">Quẻ #01</span>
+            <span id="fortune-tier-badge" class="fortune-tier-badge tier-legend">THƯỢNG THƯỢNG</span>
+          </div>
+          <h3 id="fortune-card-title" class="fortune-card-title">Tâm Tĩnh Tiền Về, Deadline Tự Tan</h3>
+          <p id="fortune-card-poem" class="fortune-card-poem"></p>
+          <div id="fortune-card-buff" class="fortune-card-buff"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Check-in Mode Overlay -->
+  <div id="photo-mode-overlay" class="photo-mode-overlay hidden">
+    <div class="photo-top-hint glass-panel">
+      📸 <strong>Chế Độ Check-in Sân Chùa</strong> • Kéo chuột xoay 360°, cuộn chuột phóng to/thu nhỏ quanh chú tiểu
+    </div>
+
+    <div class="photo-toolbar glass-panel">
+      <div class="photo-toolbar-group">
+        <span class="photo-group-label">Tư thế:</span>
+        <button class="photo-pill-btn photo-pose-btn active" data-pose="idle">🙏 Chắp Tay</button>
+        <button class="photo-pill-btn photo-pose-btn" data-pose="meditate">🪷 Ngồi Thiền</button>
+        <button class="photo-pill-btn photo-pose-btn" data-pose="broom">🧹 Cầm Chổi</button>
+        <button class="photo-pill-btn photo-pose-btn" data-pose="bow">🔔 Hành Lễ</button>
+      </div>
+      <div class="photo-toolbar-group">
+        <span class="photo-group-label">Cảnh sắc:</span>
+        <button class="photo-pill-btn photo-time-btn" data-time="dawn">🌅 Bình Minh</button>
+        <button class="photo-pill-btn photo-time-btn active" data-time="sunset">🌇 Hoàng Hôn</button>
+        <button class="photo-pill-btn photo-time-btn" data-time="night">🌕 Đêm Trăng</button>
+      </div>
+      <div class="photo-toolbar-actions">
+        <button id="btn-photo-capture" class="btn-primary-zen small-zen-btn">📸 Chụp &amp; Đóng Dấu Ấn</button>
+        <button id="btn-photo-exit" class="btn-secondary-zen photo-exit-btn">Thoát (ESC)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Preview Modal -->
+  <div id="photo-preview-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog photo-preview-dialog glass-panel">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">🖼️ Ảnh Check-in Tịnh Tâm Tự</h2>
+          <p class="modal-subtitle">Đã đóng Ấn Triện Đỏ "Tịnh Tâm Tự" cùng Pháp Vị &amp; Công Đức của bạn!</p>
+        </div>
+        <button id="btn-close-photo-preview" class="mini-icon-btn">✕</button>
+      </div>
+      <div class="photo-preview-frame">
+        <img id="photo-preview-img" alt="Ảnh Check-in Tịnh Tâm Tự" />
+      </div>
+      <div class="photo-preview-actions">
+        <button id="btn-photo-download" class="btn-primary-zen small-zen-btn">⬇️ Tải Ảnh Check-in (.PNG)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meme Achievements Modal -->
+  <div id="achievements-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog glass-panel">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">🎖️ Danh Hiệu Thành Tựu — Tịnh Tâm Tự</h2>
+          <p class="modal-subtitle">Mở khóa các danh hiệu tu tập hài hước để nhận thưởng Công Đức &amp; cộng % Công Đức vĩnh viễn!</p>
+        </div>
+        <button id="btn-close-achievements" class="mini-icon-btn">✕</button>
+      </div>
+      <div class="modal-balance-bar">
+        <span>Đã mở khóa: <strong id="ach-unlocked-count">0 / 10</strong></span>
+        <span>Tổng thưởng vĩnh viễn: <strong id="ach-total-bonus">+0% Công Đức</strong></span>
+      </div>
+      <div id="achievements-grid" class="shop-items-grid"></div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="help-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog help-dialog glass-panel">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">📿 Cẩm Nang Tu Tập &amp; Đua Công Đức</h2>
+          <p class="modal-subtitle">Hướng dẫn thao tác trong Tịnh Tâm Tự</p>
+        </div>
+        <button id="btn-close-help" class="mini-icon-btn">✕</button>
+      </div>
+      <div class="help-content">
+        <div class="help-item">
+          <span class="help-emoji">🧹</span>
+          <div>
+            <h4>1. Quét Sân Chùa (Thao tác thủ công)</h4>
+            <p>Bước tới gần các cụm lá vàng rồi nhấn <kbd>Space</kbd> để vung chổi tre quét lá. Chổi sẽ chỉ quét khi bạn chủ động bấm!</p>
+          </div>
+        </div>
+        <div class="help-item">
+          <span class="help-emoji">🔔</span>
+          <div>
+            <h4>2. Gõ Mõ Tụng Kinh &amp; Thỉnh Đại Hồng Chung</h4>
+            <p>Bước lên hiên <strong>Chánh Điện</strong> (bàn Mõ) hoặc <strong>Gác Chuông</strong> bên phải và nhấn <kbd>Space</kbd> đúng nhịp vòng sáng hội tụ.</p>
+          </div>
+        </div>
+        <div class="help-item">
+          <span class="help-emoji">🪷</span>
+          <div>
+            <h4>3. Ngồi Thiền Bên Hồ Sen</h4>
+            <p>Tới chiếu <strong>Bồ Đoàn</strong> bên Hồ Sen và nhấn <kbd>Space</kbd>. Giữ/thả nhịp nhàng theo vòng hơi thở để xua tan mây tạp niệm.</p>
+          </div>
+        </div>
+        <div class="help-item">
+          <span class="help-emoji">🏆</span>
+          <div>
+            <h4>4. Farm Công Đức &amp; Thách Đấu Bạn Bè</h4>
+            <p>Bấm liên tục phím <kbd>F</kbd> hoặc nút <strong>Gõ Mõ Niệm Phật</strong> để kích hoạt <strong>Nhất Tâm x3</strong>, mở <strong>Đua 30s (x2)</strong>, nâng cấp Hoa Sen / Đèn Dầu / Mời Đồng Tu 3D và copy link thách đấu bạn bè vượt điểm trên Bảng Vàng!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
