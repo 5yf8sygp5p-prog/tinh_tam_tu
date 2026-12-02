@@ -16,7 +16,7 @@ import {
   createPondWaterTexture,
   createPlaqueTexture,
   createDynamicSkyDome,
-  createEconChartEmblemTexture,
+  createUltramanScrollTexture,
   createWishTagTexture,
   createZoneSignTexture,
   createNameplateTexture
@@ -168,6 +168,7 @@ export class TempleWorld {
     this.herbNodes = [];
     this.mountainMistPuffs = [];
     this.marketVendorNpcs = [];
+    this.marketSteamPuffs = [];
     this.portalRings = [];
     this.windTimeUniform = { value: 0 };
 
@@ -703,145 +704,185 @@ export class TempleWorld {
     altarClothBorder.position.set(0, 0.13, 0.56);
     shrineGroup.add(altarCloth, altarClothBorder);
 
-    // Bức tượng 3D "SIÊU NHÂN ĐIỆN QUANG (ULTRAMAN) GHÉP TIM CHÉO CHÂN" đúng dáng ảnh mẫu!
+    // Bức tượng Vàng Kim 3D "PHẬT ULTRAMAN TỌA ĐÀI SEN — 要永远相信光" chuẩn ảnh mẫu!
     const heroGroup = new THREE.Group();
-    heroGroup.position.set(0, 1.02, -0.32);
+    heroGroup.position.set(0, 0.98, -0.34);
     shrineGroup.add(heroGroup);
 
-    const ultraSilverMat = new THREE.MeshStandardMaterial({
-      color: 0xd9dee6,
-      roughness: 0.26,
-      metalness: 0.65
+    const buddhaGoldMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffd24d,
+      emissive: 0x996006,
+      emissiveIntensity: 0.34,
+      roughness: 0.22,
+      metalness: 0.86,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.25
     });
-    const ultraRedMat = new THREE.MeshStandardMaterial({
-      color: 0xc41e22,
-      roughness: 0.36,
-      metalness: 0.25
+    const buddhaDeepGoldMat = new THREE.MeshStandardMaterial({
+      color: 0xe39e1c,
+      emissive: 0x6b3e04,
+      emissiveIntensity: 0.24,
+      roughness: 0.28,
+      metalness: 0.82
     });
-    const ultraEyeMat = new THREE.MeshBasicMaterial({ color: 0xfff176 });
-    const ultraTimerMat = new THREE.MeshBasicMaterial({ color: 0x72f2ff });
+    const ultraEyeGlowMat = new THREE.MeshBasicMaterial({ color: 0xfffce0 });
 
-    // 1) Đôi chân dáng vắt chéo duyên dáng (chân trụ hơi nghiêng, chân kia co gối vắt chéo qua trước mũi chân!)
-    const standLegCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.08, 0.78, 0.0),
-      new THREE.Vector3(0.11, 0.44, -0.02),
-      new THREE.Vector3(0.05, 0.14, 0.0),
-      new THREE.Vector3(0.04, 0.04, 0.04)
-    ]);
-    const standLeg = new THREE.Mesh(new THREE.TubeGeometry(standLegCurve, 18, 0.082, 12, false), ultraRedMat);
-    const standShin = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.062, 0.32, 12), ultraSilverMat);
-    standShin.position.set(0.06, 0.22, 0.01);
-    const standBoot = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 12), ultraSilverMat);
-    standBoot.scale.set(0.85, 0.55, 1.55);
-    standBoot.position.set(0.05, 0.045, 0.08);
-
-    const crossLegCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.08, 0.78, 0.02),
-      new THREE.Vector3(-0.22, 0.52, 0.14),
-      new THREE.Vector3(-0.02, 0.26, 0.18),
-      new THREE.Vector3(-0.12, 0.05, 0.16)
-    ]);
-    const crossLeg = new THREE.Mesh(new THREE.TubeGeometry(crossLegCurve, 20, 0.078, 12, false), ultraRedMat);
-    const crossKneePad = new THREE.Mesh(new THREE.SphereGeometry(0.082, 12, 12), ultraSilverMat);
-    crossKneePad.scale.set(0.95, 1.35, 0.9);
-    crossKneePad.position.set(-0.16, 0.44, 0.16);
-    const crossBoot = new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 12), ultraSilverMat);
-    crossBoot.scale.set(0.85, 0.52, 1.5);
-    crossBoot.position.set(-0.14, 0.045, 0.20);
-    crossBoot.rotation.y = -0.35;
-    heroGroup.add(standLeg, standShin, standBoot, crossLeg, crossKneePad, crossBoot);
-
-    // 2) Hông & Thân trên thon gọn kiểu Ultraman (bạc pha sọc đỏ chữ V + đèn Color Timer xanh sáng rực giữa ngực)
-    const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.22, 16), ultraRedMat);
-    pelvis.position.set(0, 0.84, 0);
-    pelvis.scale.set(1.08, 1, 0.75);
-
-    const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.145, 0.26, 16), ultraSilverMat);
-    waist.position.set(0, 1.04, 0);
-    waist.scale.set(1.06, 1, 0.74);
-
-    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.16, 0.36, 18), ultraRedMat);
-    chest.position.set(0, 1.32, 0);
-    chest.scale.set(1.16, 1, 0.74);
-
-    // Dải giáp bạc chữ V trên ngực
-    [-1, 1].forEach((side) => {
-      const vStripe = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.32, 0.05), ultraSilverMat);
-      vStripe.position.set(side * 0.13, 1.34, 0.155);
-      vStripe.rotation.z = side * 0.48;
-      heroGroup.add(vStripe);
-    });
-
-    // Đèn Color Timer xanh dương phát sáng giữa ngực Ultraman
-    const timerBezel = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.018, 10, 24), ultraSilverMat);
-    timerBezel.position.set(0, 1.30, 0.18);
-    const timerCore = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 14), ultraTimerMat);
-    timerCore.scale.set(1, 1, 0.55);
-    timerCore.position.set(0, 1.30, 0.185);
-    heroGroup.add(pelvis, waist, chest, timerBezel, timerCore);
-
-    // 3) Hai cánh tay khuỳnh ra hai bên rồi gập vào trước bụng ghép thành hình TRÁI TIM ❤️
-    [-1, 1].forEach((side) => {
-      const armCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(side * 0.26, 1.42, 0.0),
-        new THREE.Vector3(side * 0.46, 1.24, 0.05),
-        new THREE.Vector3(side * 0.32, 1.07, 0.18),
-        new THREE.Vector3(side * 0.075, 1.06, 0.25)
-      ]);
-      const armTube = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 22, 0.056, 12, false), ultraRedMat);
-
-      // Găng tay bạc từ cẳng tay vào bàn tay ghép tim
-      const gloveCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(side * 0.31, 1.07, 0.18),
-        new THREE.Vector3(side * 0.16, 1.07, 0.24),
-        new THREE.Vector3(side * 0.065, 1.06, 0.26)
-      ]);
-      const gloveTube = new THREE.Mesh(new THREE.TubeGeometry(gloveCurve, 12, 0.06, 10, false), ultraSilverMat);
-
-      // Ngón tay uốn thành nửa trái tim trước bụng
-      const heartFinger = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.018, 8, 14, Math.PI * 1.15), ultraSilverMat);
-      heartFinger.position.set(side * 0.048, 1.06, 0.27);
-      heartFinger.rotation.z = side > 0 ? -0.45 : Math.PI + 0.45;
-      heroGroup.add(armTube, gloveTube, heartFinger);
-    });
-
-    // Trái tim nhỏ màu hồng vàng phát sáng ngay giữa đôi tay Ultraman
-    const miniHeart = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.045, 0),
-      new THREE.MeshBasicMaterial({ color: 0xff8fab })
+    // 1) Tranh Cuộn Vàng "要永远相信光 — AOTEZHIGUANG" treo phía sau bàn thờ
+    const scrollTex = createUltramanScrollTexture();
+    const scrollPanel = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.15, 2.75),
+      new THREE.MeshBasicMaterial({ map: scrollTex })
     );
-    miniHeart.position.set(0, 1.06, 0.28);
-    heroGroup.add(miniHeart);
+    scrollPanel.position.set(0, 1.52, -0.48);
+    const rollerMat = new THREE.MeshStandardMaterial({ color: 0x26140c, roughness: 0.35 });
+    [2.9, 0.14].forEach((ry) => {
+      const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.38, 14), rollerMat);
+      roller.rotation.z = Math.PI / 2;
+      roller.position.set(0, ry, -0.46);
+      heroGroup.add(roller);
+      [-1.22, 1.22].forEach((ex) => {
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 10), buddhaGoldMat);
+        cap.position.set(ex, ry, -0.46);
+        heroGroup.add(cap);
+      });
+    });
+    heroGroup.add(scrollPanel);
 
-    // 4) Đầu Ultraman bạc bóng với mào giữa đầu đặc trưng, tinh thể xanh trán & đôi mắt vàng xếch phát sáng
-    const ultraNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.095, 0.14, 14), ultraSilverMat);
-    ultraNeck.position.set(0, 1.54, 0);
+    // 2) Đài Sen Vàng 2 tầng cánh sen nở rộ nâng đỡ kim thân
+    const lotusCore = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.68, 0.26, 24), buddhaDeepGoldMat);
+    lotusCore.position.y = 0.14;
+    heroGroup.add(lotusCore);
+    for (let layer = 0; layer < 2; layer++) {
+      const pCount = layer === 0 ? 14 : 12;
+      const rad = layer === 0 ? 0.78 : 0.66;
+      const py = layer === 0 ? 0.14 : 0.24;
+      for (let i = 0; i < pCount; i++) {
+        const a = (i / pCount) * Math.PI * 2 + layer * 0.22;
+        const petalGeo = new THREE.SphereGeometry(0.2, 12, 10);
+        petalGeo.scale(0.85, 1.15, 0.42);
+        const petal = new THREE.Mesh(petalGeo, layer === 0 ? buddhaDeepGoldMat : buddhaGoldMat);
+        petal.position.set(Math.cos(a) * rad, py, Math.sin(a) * rad * 0.78);
+        petal.rotation.y = -a + Math.PI / 2;
+        petal.rotation.x = layer === 0 ? 0.48 : 0.26;
+        heroGroup.add(petal);
+      }
+    }
 
-    const ultraHead = new THREE.Mesh(new THREE.SphereGeometry(0.20, 24, 20), ultraSilverMat);
-    ultraHead.scale.set(0.86, 1.18, 0.96);
-    ultraHead.position.set(0, 1.74, 0.02);
-
-    // Mào giữa đỉnh đầu Ultraman (fin crest)
-    const crestFin = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.24, 0.30), ultraSilverMat);
-    crestFin.position.set(0, 1.94, -0.01);
-    crestFin.rotation.x = -0.18;
-    const crestGem = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.11, 0.04), ultraTimerMat);
-    crestGem.position.set(0, 1.88, 0.17);
-
-    // Đôi mắt vàng quả hạnh xếch đặc trưng của Siêu Nhân Điện Quang
+    // 3) Đôi chân ngồi kiết già vàng óng trên đài sen
     [-1, 1].forEach((side) => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 12), ultraEyeMat);
-      eye.scale.set(1.15, 0.62, 0.45);
-      eye.position.set(side * 0.088, 1.75, 0.182);
-      eye.rotation.z = side * 0.42;
-      eye.rotation.y = side * -0.28;
+      const knee = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 14), buddhaGoldMat);
+      knee.scale.set(1.38, 0.64, 0.96);
+      knee.position.set(side * 0.38, 0.44, 0.14);
+      knee.rotation.z = side * -0.14;
+      heroGroup.add(knee);
+    });
+    const lapFold = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.56, 0.24, 20), buddhaDeepGoldMat);
+    lapFold.scale.set(1.22, 1, 0.82);
+    lapFold.position.set(0, 0.42, 0.04);
+    heroGroup.add(lapFold);
+
+    // 4) Thân tượng ngồi thiền khoác y cà sa vàng có nếp gấp ngực mở thanh thoát
+    const bodyPts = [
+      new THREE.Vector2(0.0, 0.46),
+      new THREE.Vector2(0.42, 0.48),
+      new THREE.Vector2(0.36, 0.74),
+      new THREE.Vector2(0.38, 1.06),
+      new THREE.Vector2(0.32, 1.24),
+      new THREE.Vector2(0.16, 1.32),
+      new THREE.Vector2(0.0, 1.32)
+    ];
+    const buddhaTorsoGeo = new THREE.LatheGeometry(bodyPts, 32);
+    buddhaTorsoGeo.scale(1.12, 1, 0.78);
+    const buddhaTorso = new THREE.Mesh(buddhaTorsoGeo, buddhaGoldMat);
+    heroGroup.add(buddhaTorso);
+
+    // Nếp y cà sa khoác hai vai & vắt chéo trước bụng (tạo chiều sâu mềm mại như ảnh mẫu)
+    [-1, 1].forEach((side) => {
+      const drapeCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.22, 1.26, 0.12),
+        new THREE.Vector3(side * 0.36, 0.98, 0.22),
+        new THREE.Vector3(side * 0.34, 0.64, 0.25)
+      ]);
+      const drapeFold = new THREE.Mesh(
+        new THREE.TubeGeometry(drapeCurve, 18, 0.095, 12, false),
+        buddhaDeepGoldMat
+      );
+      heroGroup.add(drapeFold);
+    });
+    const chestFoldCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.32, 0.86, 0.24),
+      new THREE.Vector3(0, 0.72, 0.30),
+      new THREE.Vector3(0.32, 0.86, 0.24)
+    ]);
+    const chestFold = new THREE.Mesh(
+      new THREE.TubeGeometry(chestFoldCurve, 16, 0.055, 10, false),
+      buddhaDeepGoldMat
+    );
+    heroGroup.add(chestFold);
+
+    // 5) Tay phải (-X) giơ thủ ấn Vô Úy (Abhaya Mudra) ban ánh sáng, Tay trái (+X) đặt nhẹ lên đầu gối trái!
+    const rightArmCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.38, 1.18, 0.04),
+      new THREE.Vector3(-0.48, 0.88, 0.12),
+      new THREE.Vector3(-0.36, 0.92, 0.32)
+    ]);
+    const rightArmB = new THREE.Mesh(new THREE.TubeGeometry(rightArmCurve, 16, 0.088, 12, false), buddhaGoldMat);
+    const rightPalm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.045), buddhaGoldMat);
+    rightPalm.position.set(-0.36, 1.04, 0.34);
+    for (let f = 0; f < 4; f++) {
+      const fin = new THREE.Mesh(new THREE.CapsuleGeometry(0.015, 0.065, 6, 8), buddhaGoldMat);
+      fin.position.set(-0.405 + f * 0.03, 1.16, 0.34);
+      heroGroup.add(fin);
+    }
+    heroGroup.add(rightArmB, rightPalm);
+
+    const leftArmCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.38, 1.18, 0.04),
+      new THREE.Vector3(0.46, 0.86, 0.12),
+      new THREE.Vector3(0.38, 0.56, 0.34)
+    ]);
+    const leftArmB = new THREE.Mesh(new THREE.TubeGeometry(leftArmCurve, 16, 0.088, 12, false), buddhaGoldMat);
+    const leftPalm = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), buddhaGoldMat);
+    leftPalm.scale.set(1.05, 0.52, 1.25);
+    leftPalm.position.set(0.38, 0.55, 0.40);
+    heroGroup.add(leftArmB, leftPalm);
+
+    // 6) Đầu Phật Ultraman Kim Thân: mào nhọn uy nghi, tai góc cạnh & đôi mắt quả hạnh phát sáng rực!
+    const bNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.16, 16), buddhaGoldMat);
+    bNeck.position.set(0, 1.36, 0.02);
+
+    const bHead = new THREE.Mesh(new THREE.SphereGeometry(0.28, 28, 22), buddhaGoldMat);
+    bHead.scale.set(0.92, 1.16, 0.94);
+    bHead.position.set(0, 1.66, 0.04);
+
+    // Mào đầu Ultraman vút nhọn ở chính giữa đỉnh đầu giống hệt ảnh mẫu
+    const headCrest = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.34, 4), buddhaGoldMat);
+    headCrest.position.set(0, 2.02, 0.02);
+    headCrest.scale.set(0.55, 1.0, 1.35);
+
+    const noseBridge = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.24, 0.08), buddhaDeepGoldMat);
+    noseBridge.position.set(0, 1.66, 0.28);
+
+    // Đôi tai vát cạnh đặc trưng của Ultraman
+    [-1, 1].forEach((side) => {
+      const earFin = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.18, 4), buddhaDeepGoldMat);
+      earFin.position.set(side * 0.27, 1.72, 0.03);
+      earFin.rotation.z = side * -1.1;
+      heroGroup.add(earFin);
+
+      // Mắt quả hạnh Ultraman sáng rực ánh sáng từ bi
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.082, 16, 14), ultraEyeGlowMat);
+      eye.scale.set(1.22, 0.68, 0.4);
+      eye.position.set(side * 0.112, 1.69, 0.255);
+      eye.rotation.z = side * 0.36;
+      eye.rotation.y = side * -0.26;
       heroGroup.add(eye);
     });
-    heroGroup.add(ultraNeck, ultraHead, crestFin, crestGem);
+    heroGroup.add(bNeck, bHead, headCrest, noseBridge);
 
-    // Vòng Hào Quang Vàng Xoay Tròn sau lưng tượng Siêu Nhân Điện Quang
+    // Vòng Hào Quang Vàng Xoay Tròn sau đầu Phật Ultraman
     this.econHaloGroup = new THREE.Group();
-    this.econHaloGroup.position.set(0, 1.55, -0.36);
+    this.econHaloGroup.position.set(0, 1.68, -0.28);
     const haloRing = new THREE.Mesh(
       new THREE.TorusGeometry(0.76, 0.045, 12, 36),
       new THREE.MeshBasicMaterial({ color: 0xffe57f })
@@ -3180,6 +3221,74 @@ export class TempleWorld {
     centerBooth.add(centerTable, centerUmbrellaPole, centerUmbrella, marketGlowLight);
     mk.add(centerBooth);
 
+    // Bếp Chay Lửa Hồng (Khu Nấu Ăn Mini-game ngay bên trái quảng trường Chợ Chay!)
+    const kitchenBooth = new THREE.Group();
+    kitchenBooth.position.set(-3.9, 0, -0.5);
+
+    const hearthBase = new THREE.Mesh(
+      new THREE.BoxGeometry(2.3, 0.88, 1.35),
+      new THREE.MeshStandardMaterial({ color: 0x8f4d36, roughness: 0.85 })
+    );
+    hearthBase.position.y = 0.44;
+    hearthBase.castShadow = true;
+    hearthBase.receiveShadow = true;
+
+    const fireGlow = new THREE.Mesh(
+      new THREE.BoxGeometry(0.65, 0.34, 0.08),
+      new THREE.MeshBasicMaterial({ color: 0xff6b1a })
+    );
+    fireGlow.position.set(-0.35, 0.32, 0.69);
+
+    // Chảo gang lớn đảo rau củ & Nồi nước dùng nấm nghi ngút khói
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x2a2d34, roughness: 0.42, metalness: 0.72 });
+    const wok = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 14, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), ironMat);
+    wok.position.set(-0.42, 1.15, 0);
+    const wokVeggies = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.36, 0.28, 0.12, 14),
+      new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.65 })
+    );
+    wokVeggies.position.set(-0.42, 0.96, 0);
+
+    const soupPot = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.32, 0.42, 16), this.bronzeMat);
+    soupPot.position.set(0.54, 1.08, 0);
+    const broth = new THREE.Mesh(
+      new THREE.CircleGeometry(0.32, 16),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+    );
+    broth.rotation.x = -Math.PI / 2;
+    broth.position.set(0.54, 1.295, 0);
+
+    // Biển hiệu "BẾP CHAY TỊNH TÂM" trên mái nhỏ
+    const kSignTex = createZoneSignTexture('🍳 BẾP CHAY', 'Vào Bếp Nấu Món Chay!', '#86efac');
+    const kSign = new THREE.Mesh(
+      new THREE.BoxGeometry(2.1, 0.58, 0.08),
+      new THREE.MeshStandardMaterial({ map: kSignTex, roughness: 0.38 })
+    );
+    kSign.position.set(0, 2.35, 0.35);
+    [-1.0, 1.0].forEach((px) => {
+      const kp = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.4, 8), this.woodDarkMat);
+      kp.position.set(px, 1.2, -0.5);
+      kitchenBooth.add(kp);
+    });
+
+    this.kitchenFireLight = new THREE.PointLight(0xff7b29, 1.8, 9);
+    this.kitchenFireLight.position.set(-0.35, 1.15, 0.6);
+
+    // Hạt hơi nước & khói thơm nghi ngút bốc lên từ chảo & nồi nước dùng
+    for (let s = 0; s < 10; s++) {
+      const sp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.08, 8, 8),
+        new THREE.MeshBasicMaterial({ color: 0xfffbeb, transparent: true, opacity: 0.32, depthWrite: false })
+      );
+      const sx = s % 2 === 0 ? -0.42 : 0.54;
+      sp.position.set(sx, 1.3 + s * 0.14, 0);
+      kitchenBooth.add(sp);
+      this.marketSteamPuffs.push({ mesh: sp, baseX: sx, offset: s * 0.35 });
+    }
+
+    kitchenBooth.add(hearthBase, fireGlow, wok, wokVeggies, soupPot, broth, kSign, this.kitchenFireLight);
+    mk.add(kitchenBooth);
+
     // Cổng trở về Sân Chùa Chính
     const returnGate = this.createZonePortalGate('🏯 VỀ SÂN CHÙA', 'Quay lại Tịnh Tâm Tự', '#ffd166', 0xf6c453);
     returnGate.position.set(0, 0, 10.2);
@@ -3192,7 +3301,15 @@ export class TempleWorld {
         label: '🥬 Mở Sạp Chợ Chay (Đổi Công Đức & Thảo Dược)',
         position: new THREE.Vector3(0, 0, 0.85),
         lookTarget: new THREE.Vector3(0, 1.2, -1.6),
-        radius: 2.7
+        radius: 2.55
+      },
+      marketKitchen: {
+        id: 'marketKitchen',
+        type: 'market_cook',
+        label: '🍳 Vào Bếp Nấu Món Chay (Mini-game)',
+        position: new THREE.Vector3(-3.9, 0, 1.25),
+        lookTarget: new THREE.Vector3(-3.9, 1.1, -0.5),
+        radius: 2.35
       },
       marketReturn: {
         id: 'marketReturn',
@@ -3877,13 +3994,24 @@ export class TempleWorld {
       });
     }
 
-    // Tiểu thương Chợ Chay gật gù mời khách
+    // Tiểu thương Chợ Chay gật gù mời khách & khói thơm Bếp Chay nghi ngút
     if (this.activeZone === 'market') {
       this.marketVendorNpcs.forEach((vn) => {
         if (vn.mesh.userData.bodyWrap) {
           vn.mesh.userData.bodyWrap.rotation.y = Math.sin(this.time * 1.8 + vn.phase) * 0.22;
         }
       });
+      this.marketSteamPuffs.forEach((sp) => {
+        const cyc = (this.time * 0.8 + sp.offset) % 1.9;
+        const norm = cyc / 1.9;
+        sp.mesh.position.y = 1.28 + norm * 1.25;
+        sp.mesh.position.x = sp.baseX + Math.sin(this.time * 2.4 + sp.offset) * 0.1;
+        sp.mesh.scale.setScalar(0.65 + norm * 1.6);
+        sp.mesh.material.opacity = Math.sin(norm * Math.PI) * 0.34;
+      });
+      if (this.kitchenFireLight) {
+        this.kitchenFireLight.intensity = 1.5 + Math.sin(this.time * 9.5) * 0.35;
+      }
     }
 
     // Sóng xung kích Xả Stress Deadline 15s

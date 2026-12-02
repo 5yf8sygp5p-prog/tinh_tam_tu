@@ -499,3 +499,125 @@ export function createZoneSignTexture(title, subtitle = '', accent = '#f5b942') 
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
+
+export function createUltramanScrollTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 768;
+  const ctx = canvas.getContext('2d');
+
+  // Nền tranh cuộn vàng kim rực rỡ giống ảnh mẫu
+  const bg = ctx.createLinearGradient(0, 0, 0, 768);
+  bg.addColorStop(0, '#f5ba3b');
+  bg.addColorStop(0.45, '#ffce54');
+  bg.addColorStop(1, '#e89b24');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 512, 768);
+
+  // Vầng hào quang tỏa sáng phía sau tượng Phật Ultraman
+  const glow = ctx.createRadialGradient(256, 360, 28, 256, 360, 210);
+  glow.addColorStop(0, 'rgba(255, 255, 232, 0.92)');
+  glow.addColorStop(0.55, 'rgba(255, 240, 160, 0.45)');
+  glow.addColorStop(1, 'rgba(255, 210, 90, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 512, 768);
+
+  // Viền vòng sáng mỏng quanh hào quang
+  ctx.strokeStyle = 'rgba(255, 250, 214, 0.72)';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(256, 350, 152, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Chữ thư pháp phía trên: "要永远相信光" & "LUÔN TIN VÀO ÁNH SÁNG"
+  ctx.fillStyle = '#fff3b0';
+  ctx.strokeStyle = '#9c5a06';
+  ctx.lineWidth = 4;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 46px "Noto Serif", Georgia, serif';
+  ctx.strokeText('要永远相信光', 256, 76);
+  ctx.fillText('要永远相信光', 256, 76);
+
+  ctx.font = 'bold 26px "Be Vietnam Pro", system-ui, sans-serif';
+  ctx.fillStyle = '#8f4704';
+  ctx.fillText('A O T E Z H I G U A N G', 256, 128);
+
+  // Đôi câu đối dọc hai bên cuộn tranh
+  ctx.font = 'bold 24px "Noto Serif", Georgia, serif';
+  ctx.fillStyle = '#9c4e04';
+  const leftCols = ['Đ', 'ạ', 'i', ' ', 'C', 'á', 't', ' ', 'Đ', 'ạ', 'i', ' ', 'L', 'ợ', 'i'];
+  const rightCols = ['T', 'â', 'm', ' ', 'T', 'ị', 'n', 'h', ' ', 'Q', 'u', 'a', ' ', 'M', 'ô', 'n'];
+  leftCols.forEach((ch, idx) => ctx.fillText(ch, 42, 200 + idx * 32));
+  rightCols.forEach((ch, idx) => ctx.fillText(ch, 470, 200 + idx * 30));
+
+  // Hạt ánh sao lấp lánh quanh hào quang
+  ctx.fillStyle = 'rgba(255, 255, 240, 0.85)';
+  [
+    [130, 190, 5], [385, 210, 4], [115, 340, 3], [402, 330, 5],
+    [160, 480, 4], [360, 495, 3], [256, 178, 4]
+  ].forEach(([sx, sy, sr]) => {
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function createKasayaPatchworkTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  // Vải gấm đỏ tươi rực rỡ kiểu cà sa Đường Tăng
+  const grad = ctx.createLinearGradient(0, 0, 512, 512);
+  grad.addColorStop(0, '#e32622');
+  grad.addColorStop(0.5, '#cf1917');
+  grad.addColorStop(1, '#b51412');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Các ô ruộng phước (Phúc Điền Y) chần chỉ kim tuyến vàng xen kẽ
+  const drawGoldStitchLine = (x1, y1, x2, y2) => {
+    ctx.strokeStyle = '#ffdf6b';
+    ctx.lineWidth = 7;
+    ctx.setLineDash([12, 6]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#d99116';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  };
+
+  // Đường kẻ dọc chia cột ô ruộng phước
+  for (let x = 0; x <= 512; x += 128) {
+    drawGoldStitchLine(x, 0, x, 512);
+  }
+  // Đường kẻ ngang so le từng cột giống cà sa truyền thống trong ảnh mẫu
+  for (let col = 0; col < 4; col++) {
+    const xStart = col * 128;
+    const xEnd = xStart + 128;
+    const offset = col % 2 === 0 ? 64 : 0;
+    for (let y = offset; y <= 512; y += 128) {
+      drawGoldStitchLine(xStart, y, xEnd, y);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}

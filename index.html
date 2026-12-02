@@ -659,21 +659,69 @@
     </div>
   </div>
 
-  <!-- Vegetarian Market Modal (Chợ Chay) -->
+  <!-- Vegetarian Market & Cooking Kitchen Modal (Chợ Chay & Bếp Chay) -->
   <div id="market-modal" class="modal-backdrop hidden">
-    <div class="modal-dialog glass-panel">
+    <div class="modal-dialog leaderboard-dialog glass-panel">
       <div class="modal-header">
         <div>
-          <h2 class="modal-title">🥬 Chợ Chay Cổng Chùa — Tịnh Tâm Tự</h2>
-          <p class="modal-subtitle">Dùng Công Đức hoặc Thảo Dược hái trên Đường Leo Núi để đổi món chay, Buff và Pháp Khí hiếm!</p>
+          <h2 class="modal-title">🥬 Chợ Chay &amp; Bếp Nấu Chay — Tịnh Tâm Tự</h2>
+          <p class="modal-subtitle">Mua món chay, Pháp Khí hiếm hoặc tự tay vào Bếp Chay thả nguyên liệu, canh lửa đảo chảo!</p>
         </div>
         <button id="btn-close-market" class="mini-icon-btn" title="Đóng">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button id="market-tab-shop" class="modal-tab active">🛒 Gian Hàng Chợ Chay</button>
+        <button id="market-tab-cook" class="modal-tab">🍳 Bếp Chay Nấu Ăn</button>
       </div>
       <div class="modal-balance-bar">
         <span>Công Đức: <strong id="market-merit-balance">🪷 65</strong></span>
         <span>Thảo Dược Núi: <strong id="market-herb-balance">🌿 0</strong></span>
       </div>
-      <div id="market-items-grid" class="shop-items-grid"></div>
+
+      <!-- Tab 1: Sạp Hàng Chợ Chay -->
+      <div id="market-panel-shop">
+        <div id="market-items-grid" class="shop-items-grid"></div>
+      </div>
+
+      <!-- Tab 2: Bếp Chay Nấu Ăn (Mini-game) -->
+      <div id="market-panel-cook" class="hidden">
+        <div id="cook-recipe-grid" class="shop-items-grid"></div>
+
+        <div id="cook-stage-box" class="cook-stage-box hidden">
+          <div class="cook-stage-header">
+            <span id="cook-dish-emoji" class="cook-dish-emoji">🍜</span>
+            <div>
+              <h3 id="cook-dish-name" class="cook-dish-name">Phở Chay Nấm Đông Cô</h3>
+              <p id="cook-phase-hint" class="cook-phase-hint">Bước 1: Nhấn nút hoặc phím SPACE để thả nguyên liệu vào chảo!</p>
+            </div>
+            <button id="btn-cook-cancel" class="btn-subtle">← Đổi món</button>
+          </div>
+
+          <div id="cook-pot-visual" class="cook-pot-visual">
+            <div class="cook-pot-bowl">🥘</div>
+            <div id="cook-pot-ingredients" class="cook-pot-ingredients"></div>
+          </div>
+
+          <div id="cook-flame-wrap" class="cook-flame-wrap hidden">
+            <div class="tea-bar-track cook-flame-track">
+              <div class="cook-sweet-zone" title="Vùng lửa chuẩn vị"></div>
+              <div id="cook-flame-needle" class="tea-temp-needle" style="left: 50%"></div>
+            </div>
+            <div id="cook-stir-status" class="cook-stir-status">🔥 Đảo chảo đúng vùng xanh: 0 / 3</div>
+          </div>
+
+          <button id="btn-cook-action" class="btn-primary-zen">🥕 Thả Nguyên Liệu (SPACE)</button>
+
+          <div id="cook-result-box" class="cook-result-box hidden">
+            <div id="cook-stars-label" class="cook-stars-label">⭐⭐⭐ TUYỆT PHẨM CHAY!</div>
+            <p id="cook-result-desc" class="cook-result-desc">Hương thơm ngào ngạt khắp Chợ Chay!</p>
+            <div class="wish-actions-row">
+              <button id="btn-cook-eat" class="btn-primary-zen small-zen-btn">😋 Thưởng Thức Ngay</button>
+              <button id="btn-cook-offer" class="btn-primary-zen small-zen-btn btn-offer-gold">🙏 Cúng Dường Phật Ultraman (+30% 🪷)</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 

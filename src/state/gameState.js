@@ -8,6 +8,7 @@ import {
   SHOP_ITEMS,
   FARM_UPGRADES,
   MARKET_ITEMS,
+  VEG_RECIPES,
   ACHIEVEMENTS,
   NPC_ACTIVITIES,
   DEFAULT_RIVALS,
@@ -310,10 +311,54 @@ export class GameState {
     } else if (item.id === 'ancient_sarira_shard') {
       this.relicPctBonus += 10;
       this.addReward(50, 220, 'Thỉnh Mảnh Xá Lợi Cổ Tự');
+    } else if (item.id === 'tofu_sichuan_box') {
+      const gain = Math.round(120 * this.getTotalMultiplier());
+      this.feverCharge = Math.min(100, this.feverCharge + 50);
+      this.addReward(gain, 40, 'Thưởng thức Đậu Hũ Tứ Xuyên Chay');
+    } else if (item.id === 'soy_sauce_elixir') {
+      this.addTempBuff({
+        id: 'market_soy',
+        label: 'Tương Cổ Truyền (x2 Vái Lạy)',
+        icon: '🍶',
+        duration: 40,
+        chantMult: 2,
+        meritMult: 1.35
+      });
+    } else if (item.id === 'iron_wok_relic') {
+      this.relicMpsBonus += 8;
     }
 
     this.emit({ type: 'market_buy', item, payWithHerbs });
     return true;
+  }
+
+  completeVegCooking(recipeId, stars = 3, offerToUltraman = false) {
+    const recipe = VEG_RECIPES.find((r) => r.id === recipeId);
+    if (!recipe) return null;
+    if (recipe.herbCost > 0) {
+      if (this.herbs < recipe.herbCost) return null;
+      this.herbs -= recipe.herbCost;
+    }
+
+    const starMult = stars >= 3 ? 1.45 : stars === 2 ? 1.15 : 0.9;
+    const offerMult = offerToUltraman ? 1.3 : 1.0;
+    const gain = Math.round(recipe.baseMerit * starMult * offerMult * this.getTotalMultiplier());
+    const xpGain = Math.round(recipe.baseXp * starMult);
+
+    this.addReward(
+      gain,
+      xpGain,
+      offerToUltraman ? `Cúng dường ${recipe.name}` : `Nấu ${recipe.name} (${stars}⭐)`
+    );
+    if (recipe.teaBonus) {
+      this.brewedTeaCount += recipe.teaBonus;
+    }
+    if (recipe.buff) {
+      this.addTempBuff(recipe.buff);
+    }
+    this.recordStat('teasBrewed', 1);
+    this.emit({ type: 'dish_cooked', recipe, gain, stars, offerToUltraman });
+    return { recipe, gain, stars, offerToUltraman };
   }
 
   // === FRIEND TEMPLE VISIT ("THĂM CHÙA BẠN BÈ") ===

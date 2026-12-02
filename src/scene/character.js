@@ -6,7 +6,8 @@ import { PILGRIM_PROFILES } from '../config/gameData.js';
 import {
   createSoftBlushTexture,
   createNameplateTexture,
-  createPilgrimBubbleTexture
+  createPilgrimBubbleTexture,
+  createKasayaPatchworkTexture
 } from './textures.js';
 
 function createRoundedFrameShape(w, h, r, thickness) {
@@ -123,28 +124,52 @@ export class ChibiMonk {
       clearcoat: 0.18
     });
 
-    // Màu y cà sa cam nghệ (Saffron Orange) ấm áp
+    // Áo tràng trong màu vàng hoàng kim rực rỡ (kiểu Đường Tăng ảnh mẫu)
     this.robeMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe9821b,
-      roughness: 0.58,
-      metalness: 0.0,
-      clearcoat: 0.1,
-      clearcoatRoughness: 0.7,
-      sheen: 0.35,
-      sheenColor: new THREE.Color(0xffb55e)
+      color: 0xf5c431,
+      roughness: 0.52,
+      metalness: 0.02,
+      clearcoat: 0.12,
+      clearcoatRoughness: 0.65,
+      sheen: 0.38,
+      sheenColor: new THREE.Color(0xffe999)
     });
 
     this.robeDeepMat = new THREE.MeshPhysicalMaterial({
-      color: 0xd46c10,
-      roughness: 0.62,
+      color: 0xd99e1a,
+      roughness: 0.58,
       sheen: 0.3,
-      sheenColor: new THREE.Color(0xffa748)
+      sheenColor: new THREE.Color(0xffd97d)
     });
 
     this.robeTrimMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf29329,
-      roughness: 0.55,
+      color: 0xf7cf4c,
+      roughness: 0.52,
       sheen: 0.32
+    });
+
+    // Áo Cà Sa Đỏ chần ô chỉ kim tuyến vàng (Phúc Điền Y kiểu Đường Tăng)
+    const kasayaTex = createKasayaPatchworkTexture();
+    this.kasayaRedMat = new THREE.MeshPhysicalMaterial({
+      map: kasayaTex,
+      roughness: 0.48,
+      metalness: 0.06,
+      clearcoat: 0.16,
+      clearcoatRoughness: 0.6,
+      sheen: 0.42,
+      sheenColor: new THREE.Color(0xffb5a7)
+    });
+
+    this.collarDarkMat = new THREE.MeshStandardMaterial({
+      color: 0x261812,
+      roughness: 0.55
+    });
+
+    this.beadBlackMat = new THREE.MeshPhysicalMaterial({
+      color: 0x1e1512,
+      roughness: 0.22,
+      metalness: 0.15,
+      clearcoat: 0.85
     });
 
     this.glassesFrameMat = new THREE.MeshPhysicalMaterial({
@@ -206,22 +231,7 @@ export class ChibiMonk {
     const SX = 1.04;
     const SZ = 0.88;
 
-    // 1) Lõi thân (da) — chỉ lộ ra ở ngực/vai phải trần phía trên mép áo, bán kính nhỏ hơn áo trong để không bao giờ z-fight
-    const corePts = [
-      new THREE.Vector2(0.0, 0.50),
-      new THREE.Vector2(0.184, 0.50),
-      new THREE.Vector2(0.186, 0.66),
-      new THREE.Vector2(0.194, 0.74),
-      new THREE.Vector2(0.172, 0.82),
-      new THREE.Vector2(0.118, 0.86),
-      new THREE.Vector2(0.0, 0.86)
-    ];
-    const coreGeo = new THREE.LatheGeometry(corePts, 40);
-    coreGeo.scale(SX, 1, SZ);
-    this.torsoCore = new THREE.Mesh(coreGeo, this.skinMat);
-    this.torsoGroup.add(this.torsoCore);
-
-    // Cổ tròn xinh (nằm gọn phía trên lõi thân)
+    // 1) Cổ tròn xinh
     const neck = new THREE.Mesh(
       new THREE.CylinderGeometry(0.122, 0.142, 0.16, 20),
       this.skinMat
@@ -229,53 +239,72 @@ export class ChibiMonk {
     neck.position.set(0, 0.88, 0);
     this.torsoGroup.add(neck);
 
-    // 2) Áo trong (tunic) cà sa vàng cam — luôn bọc hẳn bên ngoài lõi thân (offset >= 0.022), có viền cổ tròn mịn
+    // 2) Áo tràng trong màu vàng hoàng kim kín vai, thân chuông bầu chibi mượt mà
     const tunicPts = [
       new THREE.Vector2(0.0, 0.10),
       new THREE.Vector2(0.285, 0.10),
       new THREE.Vector2(0.312, 0.14),
       new THREE.Vector2(0.305, 0.30),
       new THREE.Vector2(0.272, 0.48),
-      new THREE.Vector2(0.236, 0.62),
-      new THREE.Vector2(0.220, 0.67),
-      new THREE.Vector2(0.206, 0.688),
-      new THREE.Vector2(0.186, 0.682)
+      new THREE.Vector2(0.238, 0.64),
+      new THREE.Vector2(0.224, 0.74),
+      new THREE.Vector2(0.194, 0.82),
+      new THREE.Vector2(0.136, 0.865),
+      new THREE.Vector2(0.0, 0.865)
     ];
     const tunicGeo = new THREE.LatheGeometry(tunicPts, 40);
     tunicGeo.scale(SX, 1, SZ);
     this.robeMesh = new THREE.Mesh(tunicGeo, this.robeMat);
     this.torsoGroup.add(this.robeMesh);
 
-    // Gấu áo viền đậm (vòng torus nằm hẳn ngoài thân, không đè mặt phẳng nào)
+    // Viền cổ áo chữ V màu nâu đen truyền thống (như áo tràng vàng Đường Tăng trong ảnh mẫu)
+    [-1, 1].forEach((side) => {
+      const collarCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.125, 0.855, 0.04),
+        new THREE.Vector3(side * 0.085, 0.79, 0.175),
+        new THREE.Vector3(0, 0.69, 0.215)
+      ]);
+      const collarTrim = new THREE.Mesh(
+        new THREE.TubeGeometry(collarCurve, 14, 0.016, 8, false),
+        this.collarDarkMat
+      );
+      this.torsoGroup.add(collarTrim);
+    });
+
+    // Gấu áo tràng vàng viền đậm
     const hem = new THREE.Mesh(new THREE.TorusGeometry(0.302, 0.015, 10, 40), this.robeDeepMat);
     hem.rotation.x = Math.PI / 2;
     hem.scale.set(SX, SZ, 1);
     hem.position.y = 0.118;
     this.torsoGroup.add(hem);
 
-    // 3) Yếm lưng phủ kín phần lưng trên & vai trái sau (offset rõ +0.016 ngoài lõi thân & tunic để không nhấp nháy)
-    const yokePts = [
-      new THREE.Vector2(0.232, 0.655),
-      new THREE.Vector2(0.230, 0.72),
-      new THREE.Vector2(0.214, 0.80),
-      new THREE.Vector2(0.162, 0.858)
+    // 3) Áo Cà Sa Đỏ chần ô chỉ vàng (Phúc Điền Y) khoác kín nửa thân trái & vắt chéo qua ngực
+    const kasayaShellPts = [
+      new THREE.Vector2(0.326, 0.135),
+      new THREE.Vector2(0.322, 0.30),
+      new THREE.Vector2(0.292, 0.48),
+      new THREE.Vector2(0.258, 0.64),
+      new THREE.Vector2(0.244, 0.74),
+      new THREE.Vector2(0.212, 0.825),
+      new THREE.Vector2(0.155, 0.868)
     ];
-    const yokeGeo = new THREE.LatheGeometry(yokePts, 28, Math.PI * 0.55, Math.PI * 0.9);
-    yokeGeo.scale(SX, 1, SZ);
-    const yokeMat = this.robeMat.clone();
-    yokeMat.side = THREE.DoubleSide;
-    const yoke = new THREE.Mesh(yokeGeo, yokeMat);
-    this.torsoGroup.add(yoke);
+    // Phủ toàn bộ phía vai trái (+X) ra trước ngực & vòng ra sau lưng (offset rõ +0.02 ngoài áo vàng, 0 z-fighting!)
+    const kasayaShellGeo = new THREE.LatheGeometry(kasayaShellPts, 32, -Math.PI * 0.12, Math.PI * 1.18);
+    kasayaShellGeo.scale(SX, 1, SZ);
+    const kasayaShellMat = this.kasayaRedMat.clone();
+    kasayaShellMat.side = THREE.DoubleSide;
+    const kasayaShell = new THREE.Mesh(kasayaShellGeo, kasayaShellMat);
+    this.torsoGroup.add(kasayaShell);
 
-    // 4) Vạt chéo ngoài (kasaya): vòng vải liên tục khép kín vắt từ vai trái chéo trước ngực xuống hông phải rồi vòng ra sau lưng về lại vai trái
+    // 4) Vạt chéo cà sa đỏ chần chỉ vàng quấn dày từ vai trái (+X) chéo ngực xuống hông phải (-X) rồi vòng ra sau lưng
     const bodyRadiusAt = (y) => {
       const prof = [
-        [0.42, 0.284],
-        [0.50, 0.268],
-        [0.60, 0.240],
-        [0.67, 0.222],
-        [0.74, 0.208],
-        [0.82, 0.184]
+        [0.42, 0.288],
+        [0.50, 0.272],
+        [0.60, 0.246],
+        [0.67, 0.232],
+        [0.74, 0.222],
+        [0.82, 0.198]
       ];
       if (y <= prof[0][0]) return prof[0][1];
       for (let i = 0; i < prof.length - 1; i++) {
@@ -291,67 +320,57 @@ export class ChibiMonk {
     const SASH_STEPS = 36;
     for (let i = 0; i < SASH_STEPS; i++) {
       const t = (i / SASH_STEPS) * Math.PI * 2;
-      // Điểm cao nhất tại vai trái (+X, phi ≈ PI/2), điểm thấp nhất tại hông phải (-X, phi ≈ -PI/2)
       const phi = Math.PI * 0.5 - t;
-      const y = 0.64 + Math.cos(t) * 0.19; // 0.83 tại vai trái -> 0.45 tại hông phải
-      const rr = bodyRadiusAt(y) + 0.032;
+      const y = 0.64 + Math.cos(t) * 0.19;
+      const rr = bodyRadiusAt(y) + 0.036;
       sashPoints.push(new THREE.Vector3(rr * SX * Math.sin(phi), y, rr * SZ * Math.cos(phi)));
     }
     const sashCurve = new THREE.CatmullRomCurve3(sashPoints, true);
-    const sashGeo = new THREE.TubeGeometry(sashCurve, 64, 0.052, 14, true);
-    const sash = new THREE.Mesh(sashGeo, this.robeDeepMat);
+    const sashGeo = new THREE.TubeGeometry(sashCurve, 64, 0.056, 14, true);
+    const sash = new THREE.Mesh(sashGeo, this.kasayaRedMat);
     this.torsoGroup.add(sash);
 
-    // Nếp vải phủ vai trái — ôm trọn bả vai trái nối mượt sang ống tay áo cà sa
-    const leftShoulderCapGeo = new THREE.SphereGeometry(0.142, 24, 18);
-    leftShoulderCapGeo.scale(1.06, 0.86, 1.02);
-    const leftShoulderCap = new THREE.Mesh(leftShoulderCapGeo, this.robeTrimMat);
-    leftShoulderCap.position.set(0.212, 0.778, 0.0);
+    // Nếp vải cà sa đỏ chần vàng phủ bả vai trái (+X)
+    const leftShoulderCapGeo = new THREE.SphereGeometry(0.15, 24, 18);
+    leftShoulderCapGeo.scale(1.06, 0.88, 1.05);
+    const leftShoulderCap = new THREE.Mesh(leftShoulderCapGeo, this.kasayaRedMat);
+    leftShoulderCap.position.set(0.218, 0.78, 0.0);
     this.torsoGroup.add(leftShoulderCap);
 
-    // 5) Tấm yếm trước hình chữ U — đặt nhô ra phía trước theo đúng độ nghiêng vạt áo, không bao giờ chìm vào thân
-    const apronShape = new THREE.Shape();
-    const aw = 0.112;
-    const ah = 0.195;
-    const ar = 0.038;
-    apronShape.moveTo(-aw, ah);
-    apronShape.lineTo(aw, ah);
-    apronShape.lineTo(aw, -ah + ar);
-    apronShape.quadraticCurveTo(aw, -ah, aw - ar, -ah);
-    apronShape.lineTo(-aw + ar, -ah);
-    apronShape.quadraticCurveTo(-aw, -ah, -aw, -ah + ar);
-    apronShape.closePath();
-
-    const apronGeo = new THREE.ExtrudeGeometry(apronShape, {
+    // 5) Tấm vạt cà sa đỏ chần chỉ vàng rủ mềm bên trái trước bụng (đúng dáng áo Đường Tăng!)
+    const drapeShape = new THREE.Shape();
+    drapeShape.moveTo(-0.08, 0.25);
+    drapeShape.lineTo(0.15, 0.28);
+    drapeShape.lineTo(0.18, -0.25);
+    drapeShape.quadraticCurveTo(0.05, -0.28, -0.10, -0.24);
+    drapeShape.closePath();
+    const drapeGeo = new THREE.ExtrudeGeometry(drapeShape, {
       depth: 0.018,
       bevelEnabled: true,
-      bevelThickness: 0.007,
-      bevelSize: 0.007,
-      bevelSegments: 3
+      bevelThickness: 0.006,
+      bevelSize: 0.006,
+      bevelSegments: 2
     });
-    const apron = new THREE.Mesh(apronGeo, this.robeTrimMat);
-    apron.position.set(0.0, 0.405, 0.252);
-    apron.rotation.x = -0.21;
-    this.torsoGroup.add(apron);
+    const frontDrape = new THREE.Mesh(drapeGeo, this.kasayaRedMat);
+    frontDrape.position.set(0.08, 0.39, 0.268);
+    frontDrape.rotation.x = -0.20;
+    frontDrape.rotation.y = 0.24;
+    this.torsoGroup.add(frontDrape);
 
-    // 6) Nút thắt nơ vải: đặt nổi bật trên vạt chéo phía trên hai bàn tay chắp
-    const knotGroup = new THREE.Group();
-    knotGroup.position.set(0.0, 0.625, 0.302);
-    const knotCenter = new THREE.Mesh(new THREE.SphereGeometry(0.03, 14, 14), this.robeTrimMat);
-    knotCenter.scale.set(1.1, 0.9, 0.8);
-    knotGroup.add(knotCenter);
-
-    const bowLeft = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.034, 8, 12), this.robeDeepMat);
-    bowLeft.position.set(-0.036, 0.012, 0.004);
-    bowLeft.rotation.z = 0.85;
-    knotGroup.add(bowLeft);
-
-    const bowRight = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.034, 8, 12), this.robeDeepMat);
-    bowRight.position.set(0.034, -0.01, 0.004);
-    bowRight.rotation.z = -0.85;
-    knotGroup.add(bowRight);
-
-    this.torsoGroup.add(knotGroup);
+    // 6) Chuỗi Tràng Hạt Gỗ Đen đeo cổ rủ xuống ngực phải (giống ảnh Đường Tăng!)
+    const beadCount = 22;
+    for (let b = 0; b < beadCount; b++) {
+      const a = (b / beadCount) * Math.PI * 2;
+      const bx = -0.05 + Math.sin(a) * 0.105;
+      const by = 0.67 + Math.cos(a) * 0.175;
+      const bz = 0.165 + Math.max(0, -Math.cos(a)) * 0.125 + Math.cos(a) * 0.04;
+      // Chỉ đặt nửa trước & cổ để không chìm vào lưng
+      if (by > 0.78 || bz > 0.18) {
+        const bead = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 10), this.beadBlackMat);
+        bead.position.set(bx, by, bz);
+        this.torsoGroup.add(bead);
+      }
+    }
   }
 
   buildHeadAndFace() {
@@ -719,7 +738,7 @@ export class ChibiMonk {
   }
 
   buildArmsAndHands() {
-    // Tay phải (-X): Trần, cong mềm mại ra phía trước bụng để chắp tay (không đâm xuyên yếm áo)
+    // Tay phải (-X): Mặc ống tay áo tràng vàng rộng kiểu Đường Tăng, bàn tay tròn chắp phía trước
     this.rightArmPivot = new THREE.Group();
     this.rightArmPivot.position.set(-0.238, 0.75, 0.025);
     this.torsoGroup.add(this.rightArmPivot);
@@ -728,22 +747,28 @@ export class ChibiMonk {
       new THREE.Vector3(0, 0, 0),
       new THREE.Vector3(-0.058, -0.11, 0.095),
       new THREE.Vector3(0.025, -0.21, 0.225),
-      new THREE.Vector3(0.182, -0.242, 0.298)
+      new THREE.Vector3(0.145, -0.238, 0.285)
     ]);
     const rightArmMesh = new THREE.Mesh(
-      new THREE.TubeGeometry(rightArmCurve, 20, 0.056, 14, false),
-      this.skinMat
+      new THREE.TubeGeometry(rightArmCurve, 20, 0.072, 16, false),
+      this.robeMat
     );
     const rightShoulderCap = new THREE.Mesh(
-      new THREE.SphereGeometry(0.06, 16, 16),
-      this.skinMat
+      new THREE.SphereGeometry(0.084, 16, 16),
+      this.robeMat
     );
-    this.rightArmPivot.add(rightShoulderCap, rightArmMesh);
+    const rightCuff = new THREE.Mesh(
+      new THREE.TorusGeometry(0.076, 0.014, 10, 22),
+      this.robeDeepMat
+    );
+    rightCuff.position.set(0.145, -0.238, 0.285);
+    rightCuff.rotation.y = -0.85;
+    this.rightArmPivot.add(rightShoulderCap, rightArmMesh, rightCuff);
 
     // Bàn tay phải tròn xinh
     this.rightHand = new THREE.Group();
-    this.rightHand.position.set(0.198, -0.244, 0.304);
-    const rPalm = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 16), this.skinMat);
+    this.rightHand.position.set(0.198, -0.244, 0.308);
+    const rPalm = new THREE.Mesh(new THREE.SphereGeometry(0.058, 16, 16), this.skinMat);
     rPalm.scale.set(1.12, 0.88, 0.78);
     this.rightHand.add(rPalm);
     for (let f = 0; f < 3; f++) {
@@ -757,7 +782,7 @@ export class ChibiMonk {
     }
     this.rightArmPivot.add(this.rightHand);
 
-    // Tay trái (+X): Mặc ống tay áo cà sa cam rộng, bàn tay lồng vào tay phải
+    // Tay trái (+X): Phủ tay áo cà sa đỏ chần chỉ vàng rộng, bàn tay lồng vào tay phải
     this.leftArmPivot = new THREE.Group();
     this.leftArmPivot.position.set(0.238, 0.75, 0.025);
     this.torsoGroup.add(this.leftArmPivot);
@@ -766,23 +791,23 @@ export class ChibiMonk {
       new THREE.Vector3(0, 0, 0),
       new THREE.Vector3(0.058, -0.10, 0.095),
       new THREE.Vector3(-0.012, -0.19, 0.215),
-      new THREE.Vector3(-0.118, -0.228, 0.278)
+      new THREE.Vector3(-0.118, -0.228, 0.282)
     ]);
     const leftSleeveMesh = new THREE.Mesh(
-      new THREE.TubeGeometry(leftSleeveCurve, 20, 0.072, 16, false),
+      new THREE.TubeGeometry(leftSleeveCurve, 20, 0.078, 16, false),
+      this.kasayaRedMat
+    );
+    // Viền cổ tay áo cà sa viền vàng kim
+    const sleeveCuff = new THREE.Mesh(
+      new THREE.TorusGeometry(0.082, 0.015, 12, 24),
       this.robeTrimMat
     );
-    // Viền cổ tay áo cà sa
-    const sleeveCuff = new THREE.Mesh(
-      new THREE.TorusGeometry(0.078, 0.015, 12, 24),
-      this.robeDeepMat
-    );
-    sleeveCuff.position.set(-0.118, -0.228, 0.278);
+    sleeveCuff.position.set(-0.118, -0.228, 0.282);
     sleeveCuff.rotation.y = 0.85;
 
     this.leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.054, 16, 16), this.skinMat);
     this.leftHand.scale.set(1.08, 0.85, 0.75);
-    this.leftHand.position.set(-0.178, -0.244, 0.295);
+    this.leftHand.position.set(-0.178, -0.244, 0.300);
 
     this.leftArmPivot.add(leftSleeveMesh, sleeveCuff, this.leftHand);
   }
@@ -1837,17 +1862,28 @@ export class PilgrimSystem {
     });
 
     this.audio.playPilgrimBless();
-    this.ui.showFloatingVerse(pilgrim.profile.advice);
+    const advicePool = Array.isArray(pilgrim.profile.advices) && pilgrim.profile.advices.length
+      ? pilgrim.profile.advices
+      : [pilgrim.profile.advice];
+    const chosenAdvice = advicePool[Math.floor(Math.random() * advicePool.length)];
+    this.ui.showFloatingVerse(`💬 ${pilgrim.profile.role}: ${chosenAdvice}`);
     this.ui.spawnWorldPopup(
       new THREE.Vector3(pilgrim.mesh.position.x, 2.2, pilgrim.mesh.position.z),
       usedTea ? `🍵 Mời Trà Sen! +${gain} 🪷` : `🙏 Khuyên nhủ! +${gain} 🪷`
     );
 
-    // Đổi bong bóng thoại sang lời cảm ơn và cho khách vui vẻ rời đi
+    // Đổi bong bóng thoại sang lời cảm ơn ngẫu nhiên và cho khách vui vẻ rời đi
+    const thanksLines = [
+      '🙏 Đa tạ tiểu sư phụ! Nhẹ lòng quá!',
+      '✨ Nghe xong sáng mắt sáng lòng liền!',
+      '🪷 Đúng chân lý! Về áp dụng ngay ạ!',
+      '💛 Cảm ơn sư phụ độ trì, con đi đây!'
+    ];
+    const thankLine = thanksLines[Math.floor(Math.random() * thanksLines.length)];
     if (pilgrim.bubbleSprite.material.map) pilgrim.bubbleSprite.material.map.dispose();
     pilgrim.bubbleSprite.material.map = createPilgrimBubbleTexture(
       pilgrim.profile.role,
-      '🙏 Đa tạ tiểu sư phụ! Nhẹ lòng quá!'
+      thankLine
     );
     pilgrim.bubbleSprite.material.needsUpdate = true;
     pilgrim.state = 'leaving';

@@ -664,7 +664,16 @@ class TempleGameApp {
         return;
       }
 
-      if (this.photoMode.active || this.ui.isModalOpen() || this.fortuneGame.isOpen()) return;
+      if (this.photoMode.active || this.fortuneGame.isOpen()) return;
+
+      // Hỗ trợ bấm phím SPACE trong Mini-game Bếp Chay Nấu Ăn ngay khi modal đang mở
+      if (this.ui.isCookingActive() && e.code === 'Space') {
+        e.preventDefault();
+        if (!e.repeat) this.ui.handleCookingStepAction();
+        return;
+      }
+
+      if (this.ui.isModalOpen()) return;
 
       if (e.code === 'KeyR' && !e.repeat && this.sandboxDecor.active) {
         this.sandboxDecor.rotatePreview();
@@ -800,7 +809,11 @@ class TempleGameApp {
         return;
       }
       if (station.type === 'market_shop') {
-        this.ui.openMarket();
+        this.ui.openMarket('shop');
+        return;
+      }
+      if (station.type === 'market_cook') {
+        this.ui.openMarket('cook');
         return;
       }
       if (station.type === 'pilgrimage_encounter') {

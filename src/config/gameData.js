@@ -188,6 +188,78 @@ export const MARKET_ITEMS = [
     meritCost: 320,
     herbCost: 8,
     desc: 'Bảo vật Chợ Chay: tặng +220 Tâm Tĩnh & tăng vĩnh viễn +10% hệ số Công Đức!'
+  },
+  {
+    id: 'tofu_sichuan_box',
+    name: 'Đậu Hũ Tứ Xuyên Chay Cay Nhẹ',
+    emoji: '🍲',
+    meritCost: 55,
+    herbCost: 2,
+    desc: 'Ăn là tỉnh táo học bài: nhận ngay +120 Công Đức & nạp đầy 50% Thanh Nhất Tâm!'
+  },
+  {
+    id: 'soy_sauce_elixir',
+    name: 'Tương Đậu Nành Gia Truyền',
+    emoji: '🍶',
+    meritCost: 95,
+    herbCost: 3,
+    desc: 'Bí kíp đầu bếp chùa: tăng x2 Công Đức khi Vái Lạy & Nấu Chay trong 40 giây!'
+  },
+  {
+    id: 'iron_wok_relic',
+    name: 'Chảo Gang Thiền Sư (Pháp Khí Bếp)',
+    emoji: '🍳',
+    meritCost: 240,
+    herbCost: 6,
+    desc: 'Pháp khí trù phòng: tự động tăng vĩnh viễn +8 Công Đức/giây (MPS) cộng dồn!'
+  }
+];
+
+export const VEG_RECIPES = [
+  {
+    id: 'pho_chay',
+    name: 'Phở Chay Nấm Đông Cô',
+    emoji: '🍜',
+    herbCost: 0,
+    ingredients: ['🍄 Nấm Đông Cô', '🥬 Rau Cải Ngọt', '🍜 Bánh Phở', '🌿 Ngò Gai'],
+    baseMerit: 80,
+    baseXp: 30,
+    desc: 'Miễn phí nguyên liệu! Nước dùng thanh ngọt từ củ quả, thưởng Công Đức + Buff x1.5 (20s).',
+    buff: { id: 'cook_pho', label: 'Hương Phở Chay (x1.5 Công Đức)', icon: '🍜', duration: 20, meritMult: 1.5 }
+  },
+  {
+    id: 'banh_bao_chay',
+    name: 'Bánh Bao Chay Nhân Nấm',
+    emoji: '🥟',
+    herbCost: 1,
+    ingredients: ['🌾 Bột Mì Trắng', '🍄 Nấm Mèo', '🥕 Cà Rốt Hạt Lựu', '🌿 Thảo Dược Núi'],
+    baseMerit: 145,
+    baseXp: 45,
+    teaBonus: 2,
+    desc: 'Cần 1 🌿 Thảo Dược: Hấp nóng thơm lừng, thưởng +2 Ấm Trà Sen & +145 Công Đức!',
+    buff: { id: 'cook_bao', label: 'No Bụng Tinh Tấn (x2 Vái Lạy)', icon: '🥟', duration: 25, chantMult: 2 }
+  },
+  {
+    id: 'lau_nam_linh_chi',
+    name: 'Lẩu Nấm Linh Chi Tuyết Liên',
+    emoji: '🥘',
+    herbCost: 2,
+    ingredients: ['🍄 Linh Chi Đỏ', '🪷 Tuyết Liên Hoa', '🧈 Đậu Hũ Non', '🥬 Cải Thảo'],
+    baseMerit: 240,
+    baseXp: 75,
+    desc: 'Cần 2 🌿 Thảo Dược: Nồi lẩu thượng hạng giúp kích hoạt Buff x2 Công Đức trong 35 giây!',
+    buff: { id: 'cook_lau', label: 'Lẩu Nấm Bồi Bổ (x2 Công Đức)', icon: '🥘', duration: 35, meritMult: 2, goldenAura: true }
+  },
+  {
+    id: 'mam_co_hoang_kim',
+    name: 'Mâm Cỗ Chay Cúng Dường Hoàng Kim',
+    emoji: '🍱',
+    herbCost: 3,
+    ingredients: ['🌿 Nhân Sâm Núi', '🍄 Nấm Truffle Chay', '🪷 Hạt Sen Vàng', '🍶 Tương Cổ Truyền'],
+    baseMerit: 420,
+    baseXp: 130,
+    desc: 'Cần 3 🌿 Thảo Dược: Tuyệt phẩm trù phòng! Thưởng cực khủng + Buff x2.5 Công Đức (35s)!',
+    buff: { id: 'cook_feast', label: 'Phước Lộc Mâm Cỗ Chay (x2.5)', icon: '🍱', duration: 35, meritMult: 2.5, goldenAura: true }
   }
 ];
 
@@ -557,31 +629,121 @@ export const PILGRIM_PROFILES = [
     role: 'Sinh Viên Mùa Thi',
     shirtColor: 0x3b82f6,
     speech: '📚 Cầu qua môn Kinh Tế Lượng ạ!',
-    advice: '“Mô hình hồi quy không bị đa cộng tuyến là phước đức ba đời — ôn kỹ đề ắt qua môn!”'
+    advices: [
+      '“Mô hình hồi quy không bị đa cộng tuyến là phước đức ba đời — ôn kỹ đề ắt qua môn!”',
+      '“P-value nhỏ hơn 0.05 là duyên lành, ngủ đủ giấc trước ngày thi mới không quên công thức!”',
+      '“Luôn tin vào ánh sáng Ultraman, nhưng nhớ mang máy tính bấm pin đầy vào phòng thi nhé!”'
+    ]
   },
   {
     role: 'Dân Văn Phòng Chạy Deadline',
     shirtColor: 0x475569,
     speech: '💼 Sếp dí 5 việc lúc 5h chiều...',
-    advice: '“Hít thở sâu một hơi, giữ tâm cân bằng Nash thì deadline tự khắc tan!”'
+    advices: [
+      '“Hít thở sâu một hơi, giữ tâm cân bằng Nash thì deadline tự khắc tan biến!”',
+      '“Việc hôm nay làm từng gạch đầu dòng một, tâm rối càng gõ càng sai chính tả đấy thí chủ!”',
+      '“Uống ngụm trà sen cho mát gan, 5h chiều sếp giao việc thì 5h01 mình mỉm cười an nhiên!”'
+    ]
   },
   {
     role: 'Thanh Niên Thất Tình',
     shirtColor: 0xec4899,
     speech: '💔 Bao giờ mới có người yêu ạ?',
-    advice: '“Hoa nở hữu duyên, đường cầu dịch phải tự khắc duyên lành tìm tới!”'
+    advices: [
+      '“Hoa nở hữu duyên, đường cầu dịch phải tự khắc người thương tìm tới!”',
+      '“Đừng nhìn tin nhắn cũ nữa thí chủ, buông bỏ quá khứ thì duyên mới có chỗ bước vào!”',
+      '“Yêu bản thân trước một bậc, người hợp tần số sẽ tự xuất hiện lúc tâm an nhất!”'
+    ]
   },
   {
     role: 'Nhà Đầu Tư Bất Ổn',
     shirtColor: 0x0f766e,
     speech: '📉 Thị trường đỏ rực, xin tịnh tâm!',
-    advice: '“Tâm bất biến giữa bảng điện vạn biến, giữ tiền mặt giữ bình an!”'
+    advices: [
+      '“Tâm bất biến giữa bảng điện vạn biến — tắt app đi dạo một vòng cho nhẹ đầu!”',
+      '“Tham lam khi người ta FOMO là gốc khổ, giữ kỷ luật mới giữ được giấc ngủ ngon!”',
+      '“Nến xanh nến đỏ đều là vô thường, chỉ có sức khỏe và cơm chay nóng là thật!”'
+    ]
   },
   {
     role: 'Cú Đêm Trà Sữa',
     shirtColor: 0xd97706,
     speech: '🧋 3h sáng vẫn thèm trà sữa...',
-    advice: '“Bớt topping một chút, ngủ sớm một canh, thân tâm nhẹ nhàng!”'
+    advices: [
+      '“Bớt 50% đường, giảm topping một chút, ngủ sớm một canh, thân tâm nhẹ nhàng!”',
+      '“Cơn thèm lúc 2h sáng chỉ là ảo ảnh của dạ dày — uống ly nước ấm rồi đi ngủ nha!”',
+      '“Thay trân châu đường đen bằng chén trà sen chùa, sáng mai dậy da đẹp tâm sáng!”'
+    ]
+  },
+  {
+    role: 'Lập Trình Viên Fix Bug 2h Sáng',
+    shirtColor: 0x1d4ed8,
+    speech: '💻 Code chạy ở máy con mà lên server lỗi...',
+    advices: [
+      '“Đừng sửa bug lúc mắt đã díu lại — ngủ một giấc sáng mai nhìn ra dấu chấm phẩy liền!”',
+      '“Tâm tĩnh thì đọc log thấy gốc rễ, tâm nóng chỉ tạo thêm 3 bug mới mà thôi!”',
+      '“Nhớ commit trước khi refactor, đó là giới luật đầu tiên của thiền môn IT!”'
+    ]
+  },
+  {
+    role: 'Tín Đồ Săn Sale 0h',
+    shirtColor: 0xe11d48,
+    speech: '🛒 Giỏ hàng 49 món mà ví còn 50k...',
+    advices: [
+      '“Món gì giảm 50% nhưng không cần dùng vẫn là tốn 100% tiền đấy thí chủ ơi!”',
+      '“Đóng app mua sắm 24 giờ: nếu mai vẫn nhớ tên món đó thì hãy mua!”',
+      '“Thiểu dục tri túc — ít đơn hàng lại, tiền trong tài khoản tự khắc bình an!”'
+    ]
+  },
+  {
+    role: 'Sinh Viên Làm Khóa Luận',
+    shirtColor: 0x7c3aed,
+    speech: '📝 Thầy hướng dẫn vừa thả 68 comment đỏ...',
+    advices: [
+      '“Mỗi comment đỏ là một bậc thang đưa thí chủ tới lễ tốt nghiệp rực rỡ!”',
+      '“Đừng cố viết hoàn hảo từ câu đầu — viết nháp xong rồi gọt dần sẽ nhẹ đầu gấp mười!”',
+      '“Nhớ sao lưu file lên Drive hai nơi, mất file lúc 3h sáng là đại kiếp nạn đấy!”'
+    ]
+  },
+  {
+    role: 'Freelancer Chờ Chuyển Khoản',
+    shirtColor: 0x059669,
+    speech: '💸 Khách bảo “chút nữa anh chuyển” từ tuần trước...',
+    advices: [
+      '“Từ bi nhưng phải có hợp đồng và cọc 50%, đó là trí tuệ của người hành nghề tự do!”',
+      '“Nhắn nhắc nhẹ nhàng kèm nụ cười thân thiện, tâm an thì tiền tự chảy về túi!”',
+      '“Khách khó giúp ta rèn nhẫn nại, khách sộp là phước báu — giữ tâm vui vẻ nhé!”'
+    ]
+  },
+  {
+    role: 'Game Thủ Đứt Chuỗi Thắng',
+    shirtColor: 0x9333ea,
+    speech: '🎮 Thua 7 trận liên tiếp, cay quá sư phụ!',
+    advices: [
+      '“Thua 2 trận liên tiếp là lúc nên tắt máy uống nước — càng gỡ lúc nóng càng tụt hạng!”',
+      '“Đồng đội chỉ là ngoại cảnh vô thường, giữ tâm vui chơi giải trí mới là cao thủ thật sự!”',
+      '“Quét vài chiếc lá vàng sân chùa cho hạ hỏa, lát nữa vào trận auto MVP!”'
+    ]
+  },
+  {
+    role: 'Người Tập Gym Bỏ Buổi',
+    shirtColor: 0xd97706,
+    speech: '🏋️ Đóng thẻ 1 năm mới đi được 2 buổi...',
+    advices: [
+      '“Hành trình vạn dặm bắt đầu từ việc xỏ giày bước ra khỏi cửa hôm nay!”',
+      '“Đừng đặt mục tiêu 2 tiếng rồi nản — chỉ cần tập đều 15 phút mỗi ngày là thắng!”',
+      '“Thân khỏe thì tâm mới vững, leo vài bậc đá Đường Leo Núi cùng tiểu sư phụ đi nào!”'
+    ]
+  },
+  {
+    role: 'Chủ Quán Cà Phê Mất Ngủ',
+    shirtColor: 0x78350f,
+    speech: '☕ Uống thử 4 ly espresso giờ mắt thao láo...',
+    advices: [
+      '“Chiều muộn đừng nếm thêm cà phê nữa, tối về ngồi thiền 4 nhịp thở là ngủ êm ru!”',
+      '“Tắt điện thoại trước giờ ngủ 30 phút, tâm lặng như mặt Hồ Sen thì giấc mộng sẽ lành!”',
+      '“Mời thí chủ ly Trà Sen chùa Tịnh Tâm, an thần mát dạ dễ ngủ cực kỳ!”'
+    ]
   }
 ];
 

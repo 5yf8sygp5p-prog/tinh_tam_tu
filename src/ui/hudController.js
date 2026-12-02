@@ -6,6 +6,7 @@ import {
   FARM_UPGRADES,
   ACHIEVEMENTS,
   MARKET_ITEMS,
+  VEG_RECIPES,
   TICKER_MESSAGES
 } from '../config/gameData.js';
 
@@ -386,9 +387,34 @@ export class UIManager {
 
     this.marketModalEl = document.getElementById('market-modal');
     this.closeMarketBtn = document.getElementById('btn-close-market');
+    this.marketTabShopBtn = document.getElementById('market-tab-shop');
+    this.marketTabCookBtn = document.getElementById('market-tab-cook');
+    this.marketPanelShopEl = document.getElementById('market-panel-shop');
+    this.marketPanelCookEl = document.getElementById('market-panel-cook');
     this.marketMeritEl = document.getElementById('market-merit-balance');
     this.marketHerbEl = document.getElementById('market-herb-balance');
     this.marketGridEl = document.getElementById('market-items-grid');
+
+    // Chợ Chay Cooking Mini-game DOM
+    this.cookRecipeGridEl = document.getElementById('cook-recipe-grid');
+    this.cookStageBoxEl = document.getElementById('cook-stage-box');
+    this.cookDishEmojiEl = document.getElementById('cook-dish-emoji');
+    this.cookDishNameEl = document.getElementById('cook-dish-name');
+    this.cookPhaseHintEl = document.getElementById('cook-phase-hint');
+    this.cookCancelBtn = document.getElementById('btn-cook-cancel');
+    this.cookPotIngredientsEl = document.getElementById('cook-pot-ingredients');
+    this.cookFlameWrapEl = document.getElementById('cook-flame-wrap');
+    this.cookFlameNeedleEl = document.getElementById('cook-flame-needle');
+    this.cookStirStatusEl = document.getElementById('cook-stir-status');
+    this.cookActionBtn = document.getElementById('btn-cook-action');
+    this.cookResultBoxEl = document.getElementById('cook-result-box');
+    this.cookStarsLabelEl = document.getElementById('cook-stars-label');
+    this.cookResultDescEl = document.getElementById('cook-result-desc');
+    this.cookEatBtn = document.getElementById('btn-cook-eat');
+    this.cookOfferBtn = document.getElementById('btn-cook-offer');
+
+    this.activeMarketTab = 'shop';
+    this.cookState = null; // { recipe, phase: 'ingredients'|'flame'|'done', ingIndex, stirCount, perfectHits, needlePos, needleDir, rafId, lastTs }
 
     this.visitModalEl = document.getElementById('visit-modal');
     this.closeVisitBtn = document.getElementById('btn-close-visit');
@@ -680,14 +706,32 @@ export class UIManager {
       this.visitLeaveBtn.addEventListener('click', () => this.onLeaveFriend && this.onLeaveFriend());
     }
 
-    // Chợ Chay Market Modal
+    // Chợ Chay Market & Bếp Chay Modal
     if (this.closeMarketBtn) {
-      this.closeMarketBtn.addEventListener('click', () => this.marketModalEl.classList.add('hidden'));
+      this.closeMarketBtn.addEventListener('click', () => this.closeMarket());
     }
     if (this.marketModalEl) {
       this.marketModalEl.addEventListener('click', (e) => {
-        if (e.target === this.marketModalEl) this.marketModalEl.classList.add('hidden');
+        if (e.target === this.marketModalEl) this.closeMarket();
       });
+    }
+    if (this.marketTabShopBtn) {
+      this.marketTabShopBtn.addEventListener('click', () => this.switchMarketTab('shop'));
+    }
+    if (this.marketTabCookBtn) {
+      this.marketTabCookBtn.addEventListener('click', () => this.switchMarketTab('cook'));
+    }
+    if (this.cookCancelBtn) {
+      this.cookCancelBtn.addEventListener('click', () => this.resetCookingStage());
+    }
+    if (this.cookActionBtn) {
+      this.cookActionBtn.addEventListener('click', () => this.handleCookingStepAction());
+    }
+    if (this.cookEatBtn) {
+      this.cookEatBtn.addEventListener('click', () => this.finishCookingClaim(false));
+    }
+    if (this.cookOfferBtn) {
+      this.cookOfferBtn.addEventListener('click', () => this.finishCookingClaim(true));
     }
 
     // 15s Deadline Stress Burst Button
@@ -816,6 +860,11 @@ export class UIManager {
     } else if (event.type === 'market_buy') {
       this.audio.playSuccessArpeggio();
       this.showToast(`${event.item.emoji} Đã đổi "${event.item.name}" tại Chợ Chay!`);
+      if (this.onUnlockApplied) this.onUnlockApplied();
+    } else if (event.type === 'dish_cooked') {
+      this.audio.playSuccessArpeggio();
+      const verb = event.offerToUltraman ? 'Cúng dường Phật Ultraman' : 'Thưởng thức';
+      this.showToast(`${event.recipe.emoji} ${verb} "${event.recipe.name}" (${event.stars}⭐)! Nhận +${event.gain} Công Đức!`);
       if (this.onUnlockApplied) this.onUnlockApplied();
     } else if (event.type === 'deadline_burst_start') {
       this.showToast('🔥 XẢ STRESS DEADLINE 15s! Spam SPACE / F / Click để phóng sóng vàng & mưa Công Đức!');
@@ -1100,9 +1149,210 @@ export class UIManager {
     });
   }
 
-  openMarket() {
+  openMarket(tab = 'shop') {
+    this.switchMarketTab(tab);
     this.renderMarketItems();
+    this.renderCookRecipes();
     if (this.marketModalEl) this.marketModalEl.classList.remove('hidden');
+  }
+
+  closeMarket() {
+    this.stopCookingLoop();
+    if (this.marketModalEl) this.marketModalEl.classList.add('hidden');
+  }
+
+  switchMarketTab(tab) {
+    this.activeMarketTab = tab;
+    if (this.marketTabShopBtn) this.marketTabShopBtn.classList.toggle('active', tab === 'shop');
+    if (this.marketTabCookBtn) this.marketTabCookBtn.classList.toggle('active', tab === 'cook');
+    if (this.marketPanelShopEl) this.marketPanelShopEl.classList.toggle('hidden', tab !== 'shop');
+    if (this.marketPanelCookEl) this.marketPanelCookEl.classList.toggle('hidden', tab !== 'cook');
+    if (tab === 'cook') {
+      this.renderCookRecipes();
+    } else {
+      this.stopCookingLoop();
+    }
+  }
+
+  isCookingActive() {
+    return Boolean(
+      this.marketModalEl &&
+        !this.marketModalEl.classList.contains('hidden') &&
+        this.activeMarketTab === 'cook' &&
+        this.cookState &&
+        this.cookState.phase !== 'done'
+    );
+  }
+
+  stopCookingLoop() {
+    if (this.cookState && this.cookState.rafId) {
+      cancelAnimationFrame(this.cookState.rafId);
+      this.cookState.rafId = null;
+    }
+  }
+
+  resetCookingStage() {
+    this.stopCookingLoop();
+    this.cookState = null;
+    if (this.cookStageBoxEl) this.cookStageBoxEl.classList.add('hidden');
+    if (this.cookRecipeGridEl) this.cookRecipeGridEl.classList.remove('hidden');
+    this.renderCookRecipes();
+  }
+
+  renderCookRecipes() {
+    if (!this.cookRecipeGridEl) return;
+    if (this.marketMeritEl) {
+      this.marketMeritEl.textContent = `🪷 ${Math.floor(this.gameState.merit).toLocaleString('vi-VN')}`;
+    }
+    if (this.marketHerbEl) {
+      this.marketHerbEl.textContent = `🌿 ${this.gameState.herbs || 0}`;
+    }
+    this.cookRecipeGridEl.innerHTML = '';
+    VEG_RECIPES.forEach((rec) => {
+      const canCook = (this.gameState.herbs || 0) >= rec.herbCost;
+      const card = document.createElement('div');
+      card.className = 'shop-card';
+      card.innerHTML = `
+        <div class="shop-card-top">
+          <div class="shop-emoji">${rec.emoji}</div>
+          <div>
+            <div class="shop-name">${rec.name}</div>
+            <div class="shop-level-tag">${rec.herbCost > 0 ? `Cần ${rec.herbCost} 🌿 Thảo Dược` : '✨ Miễn phí tập nấu'}</div>
+            <div class="shop-desc">${rec.desc}</div>
+          </div>
+        </div>
+        <button class="btn-buy-upgrade ${rec.herbCost > 0 ? 'btn-buy-herb' : ''}" ${!canCook ? 'disabled' : ''}>
+          ${canCook ? '🔥 Vào Bếp Nấu Món Này' : `Thiếu Thảo Dược (Cần ${rec.herbCost} 🌿)`}
+        </button>
+      `;
+      card.querySelector('button').addEventListener('click', () => {
+        if (canCook) this.startCookingRecipe(rec);
+      });
+      this.cookRecipeGridEl.appendChild(card);
+    });
+  }
+
+  startCookingRecipe(recipe) {
+    this.stopCookingLoop();
+    this.cookState = {
+      recipe,
+      phase: 'ingredients',
+      ingIndex: 0,
+      stirCount: 0,
+      perfectHits: 0,
+      needlePos: 15,
+      needleDir: 1,
+      rafId: null,
+      lastTs: performance.now()
+    };
+
+    if (this.cookRecipeGridEl) this.cookRecipeGridEl.classList.add('hidden');
+    if (this.cookStageBoxEl) this.cookStageBoxEl.classList.remove('hidden');
+    if (this.cookDishEmojiEl) this.cookDishEmojiEl.textContent = recipe.emoji;
+    if (this.cookDishNameEl) this.cookDishNameEl.textContent = recipe.name;
+    if (this.cookPhaseHintEl) {
+      this.cookPhaseHintEl.textContent = `Bước 1/2: Nhấn nút hoặc phím SPACE để thả 4 nguyên liệu vào chảo!`;
+    }
+    if (this.cookPotIngredientsEl) this.cookPotIngredientsEl.innerHTML = '';
+    if (this.cookFlameWrapEl) this.cookFlameWrapEl.classList.add('hidden');
+    if (this.cookResultBoxEl) this.cookResultBoxEl.classList.add('hidden');
+    if (this.cookActionBtn) {
+      this.cookActionBtn.classList.remove('hidden');
+      this.cookActionBtn.textContent = `🥕 Thả ${recipe.ingredients[0]} (0 / ${recipe.ingredients.length})`;
+    }
+  }
+
+  startFlameNeedleLoop() {
+    const tick = (now) => {
+      if (!this.cookState || this.cookState.phase !== 'flame') return;
+      const dt = Math.min(0.05, (now - this.cookState.lastTs) / 1000);
+      this.cookState.lastTs = now;
+      const speed = 115 + this.cookState.stirCount * 22;
+      this.cookState.needlePos += this.cookState.needleDir * speed * dt;
+      if (this.cookState.needlePos >= 96) {
+        this.cookState.needlePos = 96;
+        this.cookState.needleDir = -1;
+      } else if (this.cookState.needlePos <= 4) {
+        this.cookState.needlePos = 4;
+        this.cookState.needleDir = 1;
+      }
+      if (this.cookFlameNeedleEl) {
+        this.cookFlameNeedleEl.style.left = `${this.cookState.needlePos.toFixed(1)}%`;
+      }
+      this.cookState.rafId = requestAnimationFrame(tick);
+    };
+    this.cookState.lastTs = performance.now();
+    this.cookState.rafId = requestAnimationFrame(tick);
+  }
+
+  handleCookingStepAction() {
+    if (!this.cookState) return;
+    const st = this.cookState;
+
+    if (st.phase === 'ingredients') {
+      const ing = st.recipe.ingredients[st.ingIndex];
+      st.ingIndex += 1;
+      this.audio.playWindChime(false);
+      if (this.cookPotIngredientsEl) {
+        const chip = document.createElement('span');
+        chip.className = 'cook-ing-chip';
+        chip.textContent = `✓ ${ing}`;
+        this.cookPotIngredientsEl.appendChild(chip);
+      }
+      if (st.ingIndex < st.recipe.ingredients.length) {
+        this.cookActionBtn.textContent = `🥕 Thả ${st.recipe.ingredients[st.ingIndex]} (${st.ingIndex} / ${st.recipe.ingredients.length})`;
+      } else {
+        // Sang Bước 2: Đảo chảo canh lửa 3 nhịp!
+        st.phase = 'flame';
+        if (this.cookPhaseHintEl) {
+          this.cookPhaseHintEl.textContent = 'Bước 2/2: Bấm SPACE hoặc Đảo Chảo đúng lúc kim vào VÙNG XANH chuẩn vị (3 nhịp)!';
+        }
+        if (this.cookFlameWrapEl) this.cookFlameWrapEl.classList.remove('hidden');
+        if (this.cookStirStatusEl) this.cookStirStatusEl.textContent = '🔥 Đảo chảo đúng vùng xanh: 0 / 3';
+        this.cookActionBtn.textContent = '🔥 Đảo Chảo Chuẩn Lửa! (SPACE)';
+        this.startFlameNeedleLoop();
+      }
+      return;
+    }
+
+    if (st.phase === 'flame') {
+      const inSweet = st.needlePos >= 34 && st.needlePos <= 66;
+      st.stirCount += 1;
+      if (inSweet) {
+        st.perfectHits += 1;
+        this.audio.playWoodenFish(1.15, 'perfect');
+      } else {
+        this.audio.playWoodenFish(0.75, 'miss');
+      }
+      if (this.cookStirStatusEl) {
+        this.cookStirStatusEl.textContent = `${inSweet ? '✨ Chuẩn vị!' : '💨 Hơi lệch lửa!'} • Đã đảo ${st.stirCount}/3 (Trúng ${st.perfectHits}⭐)`;
+      }
+
+      if (st.stirCount >= 3) {
+        this.stopCookingLoop();
+        st.phase = 'done';
+        const stars = Math.max(1, st.perfectHits);
+        st.stars = stars;
+        this.audio.playSuccessArpeggio();
+        if (this.cookActionBtn) this.cookActionBtn.classList.add('hidden');
+        if (this.cookResultBoxEl) this.cookResultBoxEl.classList.remove('hidden');
+        if (this.cookStarsLabelEl) {
+          const title = stars === 3 ? '⭐⭐⭐ TUYỆT PHẨM CHAY!' : stars === 2 ? '⭐⭐ THƠM NGON HẤP DẪN!' : '⭐ ĐẠM BẠC THANH TỊNH!';
+          this.cookStarsLabelEl.textContent = title;
+        }
+        if (this.cookResultDescEl) {
+          this.cookResultDescEl.textContent = `Món "${st.recipe.name}" đã ra lò nóng hổi! Chọn Thưởng Thức Ngay hoặc Cúng Dường Phật Ultraman nhận thêm +30% Công Đức!`;
+        }
+      }
+    }
+  }
+
+  finishCookingClaim(offerToUltraman = false) {
+    if (!this.cookState || this.cookState.phase !== 'done') return;
+    const { recipe, stars } = this.cookState;
+    this.gameState.completeVegCooking(recipe.id, stars || 2, offerToUltraman);
+    this.resetCookingStage();
+    this.renderMarketItems();
   }
 
   renderMarketItems() {
@@ -1311,7 +1561,7 @@ export class UIManager {
       closed = true;
     }
     if (this.marketModalEl && !this.marketModalEl.classList.contains('hidden')) {
-      this.marketModalEl.classList.add('hidden');
+      this.closeMarket();
       closed = true;
     }
     if (this.visitModalEl && !this.visitModalEl.classList.contains('hidden')) {
@@ -1431,7 +1681,7 @@ export class UIManager {
     if (this.verseTimeout) clearTimeout(this.verseTimeout);
     this.verseTimeout = setTimeout(() => {
       this.floatingVerseEl.classList.add('hidden');
-    }, 3400);
+    }, 5200);
   }
 
   spawnWorldPopup(worldPos, text) {
