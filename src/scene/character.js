@@ -41,43 +41,6 @@ function createRoundedFrameShape(w, h, r, thickness) {
   return outer;
 }
 
-function createNameplateTexture(nameText) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 112;
-  const ctx = canvas.getContext('2d');
-
-  // Nền thẻ pháp danh bo tròn ấm áp
-  const x = 26, y = 16, w = 460, h = 80, r = 40;
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-
-  ctx.fillStyle = 'rgba(54, 31, 18, 0.78)';
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = 'rgba(249, 214, 132, 0.85)';
-  ctx.stroke();
-
-  ctx.fillStyle = '#fff5dc';
-  ctx.font = 'bold 38px "Be Vietnam Pro", system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(`🪷 ${nameText}`, 256, 57);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
 export class ChibiMonk {
   constructor() {
     this.group = new THREE.Group();
