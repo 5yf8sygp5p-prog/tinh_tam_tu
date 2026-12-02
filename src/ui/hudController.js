@@ -1,7 +1,13 @@
 // src/ui/hudController.js
 // HUD bindings, modals (Leaderboard, Shop, Fortune, Achievements, Photo Check-in Mode), and popups.
 
-import { SHOP_ITEMS, FARM_UPGRADES, ACHIEVEMENTS } from '../config/gameData.js';
+import {
+  SHOP_ITEMS,
+  FARM_UPGRADES,
+  ACHIEVEMENTS,
+  MARKET_ITEMS,
+  TICKER_MESSAGES
+} from '../config/gameData.js';
 
 export class PhotoMode {
   constructor({ renderer, composer, scene, camera, monk, world, gameState, audio, ui, onToggle }) {
@@ -261,14 +267,6 @@ export class PhotoMode {
 }
 
 
-const TICKER_MESSAGES = [
-  'Bổn Ngộ Liêm vừa dâng 1 lẵng hoa sen cúng Phật (+40 Công Đức)',
-  'Nhạc Thiền Tịnh Tâm không lời đang ngân vang nơi sân chùa Tịnh Tâm Tự',
-  'Mẹo hay: Tưới Cây Bồ Đề góc Tây Nam để tăng Công Đức/giây vĩnh viễn!',
-  'Ghé Trà Thất góc Đông Nam pha Trà Sen thơm ngát mời Khách Thập Phương!',
-  'Vào Cửa Hàng mục Linh Thú để rước Mèo Mướp, Rùa Thần & Tiểu Sư Đệ 3D!'
-];
-
 export class UIManager {
   constructor({
     gameState,
@@ -287,7 +285,13 @@ export class UIManager {
     onStartBoss,
     onTogglePOV,
     onStartCloudFlight,
-    onToggleSandbox
+    onToggleSandbox,
+    onSwitchZone,
+    onVisitFriend,
+    onLeaveFriend,
+    onVisitAction,
+    onStartDeadlineBurst,
+    onConfirmLanternWish
   }) {
     this.gameState = gameState;
     this.audio = audio;
@@ -306,6 +310,12 @@ export class UIManager {
     this.onTogglePOV = onTogglePOV;
     this.onStartCloudFlight = onStartCloudFlight;
     this.onToggleSandbox = onToggleSandbox;
+    this.onSwitchZone = onSwitchZone;
+    this.onVisitFriend = onVisitFriend;
+    this.onLeaveFriend = onLeaveFriend;
+    this.onVisitAction = onVisitAction;
+    this.onStartDeadlineBurst = onStartDeadlineBurst;
+    this.onConfirmLanternWish = onConfirmLanternWish;
 
     this.toastTimeout = null;
     this.verseTimeout = null;
@@ -355,7 +365,44 @@ export class UIManager {
     this.xpTextEl = document.getElementById('zen-xp-text');
     this.hudMpsEl = document.getElementById('hud-mps');
     this.hudTeaCountEl = document.getElementById('hud-tea-count');
+    this.hudHerbCountEl = document.getElementById('hud-herb-count');
     this.meritEl = document.getElementById('merit-points');
+
+    // Zone Switcher, Friend Visit, Market, Lantern Wish & Deadline Stress Burst
+    this.zoneBtns = document.querySelectorAll('.zone-pill[data-zone]');
+    this.openVisitBtn = document.getElementById('btn-open-visit');
+    this.visitBannerEl = document.getElementById('visit-banner');
+    this.visitBannerTitleEl = document.getElementById('visit-banner-title');
+    this.visitBannerMetaEl = document.getElementById('visit-banner-meta');
+    this.visitIncenseBtn = document.getElementById('btn-visit-incense');
+    this.visitSweepBtn = document.getElementById('btn-visit-sweep');
+    this.visitLeaveBtn = document.getElementById('btn-visit-leave');
+
+    this.deadlineBannerEl = document.getElementById('deadline-banner');
+    this.deadlineTimeEl = document.getElementById('deadline-time-left');
+    this.deadlineHitsEl = document.getElementById('deadline-hits');
+    this.deadlineMeritEl = document.getElementById('deadline-merit');
+    this.startDeadlineBtn = document.getElementById('btn-start-deadline');
+
+    this.marketModalEl = document.getElementById('market-modal');
+    this.closeMarketBtn = document.getElementById('btn-close-market');
+    this.marketMeritEl = document.getElementById('market-merit-balance');
+    this.marketHerbEl = document.getElementById('market-herb-balance');
+    this.marketGridEl = document.getElementById('market-items-grid');
+
+    this.visitModalEl = document.getElementById('visit-modal');
+    this.closeVisitBtn = document.getElementById('btn-close-visit');
+    this.visitCodeInputEl = document.getElementById('visit-code-input');
+    this.visitByCodeBtn = document.getElementById('btn-visit-by-code');
+    this.visitFriendsListEl = document.getElementById('visit-friends-list');
+    this.visitLogListEl = document.getElementById('visit-log-list');
+
+    this.lanternWishModalEl = document.getElementById('lantern-wish-modal');
+    this.closeLanternWishBtn = document.getElementById('btn-close-lantern-wish');
+    this.lanternWishInputEl = document.getElementById('lantern-wish-input');
+    this.wishChipBtns = document.querySelectorAll('.wish-chip');
+    this.confirmLanternWishBtn = document.getElementById('btn-confirm-lantern-wish');
+    this.feedKoiOnlyBtn = document.getElementById('btn-feed-koi-only');
 
     this.openLeaderboardBtn = document.getElementById('btn-open-leaderboard');
     this.cycleTimeBtn = document.getElementById('btn-cycle-time');
@@ -409,6 +456,7 @@ export class UIManager {
     this.shareChallengeBtn = document.getElementById('btn-share-challenge');
 
     this.interactPromptEl = document.getElementById('interaction-prompt');
+    this.interactKeyEl = document.getElementById('interaction-key');
     this.interactTextEl = document.getElementById('interaction-text');
     this.floatingVerseEl = document.getElementById('floating-verse');
     this.popupLayerEl = document.getElementById('popup-layer');
@@ -587,6 +635,95 @@ export class UIManager {
     });
 
     this.interactPromptEl.addEventListener('click', () => this.onTriggerInteract && this.onTriggerInteract());
+
+    // Multi-Zone Switcher
+    this.zoneBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const zone = btn.dataset.zone;
+        if (this.onSwitchZone) this.onSwitchZone(zone);
+      });
+    });
+
+    // Friend Temple Visit
+    if (this.openVisitBtn) {
+      this.openVisitBtn.addEventListener('click', () => this.openVisitModal());
+    }
+    if (this.closeVisitBtn) {
+      this.closeVisitBtn.addEventListener('click', () => this.visitModalEl.classList.add('hidden'));
+    }
+    if (this.visitModalEl) {
+      this.visitModalEl.addEventListener('click', (e) => {
+        if (e.target === this.visitModalEl) this.visitModalEl.classList.add('hidden');
+      });
+    }
+    if (this.visitByCodeBtn) {
+      this.visitByCodeBtn.addEventListener('click', () => {
+        const raw = this.visitCodeInputEl ? this.visitCodeInputEl.value.trim() : '';
+        if (!raw) {
+          this.showToast('⚠️ Hãy nhập tên hoặc mã chùa của bạn bè nhé!');
+          return;
+        }
+        const friend = this.gameState.getFriendTempleByCode(raw);
+        if (friend && this.onVisitFriend) {
+          this.visitModalEl.classList.add('hidden');
+          this.onVisitFriend(friend);
+        }
+      });
+    }
+    if (this.visitIncenseBtn) {
+      this.visitIncenseBtn.addEventListener('click', () => this.onVisitAction && this.onVisitAction('incense'));
+    }
+    if (this.visitSweepBtn) {
+      this.visitSweepBtn.addEventListener('click', () => this.onVisitAction && this.onVisitAction('sweep'));
+    }
+    if (this.visitLeaveBtn) {
+      this.visitLeaveBtn.addEventListener('click', () => this.onLeaveFriend && this.onLeaveFriend());
+    }
+
+    // Chợ Chay Market Modal
+    if (this.closeMarketBtn) {
+      this.closeMarketBtn.addEventListener('click', () => this.marketModalEl.classList.add('hidden'));
+    }
+    if (this.marketModalEl) {
+      this.marketModalEl.addEventListener('click', (e) => {
+        if (e.target === this.marketModalEl) this.marketModalEl.classList.add('hidden');
+      });
+    }
+
+    // 15s Deadline Stress Burst Button
+    if (this.startDeadlineBtn) {
+      this.startDeadlineBtn.addEventListener('click', () => {
+        if (this.onStartDeadlineBurst) this.onStartDeadlineBurst();
+      });
+    }
+
+    // Night Lotus Lantern Wish Modal
+    if (this.closeLanternWishBtn) {
+      this.closeLanternWishBtn.addEventListener('click', () => this.lanternWishModalEl.classList.add('hidden'));
+    }
+    if (this.lanternWishModalEl) {
+      this.lanternWishModalEl.addEventListener('click', (e) => {
+        if (e.target === this.lanternWishModalEl) this.lanternWishModalEl.classList.add('hidden');
+      });
+    }
+    this.wishChipBtns.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (this.lanternWishInputEl) this.lanternWishInputEl.value = chip.dataset.wish || '';
+      });
+    });
+    if (this.confirmLanternWishBtn) {
+      this.confirmLanternWishBtn.addEventListener('click', () => {
+        const wish = (this.lanternWishInputEl ? this.lanternWishInputEl.value.trim() : '') || 'Tâm an vạn sự lành 🏮';
+        this.lanternWishModalEl.classList.add('hidden');
+        if (this.onConfirmLanternWish) this.onConfirmLanternWish(wish);
+      });
+    }
+    if (this.feedKoiOnlyBtn) {
+      this.feedKoiOnlyBtn.addEventListener('click', () => {
+        this.lanternWishModalEl.classList.add('hidden');
+        if (this.onConfirmLanternWish) this.onConfirmLanternWish('');
+      });
+    }
   }
 
   onEnterTemple(callback) {
@@ -676,6 +813,20 @@ export class UIManager {
       this.showAchievementBanner(event.achievement);
     } else if (event.type === 'new_day') {
       this.showToast(`🌅 Sang Ngày tu tập thứ ${event.day}! (+${event.bonusMerit} Công Đức)`);
+    } else if (event.type === 'market_buy') {
+      this.audio.playSuccessArpeggio();
+      this.showToast(`${event.item.emoji} Đã đổi "${event.item.name}" tại Chợ Chay!`);
+      if (this.onUnlockApplied) this.onUnlockApplied();
+    } else if (event.type === 'deadline_burst_start') {
+      this.showToast('🔥 XẢ STRESS DEADLINE 15s! Spam SPACE / F / Click để phóng sóng vàng & mưa Công Đức!');
+    } else if (event.type === 'deadline_burst_end') {
+      this.audio.playBronzeBell(0.95);
+      this.showToast(`🔥 Kết thúc Xả Stress! Đạt ${event.hits} sóng Phật Quang, nhận thưởng +${Math.floor(event.bonus)} Công Đức!`);
+    } else if (event.type === 'visit_action') {
+      this.audio.playSuccessArpeggio();
+      const label = event.actionType === 'incense' ? 'Thắp Hương Chúc Phúc' : 'Quét Lá Giúp';
+      const fName = event.friend ? event.friend.name : 'bạn bè';
+      this.showToast(`🏡 Đã ${label} tại chùa của ${fName}! Nhận +${event.gain} Công Đức!`);
     }
   }
 
@@ -700,6 +851,16 @@ export class UIManager {
     if (this.gameState.challengeActive) {
       this.challengeTimeEl.textContent = `${Math.max(0, this.gameState.challengeTimer).toFixed(1)}s`;
       this.challengeScoreEl.textContent = `${Math.floor(this.gameState.challengeScore).toLocaleString('vi-VN')}`;
+    }
+
+    if (this.deadlineBannerEl) {
+      this.deadlineBannerEl.classList.toggle('hidden', !this.gameState.deadlineBurstActive);
+      if (this.gameState.deadlineBurstActive) {
+        this.deadlineTimeEl.textContent = `${Math.max(0, this.gameState.deadlineBurstTimer).toFixed(1)}s`;
+        this.deadlineHitsEl.textContent = `${this.gameState.deadlineBurstHits}`;
+        const estBonus = Math.round((45 + this.gameState.deadlineBurstHits * 4) * this.gameState.getTotalMultiplier());
+        this.deadlineMeritEl.textContent = `+${estBonus}`;
+      }
     }
 
     // Hiển thị các Buff tạm thời đang kích hoạt từ Quẻ Xăm & Kiếp Nạn
@@ -749,9 +910,12 @@ export class UIManager {
       : `${Math.floor(this.gameState.zenXp)} (Viên Mãn)`;
     this.hudMpsEl.textContent = `+${mps}`;
     if (this.hudTeaCountEl) this.hudTeaCountEl.textContent = `${this.gameState.brewedTeaCount}`;
+    if (this.hudHerbCountEl) this.hudHerbCountEl.textContent = `${this.gameState.herbs || 0}`;
     this.meritEl.textContent = `${Math.floor(this.gameState.merit).toLocaleString('vi-VN')}`;
     this.dayLabelEl.textContent = `Ngày tu tập thứ ${this.gameState.day}`;
 
+    this.syncZoneButtons(this.gameState.currentZone || 'courtyard');
+    this.renderVisitBanner();
     this.renderLiveTimers();
 
     // Quests
@@ -781,6 +945,12 @@ export class UIManager {
     }
     if (!this.leaderboardModalEl.classList.contains('hidden')) {
       this.renderLeaderboardAndFarm();
+    }
+    if (this.marketModalEl && !this.marketModalEl.classList.contains('hidden')) {
+      this.renderMarketItems();
+    }
+    if (this.visitModalEl && !this.visitModalEl.classList.contains('hidden')) {
+      this.renderVisitModal();
     }
   }
 
@@ -834,6 +1004,9 @@ export class UIManager {
         : e.status
         ? `<span class="npc-live-status">${e.status}</span>`
         : '';
+      const visitBtnHtml = e.isPlayer
+        ? ''
+        : `<button type="button" class="btn-board-visit" data-visit-name="${e.name.replace(/"/g, '&quot;')}">🏡 Thăm</button>`;
       row.innerHTML = `
         <div class="board-left">
           <div class="board-rank-badge${badgeClass}">${medal}</div>
@@ -842,8 +1015,18 @@ export class UIManager {
             <div class="board-sub">${e.rankTitle}</div>
           </div>
         </div>
-        <div class="board-score">${e.score.toLocaleString('vi-VN')} 🪷</div>
+        <div class="board-score">${e.score.toLocaleString('vi-VN')} 🪷${visitBtnHtml}</div>
       `;
+      const vBtn = row.querySelector('.btn-board-visit');
+      if (vBtn) {
+        vBtn.addEventListener('click', () => {
+          const friend = this.gameState.getFriendTempleByCode(e.name);
+          if (friend && this.onVisitFriend) {
+            this.closeLeaderboard();
+            this.onVisitFriend(friend);
+          }
+        });
+      }
       this.leaderboardListEl.appendChild(row);
     });
 
@@ -898,16 +1081,160 @@ export class UIManager {
 
   updateBroomButton(equipped) {
     this.broomBtn.classList.toggle('active-tool', equipped);
-    this.broomLabelEl.textContent = equipped ? 'Đang Cầm Chổi' : 'Cầm Chổi';
+    this.broomLabelEl.textContent = equipped ? 'Đang Cầm Chổi' : 'Chổi';
   }
 
-  setInteractionPrompt(labelText = null) {
+  setInteractionPrompt(labelText = null, keyLabel = 'SPACE') {
     if (!labelText) {
       this.interactPromptEl.classList.add('hidden');
       return;
     }
+    if (this.interactKeyEl) this.interactKeyEl.textContent = keyLabel;
     this.interactTextEl.textContent = labelText;
     this.interactPromptEl.classList.remove('hidden');
+  }
+
+  syncZoneButtons(zoneId) {
+    this.zoneBtns.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.zone === zoneId);
+    });
+  }
+
+  openMarket() {
+    this.renderMarketItems();
+    if (this.marketModalEl) this.marketModalEl.classList.remove('hidden');
+  }
+
+  renderMarketItems() {
+    if (!this.marketGridEl) return;
+    if (this.marketMeritEl) {
+      this.marketMeritEl.textContent = `🪷 ${Math.floor(this.gameState.merit).toLocaleString('vi-VN')}`;
+    }
+    if (this.marketHerbEl) {
+      this.marketHerbEl.textContent = `🌿 ${this.gameState.herbs || 0}`;
+    }
+
+    this.marketGridEl.innerHTML = '';
+    MARKET_ITEMS.forEach((item) => {
+      const owned = item.oneTime && this.gameState.unlockedItems.has(item.id);
+      const canMerit = !owned && this.gameState.merit >= item.meritCost;
+      const canHerb = !owned && item.herbCost > 0 && (this.gameState.herbs || 0) >= item.herbCost;
+
+      const card = document.createElement('div');
+      card.className = `shop-card${owned ? ' unlocked' : ''}`;
+      const herbBtnHtml =
+        item.herbCost > 0 && !owned
+          ? `<button class="btn-buy-upgrade btn-buy-herb" data-pay="herb" ${!canHerb ? 'disabled' : ''}>🌿 ${item.herbCost} Thảo Dược</button>`
+          : '';
+      card.innerHTML = `
+        <div class="shop-card-top">
+          <div class="shop-emoji">${item.emoji}</div>
+          <div>
+            <div class="shop-name">${owned ? '✅ ' : ''}${item.name}</div>
+            <div class="shop-desc">${item.desc}</div>
+          </div>
+        </div>
+        <div class="market-buy-row">
+          <button class="btn-buy-upgrade" data-pay="merit" ${owned || !canMerit ? 'disabled' : ''}>
+            ${owned ? '✓ Đã Sở Hữu' : `🪷 ${item.meritCost} Công Đức`}
+          </button>
+          ${herbBtnHtml}
+        </div>
+      `;
+
+      const meritBtn = card.querySelector('[data-pay="merit"]');
+      if (meritBtn && !owned) {
+        meritBtn.addEventListener('click', () => {
+          this.gameState.purchaseMarketItem(item.id, false);
+        });
+      }
+      const herbBtn = card.querySelector('[data-pay="herb"]');
+      if (herbBtn && !owned) {
+        herbBtn.addEventListener('click', () => {
+          this.gameState.purchaseMarketItem(item.id, true);
+        });
+      }
+      this.marketGridEl.appendChild(card);
+    });
+  }
+
+  openVisitModal() {
+    this.renderVisitModal();
+    if (this.visitModalEl) this.visitModalEl.classList.remove('hidden');
+  }
+
+  renderVisitModal() {
+    if (!this.visitFriendsListEl) return;
+    const entries = this.gameState.getLeaderboard().filter((e) => !e.isPlayer);
+    this.visitFriendsListEl.innerHTML = '';
+
+    entries.slice(0, 12).forEach((e) => {
+      const friend = this.gameState.getFriendTempleByCode(e.name);
+      const status = this.gameState.getFriendVisitStatus(friend.id);
+      const row = document.createElement('div');
+      row.className = `board-row${e.isFriend ? ' is-friend' : ''}`;
+      const statusText =
+        status.incense && status.sweep
+          ? '✓ Đã chúc phúc hôm nay'
+          : '🕯️ Có thể thắp hương & quét lá giúp';
+      row.innerHTML = `
+        <div class="board-left">
+          <div class="board-rank-badge">#${e.position}</div>
+          <div>
+            <div class="board-name">${e.name}</div>
+            <div class="board-sub">${e.rankTitle} • ${e.score.toLocaleString('vi-VN')} 🪷 • ${statusText}</div>
+          </div>
+        </div>
+        <button type="button" class="btn-board-visit">🏡 Thăm Chùa</button>
+      `;
+      row.querySelector('button').addEventListener('click', () => {
+        this.visitModalEl.classList.add('hidden');
+        if (this.onVisitFriend) this.onVisitFriend(friend);
+      });
+      this.visitFriendsListEl.appendChild(row);
+    });
+
+    if (this.visitLogListEl) {
+      const logs = this.gameState.visitLog || [];
+      this.visitLogListEl.innerHTML = logs.length
+        ? logs
+            .slice(0, 6)
+            .map((ln) => `<li>• [${ln.time}] ${ln.action} tại chùa ${ln.friendName} (+${ln.merit} 🪷)</li>`)
+            .join('')
+        : '<li>Chưa có nhật ký thăm chùa — hãy sang thăm một đồng tu nhé!</li>';
+    }
+  }
+
+  renderVisitBanner() {
+    if (!this.visitBannerEl) return;
+    const visiting = this.gameState.visitingFriend;
+    this.visitBannerEl.classList.toggle('hidden', !visiting);
+    if (!visiting) return;
+
+    if (this.visitBannerTitleEl) {
+      this.visitBannerTitleEl.textContent = `🏡 Đang Thăm Chùa Của ${visiting.name}`;
+    }
+    if (this.visitBannerMetaEl) {
+      this.visitBannerMetaEl.textContent = `${visiting.rankTitle || 'Đồng Tu'} • ${(visiting.score || 0).toLocaleString('vi-VN')} 🪷`;
+    }
+    const status = this.gameState.getFriendVisitStatus(visiting.id);
+    if (this.visitIncenseBtn) {
+      this.visitIncenseBtn.disabled = Boolean(status.incense);
+      this.visitIncenseBtn.textContent = status.incense ? '✓ Đã Thắp Hương' : '🕯️ Thắp Hương Chúc Phúc';
+    }
+    if (this.visitSweepBtn) {
+      this.visitSweepBtn.disabled = Boolean(status.sweep);
+      this.visitSweepBtn.textContent = status.sweep ? '✓ Đã Quét Lá Giúp' : '🧹 Quét Lá Giúp';
+    }
+  }
+
+  openLanternWishModal() {
+    if (!this.lanternWishModalEl) return;
+    if (this.lanternWishInputEl) this.lanternWishInputEl.value = '';
+    this.lanternWishModalEl.classList.remove('hidden');
+    if (this.lanternWishInputEl) {
+      setTimeout(() => this.lanternWishInputEl.focus(), 60);
+    }
   }
 
   openShop() {
@@ -983,6 +1310,18 @@ export class UIManager {
       this.achModalEl.classList.add('hidden');
       closed = true;
     }
+    if (this.marketModalEl && !this.marketModalEl.classList.contains('hidden')) {
+      this.marketModalEl.classList.add('hidden');
+      closed = true;
+    }
+    if (this.visitModalEl && !this.visitModalEl.classList.contains('hidden')) {
+      this.visitModalEl.classList.add('hidden');
+      closed = true;
+    }
+    if (this.lanternWishModalEl && !this.lanternWishModalEl.classList.contains('hidden')) {
+      this.lanternWishModalEl.classList.add('hidden');
+      closed = true;
+    }
     if (!this.leaderboardModalEl.classList.contains('hidden')) {
       this.closeLeaderboard();
       closed = true;
@@ -1003,7 +1342,10 @@ export class UIManager {
       !this.leaderboardModalEl.classList.contains('hidden') ||
       !this.shopModalEl.classList.contains('hidden') ||
       !this.helpModalEl.classList.contains('hidden') ||
-      (this.achModalEl && !this.achModalEl.classList.contains('hidden'))
+      (this.achModalEl && !this.achModalEl.classList.contains('hidden')) ||
+      (this.marketModalEl && !this.marketModalEl.classList.contains('hidden')) ||
+      (this.visitModalEl && !this.visitModalEl.classList.contains('hidden')) ||
+      (this.lanternWishModalEl && !this.lanternWishModalEl.classList.contains('hidden'))
     );
   }
 

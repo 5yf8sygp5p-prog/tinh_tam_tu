@@ -3,6 +3,11 @@
 
 import './styles/main.css';
 import * as THREE from 'three';
+import {
+  ECON_GOD_BLESSINGS,
+  PILGRIMAGE_ENCOUNTERS,
+  ZONES
+} from './config/gameData.js';
 import { GameState } from './state/gameState.js';
 import { AudioSystem } from './audio/soundEngine.js';
 import { createScenePipeline, TempleWorld, SandboxDecorManager } from './scene/templeWorld.js';
@@ -47,6 +52,9 @@ class TempleGameApp {
 
     this.bodhiCooldown = 0;
     this.koiFeedCooldown = 0;
+    this.econWorshipCooldown = 0;
+    this.encounterCooldown = 0;
+    this.promptNeedsBroomEquip = false;
 
     const pipeline = createScenePipeline(this.container);
     this.scene = pipeline.scene;
@@ -92,7 +100,13 @@ class TempleGameApp {
       onToggleBroom: () => this.toggleBroom(),
       onSpawnLeaves: () => this.sweepingGame.spawnFreshLeaves(true),
       onNewDay: () => this.sweepingGame.spawnFreshLeaves(true),
-      onTriggerInteract: () => this.handlePrimaryAction(),
+      onTriggerInteract: () => {
+        if (this.promptNeedsBroomEquip) {
+          this.toggleBroom();
+        } else {
+          this.handlePrimaryAction();
+        }
+      },
       onQuickChant: () => this.handleQuickChant(),
       onUnlockApplied: () => this.syncWorldUnlocks(),
       onCycleTime: () => this.cycleTimeOfDay(),
@@ -102,6 +116,12 @@ class TempleGameApp {
       onTogglePOV: () => this.toggleFirstPersonPOV(),
       onStartCloudFlight: () => this.startCloudFlight(),
       onToggleSandbox: () => this.toggleSandboxMode(),
+      onSwitchZone: (zoneId) => this.switchZone(zoneId),
+      onVisitFriend: (friendObj) => this.visitFriendTemple(friendObj),
+      onLeaveFriend: () => this.leaveFriendTemple(),
+      onVisitAction: (actionType) => this.handleFriendVisitAction(actionType),
+      onStartDeadlineBurst: () => this.startDeadlineStressBurst(),
+      onConfirmLanternWish: (wishText) => this.executeKoiFeedAndLantern(wishText),
       onNameChanged: (newName) => {
         this.monk.setNameplate(newName && newName !== 'Tiểu Sa Di' ? newName : null);
         this.world.updateLeaderboardStele(this.gameState.getLeaderboard());
@@ -342,7 +362,11 @@ class TempleGameApp {
   }
 
   syncWorldUnlocks() {
-    this.world.applyUnlocks(this.gameState.unlockedItems);
+    if (this.gameState.visitingFriend) {
+      this.world.setFriendVisitVisual(this.gameState.visitingFriend, this.gameState.unlockedItems);
+    } else {
+      this.world.applyUnlocks(this.gameState.unlockedItems);
+    }
     this.world.updateFellowMonks(this.gameState.getFarmLevel('fellow_monks'));
     this.world.updateBodhiVisual(this.gameState.bodhiLevel);
     this.world.updateKoiSize(this.gameState.koiGrowthLevel);
@@ -359,6 +383,201 @@ class TempleGameApp {
     }
   }
 
+  // === CHUYỂN KHU VỰC 3D LIỀN MẠCH (SÂN CHÙA / ĐƯỜNG LEO NÚI / CHỢ CHAY) ===
+  switchZone(zoneId) {
+    if (!this.hasEnteredTemple || this.activeMinigame || this.photoMode.active || this.bossBattle.active) return;
+    if (this.sandboxDecor.active) this.sandboxDecor.exit();
+    this.ui.closeAnyModal();
+    this.fortuneGame.close();
+
+    // Nếu đang thăm chùa bạn mà chuyển sang khu vực khác thì tự quay về chùa mình trước
+    if (this.gameState.visitingFriend && zoneId !== 'courtyard') {
+      this.gameState.leaveFriendTemple();
+      this.world.setFriendVisitVisual(null, this.gameState.unlockedItems);
+    }
+
+    this.world.setActiveZone(zoneId);
+    this.gameState.setZone(zoneId);
+
+    const isCourtyard = zoneId === 'courtyard';
+    if (this.sweepingGame && this.sweepingGame.group) this.sweepingGame.group.visible = isCourtyard;
+    if (this.companions && this.companions.group) this.companions.group.visible = isCourtyard;
+    if (this.pilgrims && this.pilgrims.group) this.pilgrims.group.visible = isCourtyard;
+    if (this.sandboxDecor && this.sandboxDecor.placedGroup) {
+      this.sandboxDecor.placedGroup.visible = isCourtyard && !this.gameState.visitingFriend;
+    }
+
+    if (zoneId === 'mountain') {
+      const startX = this.world.getMountainPathX(12.2);
+      const startY = this.world.getMountainHeight(12.2);
+      this.playerPos.set(startX, startY, 12.2);
+      this.monk.group.rotation.y = Math.PI;
+      this.camYaw = 0.0;
+    } else if (zoneId === 'market') {
+      this.playerPos.set(0, 0, 7.6);
+      this.monk.group.rotation.y = Math.PI;
+      this.camYaw = 0.0;
+    } else {
+      this.playerPos.set(0, 0, 5.8);
+      this.monk.group.rotation.y = Math.PI;
+    }
+
+    this.world.resolvePosition(this.playerPos);
+    this.monk.group.position.copy(this.playerPos);
+    this.audio.playWindChime(true);
+
+    const zDef = ZONES.find((z) => z.id === zoneId);
+    if (zDef) {
+      this.ui.showToast(`${zDef.icon} Đã đến ${zDef.name} — ${zDef.desc}`);
+    }
+  }
+
+  // === THĂM CHÙA BẠN BÈ ("THĂM CHÙA") ===
+  visitFriendTemple(friendObj) {
+    if (!friendObj || this.activeMinigame || this.photoMode.active || this.bossBattle.active) return;
+    if (this.world.activeZone !== 'courtyard') {
+      this.switchZone('courtyard');
+    }
+    this.gameState.startVisitingFriend(friendObj);
+    this.world.setFriendVisitVisual(friendObj, this.gameState.unlockedItems);
+    if (this.sandboxDecor && this.sandboxDecor.placedGroup) {
+      this.sandboxDecor.placedGroup.visible = false;
+    }
+    this.playerPos.set(0, 0, 7.6);
+    this.world.resolvePosition(this.playerPos);
+    this.monk.group.position.copy(this.playerPos);
+    this.monk.group.rotation.y = Math.PI;
+    this.audio.playWindChime(true);
+    this.ui.showToast(`🏡 Đang ghé thăm chùa của ${friendObj.name}! Hãy Thắp Hương Chúc Phúc & Quét Lá Giúp nhé!`);
+  }
+
+  leaveFriendTemple() {
+    if (!this.gameState.visitingFriend) return;
+    this.gameState.leaveFriendTemple();
+    this.world.setFriendVisitVisual(null, this.gameState.unlockedItems);
+    if (this.sandboxDecor && this.sandboxDecor.placedGroup) {
+      this.sandboxDecor.placedGroup.visible = this.world.activeZone === 'courtyard';
+    }
+    this.audio.playWindChime(false);
+    this.ui.showToast('🏠 Đã trở về Tịnh Tâm Tự của bạn!');
+  }
+
+  handleFriendVisitAction(actionType) {
+    const res = this.gameState.performFriendVisitAction(actionType);
+    if (!res.ok) {
+      this.ui.showToast('✓ Bạn đã thực hiện việc thiện này tại chùa của bạn bè hôm nay rồi!');
+      return;
+    }
+    if (actionType === 'incense') {
+      this.monk.startWorship(2, 2.2);
+      this.world.triggerAltarBlessingWave();
+      this.audio.playBronzeBell(0.75);
+      this.ui.spawnWorldPopup(
+        new THREE.Vector3(this.playerPos.x, this.playerPos.y + 2.0, this.playerPos.z),
+        `🕯️ Chúc Phúc +${res.gain} 🪷`
+      );
+    } else {
+      this.audio.playBroomSweep();
+      this.ui.spawnWorldPopup(
+        new THREE.Vector3(this.playerPos.x, this.playerPos.y + 2.0, this.playerPos.z),
+        `🧹 Quét Lá Giúp +${res.gain} 🪷`
+      );
+    }
+  }
+
+  // === VÁI LẠY SIÊU NHÂN KINH TẾ & NHẬN PHÙ HỘ KINH TẾ ===
+  triggerEconWorship() {
+    if (this.econWorshipCooldown > 0) {
+      this.ui.showToast(`🦸 Siêu Nhân Kinh Tế vừa ban độ, chờ ${Math.ceil(this.econWorshipCooldown)}s nữa nhé! (Bấm F spam Niệm Phật ngay lúc này!)`);
+      return;
+    }
+    this.econWorshipCooldown = 7.5;
+
+    const st = this.world.stations.econAltar;
+    this.playerPos.copy(st.position);
+    this.world.resolvePosition(this.playerPos);
+    this.monk.group.position.copy(this.playerPos);
+    this.monk.group.rotation.y = Math.atan2(
+      st.lookTarget.x - this.playerPos.x,
+      st.lookTarget.z - this.playerPos.z
+    );
+
+    this.monk.startWorship(3, 3.6);
+    this.world.triggerAltarBlessingWave();
+    this.audio.playBronzeBell(0.88);
+
+    const blessing = ECON_GOD_BLESSINGS[Math.floor(Math.random() * ECON_GOD_BLESSINGS.length)];
+    const baseMerit = Math.round(45 * this.gameState.getTotalMultiplier());
+    this.gameState.addReward(baseMerit, 25, 'Vái lạy Siêu Nhân Kinh Tế');
+    if (blessing.instantMerit) {
+      const extra = Math.round(blessing.instantMerit * this.gameState.getTotalMultiplier());
+      this.gameState.addReward(extra, 20, blessing.name);
+    }
+    if (blessing.buff) {
+      this.gameState.addTempBuff(blessing.buff);
+    }
+    this.gameState.recordStat('econWorships', 1);
+
+    this.ui.showToast(`🦸 ${blessing.name}: ${blessing.desc} (Spam F khi đang vái nhận thêm +25% Công Đức!)`);
+    this.ui.showFloatingVerse(`“${blessing.name} — Tâm tịnh tự khắc qua môn!”`);
+    this.ui.spawnWorldPopup(
+      new THREE.Vector3(0, 2.5, -5.2),
+      `🦸 ${blessing.name} (+${baseMerit} 🪷)`
+    );
+  }
+
+  // === KỲ NGỘ HÀNH HƯƠNG TRÊN ĐƯỜNG LEO NÚI ===
+  triggerPilgrimageEncounter(station) {
+    if (this.encounterCooldown > 0) {
+      this.ui.showToast(`⛰️ Kỳ ngộ vừa ứng nghiệm, hãy đi dạo hái thảo dược chờ ${Math.ceil(this.encounterCooldown)}s nhé!`);
+      return;
+    }
+    this.encounterCooldown = 14.0;
+    const enc = PILGRIMAGE_ENCOUNTERS[Math.floor(Math.random() * PILGRIMAGE_ENCOUNTERS.length)];
+    const gain = Math.round(enc.merit * this.gameState.getTotalMultiplier());
+    this.gameState.addReward(gain, enc.xp || 30, enc.title);
+    if (enc.herbs) {
+      this.gameState.herbs += enc.herbs;
+      this.gameState.recordStat('herbsCollected', enc.herbs);
+    }
+    if (enc.buff) {
+      this.gameState.addTempBuff(enc.buff);
+    }
+    this.audio.playSuccessArpeggio();
+    this.ui.showToast(`${enc.title}: ${enc.text}`);
+    this.ui.spawnWorldPopup(
+      new THREE.Vector3(station.position.x, station.position.y + 2.0, station.position.z),
+      `✨ +${gain} 🪷 • +${enc.herbs || 0} 🌿`
+    );
+  }
+
+  // === SỰ KIỆN 15s XẢ STRESS DEADLINE (SÓNG VÀNG & MƯA NGỌC CÔNG ĐỨC) ===
+  startDeadlineStressBurst() {
+    if (!this.hasEnteredTemple || this.activeMinigame || this.photoMode.active || this.bossBattle.active) return;
+    if (this.gameState.deadlineBurstActive) {
+      this.handleQuickChant();
+      return;
+    }
+    this.audio.playBronzeBell(0.95);
+    this.gameState.startDeadlineBurst15s();
+    this.world.spawnStressShockwave(this.playerPos);
+  }
+
+  // === PHÓNG SINH CÁ KOI & THẢ HOA ĐĂNG CÓ LỜI NGUYỆN ===
+  executeKoiFeedAndLantern(wishText = '') {
+    this.koiFeedCooldown = 3.5;
+    const isNight = this.world.currentNightFactor > 0.45 || Boolean(wishText);
+    const res = this.gameState.feedKoiPond(isNight);
+    this.audio.playWaterSplash();
+    this.world.tossKoiFoodAndLantern(isNight, res.level, wishText);
+    const popupMsg = wishText
+      ? `🏮 Hoa Đăng "${wishText.slice(0, 18)}" • +${res.gain} 🪷`
+      : isNight
+      ? `🏮 Thả Hoa Đăng & Cá Koi (Cấp ${res.level})! +${res.gain} 🪷`
+      : `🐟 Cá Koi lớn thêm (Cấp ${res.level}, +1.5/s)! +${res.gain} 🪷`;
+    this.ui.spawnWorldPopup(new THREE.Vector3(-7.6, 1.35, 2.6), popupMsg);
+  }
+
   toggleBroom() {
     if (this.activeMinigame || this.photoMode.active) return;
     const next = !this.monk.hasBroomEquipped;
@@ -366,7 +585,9 @@ class TempleGameApp {
     this.ui.updateBroomButton(next);
     if (next) {
       this.audio.playBroomSweep();
-      this.ui.showToast('🧹 Đã cầm Chổi Tre! Tới gần đám lá vàng và nhấn SPACE để quét.');
+      this.ui.showToast('🧹 Đã rút Chổi Tre! Nhấn SPACE để quét lá vàng (bấm B để cất chổi).');
+    } else {
+      this.ui.showToast('🙏 Đã cất Chổi Tre — chú tiểu trở lại tư thế chắp tay thanh tịnh.');
     }
   }
 
@@ -379,17 +600,32 @@ class TempleGameApp {
       return;
     }
 
-    const onVeranda = this.playerPos.y >= 0.45 && this.playerPos.z < -3.0;
-    const gained = this.gameState.performQuickChant(onVeranda);
+    // Cho phép spam phím F liên tục ngay cả khi đang thực hiện hoạt ảnh vái lạy trước Siêu Nhân Kinh Tế!
+    const onVeranda = this.world.activeZone === 'courtyard' && this.playerPos.y >= 0.45 && this.playerPos.z < -3.0;
+    const nearEconAltar =
+      this.world.activeZone === 'courtyard' &&
+      Math.hypot(this.playerPos.x - 0, this.playerPos.z - -4.35) <= 3.1;
+    const isBowingOrAtAltar = this.monk.isBowing() || nearEconAltar;
 
-    this.audio.playWoodenFish(0.95 + Math.random() * 0.12, 'perfect');
+    const gained = this.gameState.performQuickChant(onVeranda, isBowingOrAtAltar);
+
+    this.audio.playWoodenFish(0.95 + Math.random() * 0.14, 'perfect');
     this.monk.triggerChantStrike();
 
+    if (this.gameState.deadlineBurstActive) {
+      this.world.spawnStressShockwave(this.playerPos);
+      this.world.spawnRainMeritOrb(this.playerPos);
+    }
+
     const jitterX = (Math.random() - 0.5) * 0.7;
-    const prefix = this.gameState.feverTimer > 0 ? '🔥 ' : '🪷 ';
+    const label = isBowingOrAtAltar
+      ? `🙏 Thành Tâm +${gained} 🪷`
+      : this.gameState.feverTimer > 0
+      ? `🔥 +${gained} Công Đức`
+      : `🪷 +${gained} Công Đức`;
     this.ui.spawnWorldPopup(
       new THREE.Vector3(this.playerPos.x + jitterX, this.playerPos.y + 1.95, this.playerPos.z),
-      `${prefix}+${gained} Công Đức`
+      label
     );
   }
 
@@ -467,6 +703,9 @@ class TempleGameApp {
     dom.addEventListener('pointerdown', (e) => {
       this.audio.init();
       if (this.sandboxDecor.active && e.button === 0) return;
+      if (this.gameState.deadlineBurstActive && e.button === 0 && !this.ui.isModalOpen()) {
+        this.handleQuickChant();
+      }
       this.isDraggingCamera = true;
       this.lastPointer.x = e.clientX;
       this.lastPointer.y = e.clientY;
@@ -510,19 +749,58 @@ class TempleGameApp {
       return;
     }
 
-    if (this.templeEvents.isTemptationActive()) {
+    if (this.gameState.deadlineBurstActive) {
+      this.handleQuickChant();
+      return;
+    }
+
+    if (this.world.activeZone === 'courtyard' && this.templeEvents.isTemptationActive()) {
       this.templeEvents.handlePurifyAction(this.playerPos, this.monk);
       return;
     }
 
-    const pilgrim = this.pilgrims.getNearestWaitingPilgrim(this.playerPos);
-    if (pilgrim) {
-      this.pilgrims.interactWithPilgrim(pilgrim);
-      return;
+    if (this.world.activeZone === 'courtyard') {
+      const pilgrim = this.pilgrims.getNearestWaitingPilgrim(this.playerPos);
+      if (pilgrim) {
+        this.pilgrims.interactWithPilgrim(pilgrim);
+        return;
+      }
+    }
+
+    // Hái Thảo Dược Núi trên Đường Leo Núi
+    if (this.world.activeZone === 'mountain') {
+      const herb = this.world.getNearestHerb(this.playerPos);
+      if (herb) {
+        this.world.collectHerbNode(herb);
+        const meritGain = this.gameState.collectHerb(herb.def.value, herb.def.name);
+        this.audio.playWindChime(true);
+        this.monk.triggerChantStrike();
+        this.ui.spawnWorldPopup(
+          new THREE.Vector3(herb.position.x, herb.position.y + 1.4, herb.position.z),
+          `${herb.def.emoji} +${herb.def.value} ${herb.def.name} • +${meritGain} 🪷`
+        );
+        return;
+      }
     }
 
     const station = this.world.getNearestStation(this.playerPos);
     if (station) {
+      if (station.type === 'zone_portal') {
+        this.switchZone(station.targetZone);
+        return;
+      }
+      if (station.type === 'econ_worship') {
+        this.triggerEconWorship();
+        return;
+      }
+      if (station.type === 'market_shop') {
+        this.ui.openMarket();
+        return;
+      }
+      if (station.type === 'pilgrimage_encounter') {
+        this.triggerPilgrimageEncounter(station);
+        return;
+      }
       if (station.type === 'fortune') { this.fortuneGame.open(); return; }
       if (station.type === 'cloud_flight') { this.startCloudFlight(); return; }
 
@@ -549,17 +827,11 @@ class TempleGameApp {
           this.ui.showToast(`🐟 Đàn cá Koi đang thưởng thức thức ăn, chờ ${Math.ceil(this.koiFeedCooldown)}s nhé!`);
           return;
         }
-        this.koiFeedCooldown = 3.5;
-        const isNight = this.world.currentNightFactor > 0.45;
-        const res = this.gameState.feedKoiPond(isNight);
-        this.audio.playWaterSplash();
-        this.world.tossKoiFoodAndLantern(isNight, res.level);
-        this.ui.spawnWorldPopup(
-          new THREE.Vector3(-7.6, 1.3, 2.6),
-          isNight
-            ? `🏮 Thả Hoa Đăng & Cho Koi Ăn! +${res.gain} 🪷`
-            : `🐟 Cá Koi lớn thêm (Cấp ${res.level})! +${res.gain} 🪷`
-        );
+        if (this.world.currentNightFactor > 0.45) {
+          this.ui.openLanternWishModal();
+        } else {
+          this.executeKoiFeedAndLantern('');
+        }
         return;
       }
 
@@ -593,17 +865,23 @@ class TempleGameApp {
       return;
     }
 
+    // CHỈ quét lá khi người chơi đã chủ động cầm chổi (phím B / nút Chổi) — tuyệt đối không tự rút chổi bằng Space!
     if (!this.monk.hasBroomEquipped) {
-      this.monk.setBroomEquipped(true);
-      this.ui.updateBroomButton(true);
+      return;
     }
     this.monk.triggerSweepSwing();
-    this.sweepingGame.performSweep(this.playerPos, this.monk.group.rotation.y);
+    if (this.world.activeZone === 'courtyard') {
+      this.sweepingGame.performSweep(this.playerPos, this.monk.group.rotation.y);
+    } else {
+      this.audio.playBroomSweep();
+    }
   }
 
   updateMovementAndPrompt(dt) {
     if (this.bodhiCooldown > 0) this.bodhiCooldown = Math.max(0, this.bodhiCooldown - dt);
     if (this.koiFeedCooldown > 0) this.koiFeedCooldown = Math.max(0, this.koiFeedCooldown - dt);
+    if (this.econWorshipCooldown > 0) this.econWorshipCooldown = Math.max(0, this.econWorshipCooldown - dt);
+    if (this.encounterCooldown > 0) this.encounterCooldown = Math.max(0, this.encounterCooldown - dt);
 
     if (!this.hasEnteredTemple || this.activeMinigame || this.photoMode.active) {
       this.monk.update(dt, false, null);
@@ -639,33 +917,65 @@ class TempleGameApp {
     }
 
     this.monk.update(dt, isMoving, () => this.audio.playFootstep());
-    this.sweepingGame.update(dt, this.playerPos, this.monk);
+    if (this.world.activeZone === 'courtyard') {
+      this.sweepingGame.update(dt, this.playerPos, this.monk);
+    }
 
+    this.promptNeedsBroomEquip = false;
     if (this.sandboxDecor.active) { this.ui.setInteractionPrompt(null); return; }
-    if (this.bossBattle.active) { this.ui.setInteractionPrompt('✨ Phóng Phật Quang Cảm Hóa Tâm Ma!'); return; }
-    if (this.templeEvents.isTemptationActive()) { this.ui.setInteractionPrompt('✨ Tịnh Tâm xua tan Cám Dỗ!'); return; }
-
-    const nearPilgrim = this.pilgrims.getNearestWaitingPilgrim(this.playerPos);
-    if (nearPilgrim) {
-      const teaNote = this.gameState.brewedTeaCount > 0 ? 'Mời Trà Sen & Khuyên' : 'Khuyên nhủ';
-      this.ui.setInteractionPrompt(`🍵 ${teaNote} ${nearPilgrim.profile.role}`);
+    if (this.bossBattle.active) { this.ui.setInteractionPrompt('✨ Phóng Phật Quang Cảm Hóa Tâm Ma!', 'SPACE'); return; }
+    if (this.gameState.deadlineBurstActive) { this.ui.setInteractionPrompt('🔥 Spam SPACE / F phóng sóng vàng Xả Stress!', 'SPACE / F'); return; }
+    if (this.world.activeZone === 'courtyard' && this.templeEvents.isTemptationActive()) {
+      this.ui.setInteractionPrompt('✨ Tịnh Tâm xua tan Cám Dỗ!', 'SPACE');
       return;
+    }
+
+    if (this.world.activeZone === 'courtyard') {
+      const nearPilgrim = this.pilgrims.getNearestWaitingPilgrim(this.playerPos);
+      if (nearPilgrim) {
+        const teaNote = this.gameState.brewedTeaCount > 0 ? 'Mời Trà Sen & Khuyên' : 'Khuyên nhủ';
+        this.ui.setInteractionPrompt(`🍵 ${teaNote} ${nearPilgrim.profile.role}`, 'SPACE');
+        return;
+      }
+    }
+
+    if (this.world.activeZone === 'mountain') {
+      const nearHerb = this.world.getNearestHerb(this.playerPos);
+      if (nearHerb) {
+        this.ui.setInteractionPrompt(`${nearHerb.def.emoji} Hái ${nearHerb.def.name} (+${nearHerb.def.value} 🌿)`, 'SPACE');
+        return;
+      }
     }
 
     const station = this.world.getNearestStation(this.playerPos);
     if (station) {
       if (station.type === 'koi_feed') {
         const isNight = this.world.currentNightFactor > 0.45;
-        this.ui.setInteractionPrompt(isNight ? '🏮 Cho Cá Koi Ăn & Thả Hoa Đăng' : '🐟 Cho Cá Koi Ăn (Cá lớn dần)');
+        this.ui.setInteractionPrompt(
+          isNight ? '🏮 Viết Lời Nguyện Thả Hoa Đăng & Cho Koi Ăn' : '🐟 Phóng Sinh & Cho Cá Koi Ăn (+1.5 🪷/s)',
+          'SPACE'
+        );
       } else if (station.type === 'bodhi') {
-        this.ui.setInteractionPrompt(`🌳 Tưới Nước Cây Bồ Đề (Cấp ${this.gameState.bodhiLevel}/20 • +3 🪷/s)`);
+        this.ui.setInteractionPrompt(`🌳 Tưới Nước Cây Bồ Đề (Cấp ${this.gameState.bodhiLevel}/20 • +3 🪷/s)`, 'SPACE');
+      } else if (station.type === 'econ_worship') {
+        this.ui.setInteractionPrompt('🙏 Vái lạy Siêu Nhân Kinh Tế (Spam F nhận +25%)', 'SPACE');
       } else {
-        this.ui.setInteractionPrompt(station.label);
+        this.ui.setInteractionPrompt(station.label, 'SPACE');
+      }
+    } else if (this.world.activeZone === 'courtyard') {
+      const leafDist = this.sweepingGame.getNearestLeafDistance(this.playerPos);
+      if (leafDist <= 2.15) {
+        if (this.monk.hasBroomEquipped) {
+          this.ui.setInteractionPrompt('🧹 Vung chổi quét lá vàng', 'SPACE');
+        } else {
+          this.promptNeedsBroomEquip = true;
+          this.ui.setInteractionPrompt('🧹 Rút chổi tre để quét lá vàng', 'B');
+        }
+      } else {
+        this.ui.setInteractionPrompt(null);
       }
     } else {
-      const leafDist = this.sweepingGame.getNearestLeafDistance(this.playerPos);
-      if (leafDist <= 2.15) this.ui.setInteractionPrompt('🧹 Vung chổi quét lá vàng');
-      else this.ui.setInteractionPrompt(null);
+      this.ui.setInteractionPrompt(null);
     }
   }
 
@@ -746,9 +1056,12 @@ class TempleGameApp {
         this.fortuneGame.isOpen() ||
         this.bossBattle.active;
 
-      this.templeEvents.update(dt, this.playerPos, !busy);
-      this.pilgrims.update(dt, !busy);
-      this.companions.update(dt, this.playerPos, this.monk.group.rotation.y);
+      const inCourtyard = this.world.activeZone === 'courtyard';
+      this.templeEvents.update(dt, this.playerPos, !busy && inCourtyard);
+      this.pilgrims.update(dt, !busy && inCourtyard);
+      if (inCourtyard) {
+        this.companions.update(dt, this.playerPos, this.monk.group.rotation.y);
+      }
       this.bossBattle.update(dt);
 
       this.steleRefreshTimer += dt;

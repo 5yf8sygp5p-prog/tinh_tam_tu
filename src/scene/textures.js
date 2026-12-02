@@ -377,3 +377,125 @@ export function createPilgrimBubbleTexture(title, line) {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
+export function createEconChartEmblemTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+
+  // Khiên đỏ viền vàng rực trên ngực Siêu Nhân Kinh Tế
+  ctx.fillStyle = '#9b1c1c';
+  ctx.beginPath();
+  ctx.moveTo(128, 16);
+  ctx.lineTo(232, 62);
+  ctx.lineTo(212, 178);
+  ctx.lineTo(128, 240);
+  ctx.lineTo(44, 178);
+  ctx.lineTo(24, 62);
+  ctx.closePath();
+  ctx.fill();
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = '#ffd54f';
+  ctx.stroke();
+
+  // Trục đồ thị cung - cầu & GDP tăng vọt
+  ctx.strokeStyle = 'rgba(255, 240, 180, 0.55)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(58, 176);
+  ctx.lineTo(198, 176);
+  ctx.moveTo(58, 176);
+  ctx.lineTo(58, 72);
+  ctx.stroke();
+
+  // Đường tăng trưởng xanh-vàng phát sáng
+  ctx.strokeStyle = '#6bff95';
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(68, 164);
+  ctx.lineTo(104, 136);
+  ctx.lineTo(132, 148);
+  ctx.lineTo(186, 84);
+  ctx.stroke();
+
+  // Mũi tên tăng trưởng
+  ctx.fillStyle = '#6bff95';
+  ctx.beginPath();
+  ctx.moveTo(194, 74);
+  ctx.lineTo(166, 82);
+  ctx.lineTo(186, 104);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#ffe57f';
+  ctx.font = 'bold 34px "Be Vietnam Pro", system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('GDP ↗', 128, 214);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function createWishTagTexture(wishText) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = 'rgba(255, 246, 214, 0.94)';
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  if (typeof ctx.roundRect === 'function') {
+    ctx.roundRect(14, 18, 484, 92, 26);
+  } else {
+    ctx.rect(14, 18, 484, 92);
+  }
+  ctx.fill();
+  ctx.stroke();
+
+  const clean = (wishText || 'Tâm an vạn sự lành 🏮').trim().slice(0, 34);
+  ctx.fillStyle = '#7c2d12';
+  ctx.font = 'bold 28px "Be Vietnam Pro", system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`🏮 ${clean}`, 256, 65);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function createZoneSignTexture(title, subtitle = '', accent = '#f5b942') {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 176;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#4a2114';
+  ctx.fillRect(0, 0, 512, 176);
+
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 10;
+  ctx.strokeRect(10, 10, 492, 156);
+
+  ctx.fillStyle = '#fff1c9';
+  ctx.font = 'bold 42px "Be Vietnam Pro", system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(title, 256, subtitle ? 68 : 90);
+
+  if (subtitle) {
+    ctx.fillStyle = accent;
+    ctx.font = '600 24px "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.fillText(subtitle, 256, 124);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}

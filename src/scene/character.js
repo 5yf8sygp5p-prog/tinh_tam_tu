@@ -41,43 +41,6 @@ function createRoundedFrameShape(w, h, r, thickness) {
   return outer;
 }
 
-function createNameplateTexture(nameText) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 112;
-  const ctx = canvas.getContext('2d');
-
-  // Nền thẻ pháp danh bo tròn ấm áp
-  const x = 26, y = 16, w = 460, h = 80, r = 40;
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-
-  ctx.fillStyle = 'rgba(54, 31, 18, 0.78)';
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = 'rgba(249, 214, 132, 0.85)';
-  ctx.stroke();
-
-  ctx.fillStyle = '#fff5dc';
-  ctx.font = 'bold 38px "Be Vietnam Pro", system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(`🪷 ${nameText}`, 256, 57);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
 export class ChibiMonk {
   constructor() {
     this.group = new THREE.Group();
@@ -98,6 +61,9 @@ export class ChibiMonk {
     this.hasTempGoldenAura = false;
     this.purifyPulseTimer = 0;
     this.squashTimer = 0;
+    this.worshipTimer = 0;
+    this.worshipDuration = 5.4;
+    this.worshipBows = 3;
     this.isFirstPersonHidden = false;
 
     this.initMaterials();
@@ -234,59 +200,117 @@ export class ChibiMonk {
     this.torsoGroup = new THREE.Group();
     this.bodyRoot.add(this.torsoGroup);
 
-    // Phần ngực và vai trần (bên phải chú tiểu = -X theo hướng nhìn +Z)
-    const upperChestGeo = new THREE.SphereGeometry(0.245, 28, 22);
-    upperChestGeo.scale(1.06, 0.85, 0.82);
-    const upperChest = new THREE.Mesh(upperChestGeo, this.skinMat);
-    upperChest.position.set(-0.02, 0.74, 0.0);
-    this.torsoGroup.add(upperChest);
+    // Mọi lớp thân đều dùng chung hệ số dẹt (1.04, 1, 0.88) để các bề mặt khớp nhau, không z-fighting
+    const SX = 1.04;
+    const SZ = 0.88;
 
-    // Cổ tròn xinh
+    // 1) Lõi thân (da) — chỉ lộ ra ở ngực/vai phải trần phía trên mép áo, bán kính nhỏ hơn áo trong để không bao giờ z-fight
+    const corePts = [
+      new THREE.Vector2(0.0, 0.50),
+      new THREE.Vector2(0.184, 0.50),
+      new THREE.Vector2(0.186, 0.66),
+      new THREE.Vector2(0.194, 0.74),
+      new THREE.Vector2(0.172, 0.82),
+      new THREE.Vector2(0.118, 0.86),
+      new THREE.Vector2(0.0, 0.86)
+    ];
+    const coreGeo = new THREE.LatheGeometry(corePts, 40);
+    coreGeo.scale(SX, 1, SZ);
+    this.torsoCore = new THREE.Mesh(coreGeo, this.skinMat);
+    this.torsoGroup.add(this.torsoCore);
+
+    // Cổ tròn xinh (nằm gọn phía trên lõi thân)
     const neck = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.125, 0.145, 0.16, 20),
+      new THREE.CylinderGeometry(0.122, 0.142, 0.16, 20),
       this.skinMat
     );
     neck.position.set(0, 0.88, 0);
     this.torsoGroup.add(neck);
 
-    // Thân y cà sa chính (LatheGeometry suông nhẹ hình chuông bầu chibi)
-    const robePoints = [
-      new THREE.Vector2(0.01, 0.12),
-      new THREE.Vector2(0.285, 0.12),
-      new THREE.Vector2(0.315, 0.15),
-      new THREE.Vector2(0.305, 0.34),
-      new THREE.Vector2(0.275, 0.56),
-      new THREE.Vector2(0.235, 0.74),
-      new THREE.Vector2(0.14, 0.78),
-      new THREE.Vector2(0.0, 0.78)
+    // 2) Áo trong (tunic) cà sa vàng cam — luôn bọc hẳn bên ngoài lõi thân (offset >= 0.022), có viền cổ tròn mịn
+    const tunicPts = [
+      new THREE.Vector2(0.0, 0.10),
+      new THREE.Vector2(0.285, 0.10),
+      new THREE.Vector2(0.312, 0.14),
+      new THREE.Vector2(0.305, 0.30),
+      new THREE.Vector2(0.272, 0.48),
+      new THREE.Vector2(0.236, 0.62),
+      new THREE.Vector2(0.220, 0.67),
+      new THREE.Vector2(0.206, 0.688),
+      new THREE.Vector2(0.186, 0.682)
     ];
-    const robeGeo = new THREE.LatheGeometry(robePoints, 36);
-    // Hơi dẹt nhẹ chiều trước-sau cho tự nhiên
-    robeGeo.scale(1.04, 1.0, 0.88);
-    this.robeMesh = new THREE.Mesh(robeGeo, this.robeMat);
+    const tunicGeo = new THREE.LatheGeometry(tunicPts, 40);
+    tunicGeo.scale(SX, 1, SZ);
+    this.robeMesh = new THREE.Mesh(tunicGeo, this.robeMat);
     this.torsoGroup.add(this.robeMesh);
 
-    // Vạt chéo vai trái (+X là vai trái của chú tiểu, để lộ vai phải -X trần)
-    const sashGeo = new THREE.TorusGeometry(0.235, 0.068, 18, 36);
-    sashGeo.scale(1.05, 1.15, 0.92);
+    // Gấu áo viền đậm (vòng torus nằm hẳn ngoài thân, không đè mặt phẳng nào)
+    const hem = new THREE.Mesh(new THREE.TorusGeometry(0.302, 0.015, 10, 40), this.robeDeepMat);
+    hem.rotation.x = Math.PI / 2;
+    hem.scale.set(SX, SZ, 1);
+    hem.position.y = 0.118;
+    this.torsoGroup.add(hem);
+
+    // 3) Yếm lưng phủ kín phần lưng trên & vai trái sau (offset rõ +0.016 ngoài lõi thân & tunic để không nhấp nháy)
+    const yokePts = [
+      new THREE.Vector2(0.232, 0.655),
+      new THREE.Vector2(0.230, 0.72),
+      new THREE.Vector2(0.214, 0.80),
+      new THREE.Vector2(0.162, 0.858)
+    ];
+    const yokeGeo = new THREE.LatheGeometry(yokePts, 28, Math.PI * 0.55, Math.PI * 0.9);
+    yokeGeo.scale(SX, 1, SZ);
+    const yokeMat = this.robeMat.clone();
+    yokeMat.side = THREE.DoubleSide;
+    const yoke = new THREE.Mesh(yokeGeo, yokeMat);
+    this.torsoGroup.add(yoke);
+
+    // 4) Vạt chéo ngoài (kasaya): vòng vải liên tục khép kín vắt từ vai trái chéo trước ngực xuống hông phải rồi vòng ra sau lưng về lại vai trái
+    const bodyRadiusAt = (y) => {
+      const prof = [
+        [0.42, 0.284],
+        [0.50, 0.268],
+        [0.60, 0.240],
+        [0.67, 0.222],
+        [0.74, 0.208],
+        [0.82, 0.184]
+      ];
+      if (y <= prof[0][0]) return prof[0][1];
+      for (let i = 0; i < prof.length - 1; i++) {
+        const [y0, r0] = prof[i];
+        const [y1, r1] = prof[i + 1];
+        if (y >= y0 && y <= y1) {
+          return r0 + ((y - y0) / (y1 - y0)) * (r1 - r0);
+        }
+      }
+      return prof[prof.length - 1][1];
+    };
+    const sashPoints = [];
+    const SASH_STEPS = 36;
+    for (let i = 0; i < SASH_STEPS; i++) {
+      const t = (i / SASH_STEPS) * Math.PI * 2;
+      // Điểm cao nhất tại vai trái (+X, phi ≈ PI/2), điểm thấp nhất tại hông phải (-X, phi ≈ -PI/2)
+      const phi = Math.PI * 0.5 - t;
+      const y = 0.64 + Math.cos(t) * 0.19; // 0.83 tại vai trái -> 0.45 tại hông phải
+      const rr = bodyRadiusAt(y) + 0.032;
+      sashPoints.push(new THREE.Vector3(rr * SX * Math.sin(phi), y, rr * SZ * Math.cos(phi)));
+    }
+    const sashCurve = new THREE.CatmullRomCurve3(sashPoints, true);
+    const sashGeo = new THREE.TubeGeometry(sashCurve, 64, 0.052, 14, true);
     const sash = new THREE.Mesh(sashGeo, this.robeDeepMat);
-    sash.position.set(0.045, 0.69, 0.015);
-    sash.rotation.z = -0.62;
-    sash.rotation.x = 0.22;
     this.torsoGroup.add(sash);
 
-    // Lớp nếp gấp vai trái đắp lên trên
-    const leftShoulderCapGeo = new THREE.SphereGeometry(0.165, 24, 18);
-    leftShoulderCapGeo.scale(1.05, 0.88, 1.08);
+    // Nếp vải phủ vai trái — ôm trọn bả vai trái nối mượt sang ống tay áo cà sa
+    const leftShoulderCapGeo = new THREE.SphereGeometry(0.142, 24, 18);
+    leftShoulderCapGeo.scale(1.06, 0.86, 1.02);
     const leftShoulderCap = new THREE.Mesh(leftShoulderCapGeo, this.robeTrimMat);
-    leftShoulderCap.position.set(0.19, 0.77, 0.01);
-    leftShoulderCap.rotation.z = -0.3;
+    leftShoulderCap.position.set(0.212, 0.778, 0.0);
     this.torsoGroup.add(leftShoulderCap);
 
-    // Tấm yếm vạt trước hình chữ U bo góc (đúng chuẩn ảnh chibi gốc)
+    // 5) Tấm yếm trước hình chữ U — đặt nhô ra phía trước theo đúng độ nghiêng vạt áo, không bao giờ chìm vào thân
     const apronShape = new THREE.Shape();
-    const aw = 0.115;
-    const ah = 0.20;
+    const aw = 0.112;
+    const ah = 0.195;
     const ar = 0.038;
     apronShape.moveTo(-aw, ah);
     apronShape.lineTo(aw, ah);
@@ -297,41 +321,32 @@ export class ChibiMonk {
     apronShape.closePath();
 
     const apronGeo = new THREE.ExtrudeGeometry(apronShape, {
-      depth: 0.032,
+      depth: 0.018,
       bevelEnabled: true,
-      bevelThickness: 0.014,
-      bevelSize: 0.012,
-      bevelSegments: 4
+      bevelThickness: 0.007,
+      bevelSize: 0.007,
+      bevelSegments: 3
     });
     const apron = new THREE.Mesh(apronGeo, this.robeTrimMat);
-    apron.position.set(0.0, 0.37, 0.245);
-    apron.rotation.x = -0.05;
+    apron.position.set(0.0, 0.405, 0.252);
+    apron.rotation.x = -0.21;
     this.torsoGroup.add(apron);
 
-    // Nút thắt nơ vải cà sa trước ngực (ngay phía trên hai bàn tay chắp)
+    // 6) Nút thắt nơ vải: đặt nổi bật trên vạt chéo phía trên hai bàn tay chắp
     const knotGroup = new THREE.Group();
-    knotGroup.position.set(-0.015, 0.59, 0.255);
-    const knotCenter = new THREE.Mesh(
-      new THREE.SphereGeometry(0.032, 14, 14),
-      this.robeTrimMat
-    );
+    knotGroup.position.set(0.0, 0.625, 0.302);
+    const knotCenter = new THREE.Mesh(new THREE.SphereGeometry(0.03, 14, 14), this.robeTrimMat);
     knotCenter.scale.set(1.1, 0.9, 0.8);
     knotGroup.add(knotCenter);
 
-    const bowLeft = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.02, 0.036, 8, 12),
-      this.robeDeepMat
-    );
-    bowLeft.position.set(-0.038, 0.014, -0.004);
+    const bowLeft = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.034, 8, 12), this.robeDeepMat);
+    bowLeft.position.set(-0.036, 0.012, 0.004);
     bowLeft.rotation.z = 0.85;
     knotGroup.add(bowLeft);
 
-    const bowRight = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.02, 0.036, 8, 12),
-      this.robeDeepMat
-    );
-    bowRight.position.set(0.036, -0.01, -0.004);
-    bowRight.rotation.z = 0.85;
+    const bowRight = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.034, 8, 12), this.robeDeepMat);
+    bowRight.position.set(0.034, -0.01, 0.004);
+    bowRight.rotation.z = -0.85;
     knotGroup.add(bowRight);
 
     this.torsoGroup.add(knotGroup);
@@ -702,31 +717,31 @@ export class ChibiMonk {
   }
 
   buildArmsAndHands() {
-    // Tay phải (-X): Trần, cong mềm mại ra phía trước bụng để chắp tay
+    // Tay phải (-X): Trần, cong mềm mại ra phía trước bụng để chắp tay (không đâm xuyên yếm áo)
     this.rightArmPivot = new THREE.Group();
-    this.rightArmPivot.position.set(-0.235, 0.75, 0.02);
+    this.rightArmPivot.position.set(-0.238, 0.75, 0.025);
     this.torsoGroup.add(this.rightArmPivot);
 
     const rightArmCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(-0.055, -0.11, 0.08),
-      new THREE.Vector3(0.02, -0.21, 0.20),
-      new THREE.Vector3(0.175, -0.245, 0.275)
+      new THREE.Vector3(-0.058, -0.11, 0.095),
+      new THREE.Vector3(0.025, -0.21, 0.225),
+      new THREE.Vector3(0.182, -0.242, 0.298)
     ]);
     const rightArmMesh = new THREE.Mesh(
-      new THREE.TubeGeometry(rightArmCurve, 20, 0.058, 14, false),
+      new THREE.TubeGeometry(rightArmCurve, 20, 0.056, 14, false),
       this.skinMat
     );
     const rightShoulderCap = new THREE.Mesh(
-      new THREE.SphereGeometry(0.062, 16, 16),
+      new THREE.SphereGeometry(0.06, 16, 16),
       this.skinMat
     );
     this.rightArmPivot.add(rightShoulderCap, rightArmMesh);
 
     // Bàn tay phải tròn xinh
     this.rightHand = new THREE.Group();
-    this.rightHand.position.set(0.195, -0.248, 0.28);
-    const rPalm = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 16), this.skinMat);
+    this.rightHand.position.set(0.198, -0.244, 0.304);
+    const rPalm = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 16), this.skinMat);
     rPalm.scale.set(1.12, 0.88, 0.78);
     this.rightHand.add(rPalm);
     for (let f = 0; f < 3; f++) {
@@ -742,30 +757,30 @@ export class ChibiMonk {
 
     // Tay trái (+X): Mặc ống tay áo cà sa cam rộng, bàn tay lồng vào tay phải
     this.leftArmPivot = new THREE.Group();
-    this.leftArmPivot.position.set(0.235, 0.75, 0.02);
+    this.leftArmPivot.position.set(0.238, 0.75, 0.025);
     this.torsoGroup.add(this.leftArmPivot);
 
     const leftSleeveCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(0.055, -0.10, 0.08),
-      new THREE.Vector3(-0.01, -0.19, 0.19),
-      new THREE.Vector3(-0.115, -0.23, 0.255)
+      new THREE.Vector3(0.058, -0.10, 0.095),
+      new THREE.Vector3(-0.012, -0.19, 0.215),
+      new THREE.Vector3(-0.118, -0.228, 0.278)
     ]);
     const leftSleeveMesh = new THREE.Mesh(
-      new THREE.TubeGeometry(leftSleeveCurve, 20, 0.074, 16, false),
+      new THREE.TubeGeometry(leftSleeveCurve, 20, 0.072, 16, false),
       this.robeTrimMat
     );
     // Viền cổ tay áo cà sa
     const sleeveCuff = new THREE.Mesh(
-      new THREE.TorusGeometry(0.066, 0.018, 12, 20),
+      new THREE.TorusGeometry(0.078, 0.015, 12, 24),
       this.robeDeepMat
     );
-    sleeveCuff.position.set(-0.115, -0.23, 0.255);
+    sleeveCuff.position.set(-0.118, -0.228, 0.278);
     sleeveCuff.rotation.y = 0.85;
 
-    this.leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.056, 16, 16), this.skinMat);
+    this.leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.054, 16, 16), this.skinMat);
     this.leftHand.scale.set(1.08, 0.85, 0.75);
-    this.leftHand.position.set(-0.175, -0.246, 0.272);
+    this.leftHand.position.set(-0.178, -0.244, 0.295);
 
     this.leftArmPivot.add(leftSleeveMesh, sleeveCuff, this.leftHand);
   }
@@ -1092,6 +1107,22 @@ export class ChibiMonk {
     this.squashTimer = 0.2;
   }
 
+  // Vái lạy 3 lần trước bàn thờ Siêu Nhân Kinh Tế
+  startWorship(bows = 3, duration = 3.6) {
+    this.worshipBows = bows;
+    this.worshipDuration = duration;
+    this.worshipTimer = duration;
+    this.updatePropsVisibility();
+  }
+
+  isWorshipping() {
+    return this.worshipTimer > 0;
+  }
+
+  isBowing() {
+    return this.worshipTimer > 0;
+  }
+
   setFirstPersonHidden(hidden) {
     this.isFirstPersonHidden = hidden;
     if (this.headGroup) this.headGroup.visible = !hidden;
@@ -1111,8 +1142,10 @@ export class ChibiMonk {
   }
 
   updatePropsVisibility() {
+    // Chỉ hiển thị chổi khi người chơi chủ động rút chổi (phím B hoặc nút HUD), không tự hiện khi bấm Space
     const showBroom =
-      (this.hasBroomEquipped || this.sweepActionTimer > 0) &&
+      this.hasBroomEquipped &&
+      !this.isWorshipping() &&
       this.state !== 'meditate' &&
       this.state !== 'chant' &&
       this.state !== 'bell';
@@ -1276,8 +1309,25 @@ export class ChibiMonk {
       this.rightFoot.rotation.set(0, 0, 0);
     }
 
-    // Hiệu ứng đưa chổi quét lá qua lại mượt mà
-    if (this.sweepActionTimer > 0) {
+    // Vái lạy cầu độ: cúi người chắp tay 3 lần, mượt, không xê dịch áo — và vẫn hỗ trợ spam phím F niệm Phật song song
+    const wasWorshipping = this.worshipTimer > 0;
+    if (this.worshipTimer > 0) {
+      this.worshipTimer = Math.max(0, this.worshipTimer - dt);
+      const prog = 1 - this.worshipTimer / this.worshipDuration;
+      const frac = (prog * this.worshipBows) % 1;
+      const bow = Math.sin(Math.min(1, frac / 0.85) * Math.PI);
+      this.torsoGroup.rotation.x = bow * 0.62;
+      this.headGroup.rotation.x = bow * 0.30;
+      this.bodyRoot.position.y = -bow * 0.035;
+      this.rightArmPivot.rotation.x = 0.14 + bow * 0.12;
+      this.leftArmPivot.rotation.x = 0.14 + bow * 0.12;
+      if (this.worshipTimer === 0 && wasWorshipping) {
+        this.updatePropsVisibility();
+      }
+    }
+
+    // Hiệu ứng đưa chổi quét lá qua lại mượt mà (chỉ khi đang cầm chổi)
+    if (this.sweepActionTimer > 0 && this.hasBroomEquipped && !this.isWorshipping()) {
       const p = 1 - this.sweepActionTimer / 0.46; // 0 -> 1
       const swing = Math.sin(p * Math.PI * 2) * 0.68;
       this.torsoGroup.rotation.y = swing * 0.35;
@@ -1292,7 +1342,7 @@ export class ChibiMonk {
       this.broomGroup.position.x = 0;
     }
 
-    // Hiệu ứng gõ mõ / cúi lễ thỉnh chuông
+    // Hiệu ứng gõ mõ / cúi lễ thỉnh chuông / spam F niệm Phật khi đang vái lạy
     if (this.strikeActionTimer > 0) {
       const sp = Math.sin((1 - this.strikeActionTimer / 0.28) * Math.PI);
       if (this.state === 'chant') {
@@ -1303,6 +1353,16 @@ export class ChibiMonk {
         // Chắp tay cúi đầu thành kính khi thỉnh Đại Hồng Chung
         this.torsoGroup.rotation.x = sp * 0.22;
         this.headGroup.rotation.x = sp * 0.26;
+      } else if (this.worshipTimer > 0) {
+        // Cộng dồn nhịp gõ mõ / chắp tay thành kính lên hoạt ảnh đang vái lạy mà không hủy động tác vái
+        this.rightArmPivot.rotation.x += sp * 0.16;
+        this.leftArmPivot.rotation.x += sp * 0.16;
+        this.headGroup.rotation.x += sp * 0.08;
+      } else {
+        // Niệm Phật nhanh tại chỗ (phím F)
+        this.rightArmPivot.rotation.x += sp * 0.2;
+        this.leftArmPivot.rotation.x += sp * 0.2;
+        this.headGroup.rotation.x += sp * 0.09;
       }
     } else {
       this.malletGroup.rotation.x = 0;

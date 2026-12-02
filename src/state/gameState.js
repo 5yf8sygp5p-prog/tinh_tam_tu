@@ -1,27 +1,40 @@
 // src/state/gameState.js
 // Centralized reactive state store with localStorage persistence, URL rival parsing,
-// and clean cloud-sync hooks (exportCloudSnapshot / importCloudSnapshot / setCloudSyncAdapter) ready for Supabase.
+// Multi-Zone tracking, Wild Herbs, Chợ Chay Relics, Koi MPS boost, Friend Temple Visits,
+// Deadline Stress Burst, and Supabase-ready cloud sync hooks.
 
 import {
   ZEN_RANKS,
   SHOP_ITEMS,
   FARM_UPGRADES,
+  MARKET_ITEMS,
   ACHIEVEMENTS,
   NPC_ACTIVITIES,
   DEFAULT_RIVALS,
   createDailyQuests
 } from '../config/gameData.js';
 
-const STORAGE_KEY = 'tinh_tam_tu_save_v5';
+const STORAGE_KEY = 'tinh_tam_tu_save_v6';
 
 export class GameState {
   constructor() {
     this.playerName = 'Tiểu Sa Di';
-    this.merit = 65;
-    this.totalMerit = 65;
+    this.merit = 85;
+    this.totalMerit = 85;
     this.zenXp = 0;
     this.day = 1;
     this.bestChallengeScore = 0;
+
+    // Multi-Zone & New Economy State
+    this.currentZone = 'courtyard'; // 'courtyard' | 'mountain' | 'market'
+    this.herbs = 2;                 // Thảo Dược Núi hái trên Đường Leo Núi
+    this.relicMpsBonus = 0;         // MPS vĩnh viễn từ Pháp Khí Chợ Chay
+    this.relicPctBonus = 0;         // % Công Đức vĩnh viễn từ Mảnh Xá Lợi Chợ Chay
+
+    // Friend Temple Visit State
+    this.visitingFriend = null;     // null | { id, name, score, rankTitle, decor, incenseDone, sweepDone }
+    this.visitLog = [];             // [{ friendName, action, time }]
+    this.dailyVisitedActions = {};  // { friendId: { incense: bool, sweep: bool } }
 
     this.xaLoiCount = 0;
     this.bossesDefeated = 0;
@@ -39,7 +52,9 @@ export class GameState {
       teasBrewed: 0,
       decorPlaced: 0,
       fortunesDrawn: 0,
-      photosTaken: 0
+      photosTaken: 0,
+      econWorships: 0,
+      herbsCollected: 0
     };
     this.unlockedAchievements = new Set();
     this.placedDecorations = [];
@@ -69,9 +84,14 @@ export class GameState {
     this.feverTimer = 0;
     this.activeBuffs = [];
 
+    // 30s Challenge & 15s Deadline Stress Burst
     this.challengeActive = false;
     this.challengeTimer = 0;
     this.challengeScore = 0;
+
+    this.deadlineBurstActive = false;
+    this.deadlineBurstTimer = 0;
+    this.deadlineBurstHits = 0;
 
     this.friendChallenger = null;
     this.passiveAccum = 0;
@@ -80,14 +100,13 @@ export class GameState {
     this.lastRankPosition = null;
 
     this.listeners = new Set();
-    this.cloudSyncAdapter = null; // Hook sẵn cho Supabase sync
+    this.cloudSyncAdapter = null;
 
     this.load();
     this.parseChallengerFromURL();
     this.lastRankPosition = this.getPlayerLeaderboardRank();
   }
 
-  // === CLOUD SYNC HOOKS (SUPABASE READY) ===
   setCloudSyncAdapter(adapter) {
     this.cloudSyncAdapter = adapter;
   }
@@ -100,6 +119,11 @@ export class GameState {
       zenXp: Math.floor(this.zenXp),
       day: this.day,
       bestChallengeScore: Math.floor(this.bestChallengeScore),
+      herbs: this.herbs,
+      relicMpsBonus: this.relicMpsBonus,
+      relicPctBonus: this.relicPctBonus,
+      visitLog: this.visitLog.slice(0, 12),
+      dailyVisitedActions: this.dailyVisitedActions,
       xaLoiCount: this.xaLoiCount,
       bossesDefeated: this.bossesDefeated,
       bodhiLevel: this.bodhiLevel,
@@ -139,7 +163,8 @@ export class GameState {
           best30: rivalBest30,
           rate: 0,
           isFriend: true,
-          rankTitle: '⚔️ Bạn Thách Đấu'
+          rankTitle: '⚔️ Bạn Thách Đấu',
+          decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree']
         };
       }
     } catch (_) {}
@@ -154,6 +179,13 @@ export class GameState {
     if (typeof p.zenXp === 'number') this.zenXp = p.zenXp;
     if (typeof p.day === 'number') this.day = p.day;
     if (typeof p.bestChallengeScore === 'number') this.bestChallengeScore = p.bestChallengeScore;
+    if (typeof p.herbs === 'number') this.herbs = p.herbs;
+    if (typeof p.relicMpsBonus === 'number') this.relicMpsBonus = p.relicMpsBonus;
+    if (typeof p.relicPctBonus === 'number') this.relicPctBonus = p.relicPctBonus;
+    if (Array.isArray(p.visitLog)) this.visitLog = p.visitLog;
+    if (p.dailyVisitedActions && typeof p.dailyVisitedActions === 'object') {
+      this.dailyVisitedActions = p.dailyVisitedActions;
+    }
     if (typeof p.xaLoiCount === 'number') this.xaLoiCount = p.xaLoiCount;
     if (typeof p.bossesDefeated === 'number') this.bossesDefeated = p.bossesDefeated;
     if (typeof p.bodhiLevel === 'number') this.bodhiLevel = p.bodhiLevel;
@@ -191,9 +223,9 @@ export class GameState {
     try {
       const raw =
         localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem('tinh_tam_tu_save_v5') ||
         localStorage.getItem('tinh_tam_tu_save_v4') ||
-        localStorage.getItem('tinh_tam_tu_save_v3') ||
-        localStorage.getItem('tinh_tam_tu_save_v2');
+        localStorage.getItem('tinh_tam_tu_save_v3');
       if (!raw) return;
       this.applySavedPayload(JSON.parse(raw));
     } catch (_) {}
@@ -201,10 +233,7 @@ export class GameState {
 
   save(triggerCloud = true) {
     try {
-      const payload = {
-        ...this.exportCloudSnapshot(),
-        rivals: this.rivals
-      };
+      const payload = { ...this.exportCloudSnapshot(), rivals: this.rivals };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       if (triggerCloud && this.cloudSyncAdapter && typeof this.cloudSyncAdapter.push === 'function') {
         this.cloudSyncAdapter.push(payload);
@@ -228,6 +257,148 @@ export class GameState {
     this.emit({ type: 'name_change', name: this.playerName });
   }
 
+  // === ZONE & HERBS & CHỢ CHAY ===
+  setZone(zoneId) {
+    if (this.currentZone === zoneId) return;
+    this.currentZone = zoneId;
+    this.emit({ type: 'zone_change', zone: zoneId });
+  }
+
+  collectHerb(amount = 1, label = 'Thảo Dược Núi') {
+    this.herbs += amount;
+    const meritGain = Math.round(18 * amount * this.getTotalMultiplier());
+    this.addReward(meritGain, 10 * amount, `Hái ${label}`);
+    this.recordStat('herbsCollected', amount);
+    return meritGain;
+  }
+
+  purchaseMarketItem(itemId, payWithHerbs = false) {
+    const item = MARKET_ITEMS.find((it) => it.id === itemId);
+    if (!item) return false;
+
+    if (payWithHerbs) {
+      if (this.herbs < item.herbCost) return false;
+      this.herbs -= item.herbCost;
+    } else {
+      if (this.merit < item.meritCost) return false;
+      this.merit -= item.meritCost;
+    }
+
+    if (item.id === 'veg_bao') {
+      const gain = Math.round(95 * this.getTotalMultiplier());
+      this.addReward(gain, 45, 'Thưởng thức Bánh Bao Chay');
+    } else if (item.id === 'lingzhi_pho') {
+      this.addTempBuff({
+        id: 'market_pho',
+        label: 'Phở Chay Linh Chi (x2 Công Đức)',
+        icon: '🍜',
+        duration: 35,
+        meritMult: 2,
+        goldenAura: true
+      });
+    } else if (item.id === 'mountain_tea_pack') {
+      this.brewedTeaCount += 2;
+      this.addTempBuff({
+        id: 'market_tea',
+        label: 'Trà Tuyết Shan (x2 Niệm Phật)',
+        icon: '🍵',
+        duration: 30,
+        chantMult: 2
+      });
+    } else if (item.id === 'agarwood_relic') {
+      this.relicMpsBonus += 6;
+    } else if (item.id === 'ancient_sarira_shard') {
+      this.relicPctBonus += 10;
+      this.addReward(50, 220, 'Thỉnh Mảnh Xá Lợi Cổ Tự');
+    }
+
+    this.emit({ type: 'market_buy', item, payWithHerbs });
+    return true;
+  }
+
+  // === FRIEND TEMPLE VISIT ("THĂM CHÙA BẠN BÈ") ===
+  getFriendTempleByCode(rawCode) {
+    const clean = (rawCode || '').trim();
+    if (!clean) return null;
+
+    // Nếu trùng tên rival có sẵn hoặc bạn thách đấu
+    const board = this.getLeaderboard().filter((e) => !e.isPlayer);
+    const match = board.find(
+      (e) => e.name.toLowerCase() === clean.toLowerCase() || e.id.toLowerCase() === clean.toLowerCase()
+    );
+    if (match) {
+      return {
+        id: match.id,
+        name: match.name,
+        score: match.score,
+        rankTitle: match.rankTitle,
+        decor: match.decor || ['koi_fish', 'lanterns', 'incense_burner']
+      };
+    }
+
+    // Hoặc tạo ngay ngôi chùa từ mã/tên bạn bè nhập tay
+    let hash = 0;
+    for (let i = 0; i < clean.length; i++) hash = (hash * 31 + clean.charCodeAt(i)) % 10000;
+    const score = 450 + (hash % 8500);
+    const rankIdx = Math.min(ZEN_RANKS.length - 1, Math.floor(score / 1200));
+    return {
+      id: `friend_${clean.toLowerCase().replace(/[^a-z0-9]/g, '_')}`,
+      name: clean.slice(0, 22),
+      score,
+      rankTitle: ZEN_RANKS[rankIdx].title,
+      decor: ['koi_fish', 'lanterns', ...(hash % 2 === 0 ? ['incense_burner', 'sacred_tree'] : [])]
+    };
+  }
+
+  startVisitingFriend(friendObj) {
+    if (!friendObj) return;
+    if (!this.dailyVisitedActions[friendObj.id]) {
+      this.dailyVisitedActions[friendObj.id] = { incense: false, sweep: false };
+    }
+    this.visitingFriend = { ...friendObj };
+    this.currentZone = 'courtyard';
+    this.recordStat('herbsCollected', 1); // Tính vào tiến độ Hành Giả Thập Phương
+    this.emit({ type: 'visit_start', friend: this.visitingFriend });
+  }
+
+  leaveFriendTemple() {
+    if (!this.visitingFriend) return;
+    const prev = this.visitingFriend;
+    this.visitingFriend = null;
+    this.emit({ type: 'visit_end', friend: prev });
+  }
+
+  performFriendVisitAction(actionType) {
+    if (!this.visitingFriend) return { ok: false, reason: 'not_visiting' };
+    const fid = this.visitingFriend.id;
+    const rec = this.dailyVisitedActions[fid] || { incense: false, sweep: false };
+    this.dailyVisitedActions[fid] = rec;
+
+    if (rec[actionType]) return { ok: false, reason: 'already_done' };
+    rec[actionType] = true;
+
+    const isIncense = actionType === 'incense';
+    const baseMerit = isIncense ? 55 : 48;
+    const gain = Math.round(baseMerit * this.getTotalMultiplier());
+    this.addReward(gain, isIncense ? 25 : 20, isIncense ? 'Thắp hương chúc phúc bạn bè' : 'Quét lá giúp chùa bạn');
+
+    this.visitLog.unshift({
+      friendName: this.visitingFriend.name,
+      action: isIncense ? '🕯️ Thắp hương chúc phúc' : '🧹 Quét lá giúp sân chùa',
+      merit: gain,
+      time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+    });
+    if (this.visitLog.length > 10) this.visitLog.pop();
+
+    this.emit({ type: 'visit_action', actionType, gain, friend: this.visitingFriend });
+    return { ok: true, gain };
+  }
+
+  getFriendVisitStatus(friendId) {
+    return this.dailyVisitedActions[friendId] || { incense: false, sweep: false };
+  }
+
+  // === MULTIPLIERS, PRESTIGE & ACHIEVEMENTS ===
   getPrestigeMultiplier() {
     return 1 + this.xaLoiCount * 0.5;
   }
@@ -287,7 +458,7 @@ export class GameState {
     ACHIEVEMENTS.forEach((a) => {
       if (this.unlockedAchievements.has(a.id)) pct += a.permBonusPct;
     });
-    return pct;
+    return pct + this.relicPctBonus;
   }
 
   getAchievementBonusMultiplier() {
@@ -323,6 +494,7 @@ export class GameState {
     let mult = this.getPrestigeMultiplier() * this.getAchievementBonusMultiplier();
     if (this.feverTimer > 0) mult *= 3;
     if (this.challengeActive) mult *= 2;
+    if (this.deadlineBurstActive) mult *= 2;
     this.activeBuffs.forEach((b) => {
       if (b.remaining > 0 && b.meritMult > 1) mult *= b.meritMult;
     });
@@ -337,7 +509,8 @@ export class GameState {
   }
 
   getMeritPerSecond() {
-    let baseRate = this.bodhiLevel * 3;
+    // Cây Bồ Đề (+3/cấp) + Cá Koi lớn (+1.5/cấp) + Pháp Khí Chợ Chay + Farm Upgrades
+    let baseRate = this.bodhiLevel * 3 + this.koiGrowthLevel * 1.5 + this.relicMpsBonus;
     FARM_UPGRADES.forEach((u) => {
       baseRate += (this.farmLevels[u.id] || 0) * u.perSecBonus;
     });
@@ -465,18 +638,20 @@ export class GameState {
     if (grew) this.koiGrowthLevel += 1;
     const base = isNight ? 32 : 20;
     const gain = Math.round(base * this.getTotalMultiplier());
-    this.addReward(gain, 12, isNight ? 'Thả hoa đăng & cho cá Koi ăn' : 'Cho cá Koi ăn');
+    this.addReward(gain, 12, isNight ? 'Thả hoa đăng & phóng sinh cá Koi' : 'Cho cá Koi ăn');
     this.emit({ type: 'koi_fed', level: this.koiGrowthLevel, isNight });
     return { grew, level: this.koiGrowthLevel, gain };
   }
 
-  performQuickChant(atSanctuaryBonus = false) {
+  // Hỗ trợ spam F ngay cả khi đang vái lạy Siêu Nhân Kinh Tế (+25% Thành Tâm Cầu Độ bonus!)
+  performQuickChant(atSanctuaryBonus = false, isBowingAtAltar = false) {
     const base = (atSanctuaryBonus ? 4 : 2) + this.getFarmBonusPerAction();
-    const mult = this.getTotalMultiplier() * this.getChantExtraMultiplier();
+    const altarWorshipMult = isBowingAtAltar ? 1.25 : 1.0;
+    const mult = this.getTotalMultiplier() * this.getChantExtraMultiplier() * altarWorshipMult;
     const gained = Math.round(base * mult);
 
     if (this.feverTimer <= 0) {
-      const chargeStep = (atSanctuaryBonus ? 7 : 5) * this.getChantExtraMultiplier();
+      const chargeStep = (atSanctuaryBonus || isBowingAtAltar ? 7 : 5) * this.getChantExtraMultiplier();
       this.feverCharge = Math.min(100, this.feverCharge + chargeStep);
       if (this.feverCharge >= 100) {
         this.feverCharge = 0;
@@ -485,10 +660,22 @@ export class GameState {
       }
     }
 
-    this.addReward(gained, 1, 'Niệm Phật tích công đức');
+    if (this.deadlineBurstActive) {
+      this.deadlineBurstHits += 1;
+    }
+
+    this.addReward(gained, 1, isBowingAtAltar ? 'Thành Tâm Cầu Độ' : 'Niệm Phật tích công đức');
     this.advanceQuest('farm_chant', 1);
     this.recordStat('totalChants', 1);
     return gained;
+  }
+
+  startDeadlineBurst15s() {
+    if (this.deadlineBurstActive) return;
+    this.deadlineBurstActive = true;
+    this.deadlineBurstTimer = 15.0;
+    this.deadlineBurstHits = 0;
+    this.emit({ type: 'deadline_burst_start' });
   }
 
   purchaseFarmUpgrade(upgradeId) {
@@ -545,6 +732,19 @@ export class GameState {
         const isNewBest = score > this.bestChallengeScore;
         if (isNewBest) this.bestChallengeScore = score;
         this.emit({ type: 'challenge_end', score, isNewBest });
+      }
+    }
+
+    if (this.deadlineBurstActive) {
+      this.deadlineBurstTimer -= dt;
+      timerChanged = true;
+      if (this.deadlineBurstTimer <= 0) {
+        this.deadlineBurstActive = false;
+        this.deadlineBurstTimer = 0;
+        const hits = this.deadlineBurstHits;
+        const bonus = Math.round((45 + hits * 4) * this.getTotalMultiplier());
+        this.addReward(bonus, 40, 'Hoàn thành Xả Stress Deadline');
+        this.emit({ type: 'deadline_burst_end', hits, bonus });
       }
     }
 
@@ -617,6 +817,7 @@ export class GameState {
 
   startNewDay() {
     this.day += 1;
+    this.dailyVisitedActions = {};
     const bonusMerit = Math.round(80 * this.getPrestigeMultiplier());
     this.quests = createDailyQuests();
     this.addReward(bonusMerit, 45, 'Viên mãn công phu ngày mới');
@@ -678,7 +879,7 @@ export class GameState {
     const baseUrl =
       window.location.origin && window.location.origin.startsWith('http')
         ? `${window.location.origin}${window.location.pathname}`
-        : 'https://tuuu.netlify.app/';
+        : 'https://tinh-tam-tu.netlify.app/';
     const url = `${baseUrl}?rival=${encodeURIComponent(this.playerName)}&score=${Math.floor(
       this.totalMerit
     )}&best30=${Math.floor(this.bestChallengeScore)}`;

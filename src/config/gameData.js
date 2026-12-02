@@ -1,6 +1,6 @@
 // src/config/gameData.js
-// Cấu hình tập trung: Pháp Vị, Cửa Hàng (Linh Thú, Phụ Kiện, Cảnh Chùa), Nâng Cấp Farm,
-// Danh Hiệu Thành Tựu, Quẻ Xăm Tâm Linh, Bài Trí Sân Chùa, Khách Thập Phương & Bảng Vàng NPC.
+// Cấu hình tập trung: Pháp Vị, Cửa Hàng, Nâng Cấp Farm, Thành Tựu, Quẻ Xăm,
+// Phù Hộ Siêu Nhân Kinh Tế, Chợ Chay, Thảo Dược Núi, Kỳ Ngộ Leo Núi & Thăm Chùa Bạn Bè.
 
 export const ZEN_RANKS = [
   { title: 'Tiểu Sa Di', minXp: 0 },
@@ -10,6 +10,12 @@ export const ZEN_RANKS = [
   { title: 'Đại Đức An Nhiên', minXp: 1100 },
   { title: 'Thượng Tọa Giác Ngộ', minXp: 1800 },
   { title: 'Thiền Sư Viên Minh', minXp: 2800 }
+];
+
+export const ZONES = [
+  { id: 'courtyard', name: 'Sân Chùa Chính', icon: '🏯', desc: 'Chánh Điện thờ Siêu Nhân Kinh Tế, Hồ Sen, Trà Thất & Cây Bồ Đề' },
+  { id: 'mountain', name: 'Đường Leo Núi', icon: '⛰️', desc: 'Bậc đá hành hương hái Thảo Dược Núi & gặp Kỳ Ngộ' },
+  { id: 'market', name: 'Chợ Chay', icon: '🥬', desc: 'Quảng trường Chợ Chay đổi Thảo Dược lấy Món Chay & Pháp Khí' }
 ];
 
 export const SHOP_ITEMS = [
@@ -43,7 +49,7 @@ export const SHOP_ITEMS = [
     name: 'Kính Râm Thiền Sư (3D)',
     emoji: '🕶️',
     cost: 110,
-    desc: 'Cặp kính mát viền vàng siêu ngầu cho chú tiểu — cực chất khi chụp ảnh check-in sân chùa!'
+    desc: 'Cặp kính mát viền vàng siêu ngầu cho chú tiểu — cực chất khi hành hương sân chùa!'
   },
   {
     id: 'golden_broom',
@@ -67,7 +73,7 @@ export const SHOP_ITEMS = [
     name: 'Đàn Cá Koi Ngũ Sắc Hoàng Gia',
     emoji: '🐟',
     cost: 60,
-    desc: 'Thả thêm đàn cá Koi ngũ sắc rực rỡ tung tăng dưới Hồ Liên Hoa (cho ăn để cá lớn dần!).'
+    desc: 'Thả thêm đàn cá Koi ngũ sắc rực rỡ tung tăng dưới Hồ Liên Hoa (cho ăn để cá lớn & tăng MPS!).'
   },
   {
     id: 'lanterns',
@@ -142,6 +148,109 @@ export const FARM_UPGRADES = [
   }
 ];
 
+export const MARKET_ITEMS = [
+  {
+    id: 'veg_bao',
+    name: 'Bánh Bao Chay Nấm Hương',
+    emoji: '🥟',
+    meritCost: 45,
+    herbCost: 2,
+    desc: 'Bánh bao nóng hổi thơm lừng: tặng ngay +95 Công Đức & +45 Tâm Tĩnh!'
+  },
+  {
+    id: 'lingzhi_pho',
+    name: 'Phở Chay Nấm Linh Chi',
+    emoji: '🍜',
+    meritCost: 75,
+    herbCost: 3,
+    desc: 'Nạp năng lượng chạy deadline: kích hoạt Buff x2 Công Đức trong 35 giây!'
+  },
+  {
+    id: 'mountain_tea_pack',
+    name: 'Hộp Trà Tuyết Shan Cổ Thụ',
+    emoji: '🍵',
+    meritCost: 65,
+    herbCost: 2,
+    desc: 'Nhận ngay +2 Ấm Trà Sen & Buff x2 Tốc Độ Niệm Phật trong 30 giây!'
+  },
+  {
+    id: 'agarwood_relic',
+    name: 'Pháp Khí Chuỗi Trầm Hương',
+    emoji: '📿',
+    meritCost: 190,
+    herbCost: 5,
+    desc: 'Pháp khí quý hiếm: tăng vĩnh viễn +6 Công Đức/giây (MPS) cộng dồn!'
+  },
+  {
+    id: 'ancient_sarira_shard',
+    name: 'Mảnh Xá Lợi Cổ Tự',
+    emoji: '💎',
+    meritCost: 320,
+    herbCost: 8,
+    desc: 'Bảo vật Chợ Chay: tặng +220 Tâm Tĩnh & tăng vĩnh viễn +10% hệ số Công Đức!'
+  }
+];
+
+export const WILD_HERB_TYPES = [
+  { id: 'ginseng', name: 'Nhân Sâm Núi', emoji: '🌿', color: 0x4ade80, value: 1 },
+  { id: 'lingzhi', name: 'Nấm Linh Chi Đỏ', emoji: '🍄', color: 0xf97316, value: 2 },
+  { id: 'snow_lotus', name: 'Tuyết Liên Hoa', emoji: '🪷', color: 0x93c5fd, value: 2 },
+  { id: 'ancient_tea', name: 'Lá Trà Cổ Thụ', emoji: '🍃', color: 0xfacc15, value: 1 }
+];
+
+export const PILGRIMAGE_ENCOUNTERS = [
+  {
+    title: '👴 Lão Ẩn Sĩ Đỉnh Núi',
+    text: '“Thí chủ leo bậc đá không thở dốc, tặng 3 bó Thảo Dược & +85 Công Đức!”',
+    herbs: 3,
+    merit: 85,
+    xp: 35
+  },
+  {
+    title: '🦌 Hươu Sao Nghe Kinh',
+    text: '“Chú hươu rừng dừng chân nghe niệm Phật, rơi lại vầng phước lành +110 Công Đức!”',
+    herbs: 1,
+    merit: 110,
+    xp: 45
+  },
+  {
+    title: '📜 Bia Đá Cổ Kinh Tế Học',
+    text: '“Khắc câu: Quy luật cung cầu không thắng nổi lòng từ bi! Nhận Buff x2 Công Đức (25s)!”',
+    herbs: 2,
+    merit: 65,
+    xp: 30,
+    buff: { id: 'mountain_insight', label: 'Ngộ Đạo Đỉnh Núi (x2)', icon: '⛰️', duration: 25, meritMult: 2 }
+  }
+];
+
+export const ECON_GOD_BLESSINGS = [
+  {
+    id: 'invisible_hand',
+    name: '🤲 Bàn Tay Vô Hình Độ Trì',
+    desc: '+50% Công Đức toàn chùa trong 30 giây!',
+    buff: { id: 'econ_invisible_hand', label: 'Bàn Tay Vô Hình (+50%)', icon: '🤲', duration: 30, meritMult: 1.5, goldenAura: true }
+  },
+  {
+    id: 'demand_shift_right',
+    name: '📈 Đường Cầu Dịch Phải',
+    desc: 'x2 Tốc Độ & Thưởng Gõ Mõ Niệm Phật trong 30 giây!',
+    buff: { id: 'econ_demand_right', label: 'Đường Cầu Dịch Phải (x2 Mõ)', icon: '📈', duration: 30, chantMult: 2, goldenAura: true }
+  },
+  {
+    id: 'nash_equilibrium',
+    name: '⚖️ Cân Bằng Nash Sân Chùa',
+    desc: 'Gió thu tự động quét sạch lá vàng trong 30 giây!',
+    buff: { id: 'econ_nash', label: 'Cân Bằng Nash (Tự Quét Lá)', icon: '⚖️', duration: 30, autoSweep: true, goldenAura: true }
+  },
+  {
+    id: 'econometrics_pass',
+    name: '📊 Vượt Kiếp Kinh Tế Lượng',
+    desc: 'Mô hình R² = 0.99! Tặng ngay +100 Công Đức & Hào Quang Vàng (20s)!',
+    instantMerit: 100,
+    buff: { id: 'econ_pass', label: 'Vượt Kiếp Kinh Tế Lượng', icon: '📊', duration: 20, goldenAura: true }
+  }
+];
+
 export const ACHIEVEMENTS = [
   {
     id: 'chien_than_go_mo',
@@ -204,14 +313,14 @@ export const ACHIEVEMENTS = [
     permBonusPct: 5
   },
   {
-    id: 'kien_truc_su',
-    title: 'Kiến Trúc Sư Sân Chùa',
-    icon: '🪴',
-    desc: 'Tự tay Bài Trí 3 tiểu cảnh (Bonsai, Đèn Đá, Vườn Thiền...) vào sân chùa.',
-    statKey: 'decorPlaced',
+    id: 'de_tu_kinh_te',
+    title: 'Đệ Tử Siêu Nhân Kinh Tế',
+    icon: '🦸',
+    desc: 'Vái lạy cầu độ trước bàn thờ Siêu Nhân Kinh Tế 3 lần.',
+    statKey: 'econWorships',
     target: 3,
-    rewardMerit: 75,
-    permBonusPct: 5
+    rewardMerit: 95,
+    permBonusPct: 6
   },
   {
     id: 'thay_boi_xem_voi',
@@ -234,14 +343,14 @@ export const ACHIEVEMENTS = [
     permBonusPct: 10
   },
   {
-    id: 'check_in_san_chua',
-    title: 'Idol Sân Chùa',
-    icon: '📸',
-    desc: 'Chụp 1 bức ảnh Check-in đóng Ấn Triện Đỏ "Tịnh Tâm Tự".',
-    statKey: 'photosTaken',
-    target: 1,
-    rewardMerit: 55,
-    permBonusPct: 5
+    id: 'hanh_huong_thap_phuong',
+    title: 'Hành Giả Thập Phương',
+    icon: '⛰️',
+    desc: 'Hái 5 bó Thảo Dược trên Đường Leo Núi hoặc đi Thăm Chùa Bạn Bè.',
+    statKey: 'herbsCollected',
+    target: 5,
+    rewardMerit: 85,
+    permBonusPct: 6
   }
 ];
 
@@ -251,34 +360,34 @@ export const NPC_ACTIVITIES = [
   '🟢 Đang pha trà sen',
   '🟢 Đang quét lá',
   '🟢 Đang cưỡi mây',
-  '🟢 Đang thỉnh chuông',
-  '🟢 Đang tưới Bồ Đề',
-  '🟢 Đang thả hoa đăng'
+  '🟢 Đang vái Siêu Nhân Kinh Tế',
+  '🟢 Đang leo núi hái thảo dược',
+  '🟢 Đang đi Chợ Chay'
 ];
 
 export const DEFAULT_RIVALS = [
-  { id: 'r1', name: 'Bổn Ngộ Liêm', score: 180, rate: 1.2, rankTitle: 'Sa Di Tinh Tấn', status: '🟢 Đang quét lá' },
-  { id: 'r2', name: 'Chân Hằng Hoan', score: 420, rate: 2.1, rankTitle: 'Hành Giả Ngàn Lạy', status: '🟢 Đang gõ mõ' },
-  { id: 'r3', name: 'Thích An Nhiên', score: 690, rate: 2.6, rankTitle: 'Hành Giả Ngàn Lạy', status: '🟢 Đang ngồi thiền' },
-  { id: 'r4', name: 'Nghiêm Nguyệt Tịnh Đoan', score: 980, rate: 3.0, rankTitle: 'Tỳ Kheo Thanh Tịnh', status: '🟢 Đang pha trà sen' },
-  { id: 'r5', name: 'Quảng Đức Sa Di', score: 1320, rate: 3.4, rankTitle: 'Tỳ Kheo Thanh Tịnh', status: '🟢 Đang tưới Bồ Đề' },
-  { id: 'r6', name: 'Cung Vạn Diệm Nghi', score: 1750, rate: 4.1, rankTitle: 'Đại Đức An Nhiên', status: '🟢 Đang thỉnh chuông' },
-  { id: 'r7', name: 'Diệu Âm Liên Hoa', score: 2280, rate: 4.6, rankTitle: 'Đại Đức An Nhiên', status: '🟢 Đang thả hoa đăng' },
-  { id: 'r8', name: 'Tịnh Tâm Cư Sĩ', score: 2940, rate: 5.2, rankTitle: 'Thượng Tọa Giác Ngộ', status: '🟢 Đang cưỡi mây' },
-  { id: 'r9', name: 'Thích Thanh Tịnh', score: 3680, rate: 5.8, rankTitle: 'Thượng Tọa Giác Ngộ', status: '🟢 Đang gõ mõ' },
-  { id: 'r10', name: 'Minh Nguyệt Thiền Sư', score: 4520, rate: 6.4, rankTitle: 'Thiền Sư Viên Minh', status: '🟢 Đang ngồi thiền' },
-  { id: 'r11', name: 'Huệ Đăng Pháp Sư', score: 5600, rate: 7.2, rankTitle: 'Thiền Sư Viên Minh', status: '🟢 Đang pha trà sen' },
-  { id: 'r12', name: 'Trí Hải Thiền Giả', score: 6850, rate: 8.0, rankTitle: 'Thiền Sư Viên Minh • 💎1', status: '🟢 Đang cưỡi mây' },
-  { id: 'r13', name: 'Thích Đạo Hạnh', score: 8200, rate: 8.8, rankTitle: 'Thiền Sư Viên Minh • 💎1', status: '🟢 Đang thỉnh chuông' },
-  { id: 'r14', name: 'Tâm An Bất Biến', score: 9750, rate: 9.5, rankTitle: 'Thiền Sư Viên Minh • 💎1', status: '🟢 Đang gõ mõ' },
-  { id: 'r15', name: 'Viên Giác Cư Sĩ', score: 11400, rate: 10.4, rankTitle: 'Thiền Sư Viên Minh • 💎2', status: '🟢 Đang ngồi thiền' },
-  { id: 'r16', name: 'Như Lai Bảo Châu', score: 13600, rate: 11.2, rankTitle: 'Thiền Sư Viên Minh • 💎2', status: '🟢 Đang tưới Bồ Đề' },
-  { id: 'r17', name: 'Liên Trì Hải Hội', score: 15900, rate: 12.0, rankTitle: 'Thiền Sư Viên Minh • 💎2', status: '🟢 Đang thả hoa đăng' },
-  { id: 'r18', name: 'Thích Minh Tuệ', score: 18400, rate: 12.8, rankTitle: 'Thiền Sư Viên Minh • 💎3', status: '🟢 Đang cưỡi mây' },
-  { id: 'r19', name: 'Phúc Lộc Thọ Tăng', score: 21200, rate: 13.5, rankTitle: 'Thiền Sư Viên Minh • 💎3', status: '🟢 Đang gõ mõ' },
-  { id: 'r20', name: 'Ngộ Không Hành Giả', score: 24600, rate: 14.5, rankTitle: 'Thiền Sư Viên Minh • 💎4', status: '🟢 Đang cưỡi mây' },
-  { id: 'r21', name: 'Đại Bi Vô Lượng', score: 28500, rate: 15.8, rankTitle: 'Thiền Sư Viên Minh • 💎5', status: '🟢 Đang ngồi thiền' },
-  { id: 'r22', name: 'Chùa Trấn Hồ Sư Tổ', score: 33800, rate: 17.0, rankTitle: 'Thiền Sư Viên Minh • 💎6', status: '🟢 Đang thỉnh chuông' }
+  { id: 'r1', name: 'Bổn Ngộ Liêm', score: 180, rate: 1.2, rankTitle: 'Sa Di Tinh Tấn', status: '🟢 Đang quét lá', decor: ['koi_fish'] },
+  { id: 'r2', name: 'Chân Hằng Hoan', score: 420, rate: 2.1, rankTitle: 'Hành Giả Ngàn Lạy', status: '🟢 Đang gõ mõ', decor: ['koi_fish', 'lanterns'] },
+  { id: 'r3', name: 'Thích An Nhiên', score: 690, rate: 2.6, rankTitle: 'Hành Giả Ngàn Lạy', status: '🟢 Đang ngồi thiền', decor: ['lanterns'] },
+  { id: 'r4', name: 'Nghiêm Nguyệt Tịnh Đoan', score: 980, rate: 3.0, rankTitle: 'Tỳ Kheo Thanh Tịnh', status: '🟢 Đang pha trà sen', decor: ['koi_fish', 'incense_burner'] },
+  { id: 'r5', name: 'Quảng Đức Sa Di', score: 1320, rate: 3.4, rankTitle: 'Tỳ Kheo Thanh Tịnh', status: '🟢 Đang leo núi hái thảo dược', decor: ['lanterns', 'incense_burner'] },
+  { id: 'r6', name: 'Cung Vạn Diệm Nghi', score: 1750, rate: 4.1, rankTitle: 'Đại Đức An Nhiên', status: '🟢 Đang vái Siêu Nhân Kinh Tế', decor: ['koi_fish', 'lanterns', 'incense_burner'] },
+  { id: 'r7', name: 'Diệu Âm Liên Hoa', score: 2280, rate: 4.6, rankTitle: 'Đại Đức An Nhiên', status: '🟢 Đang đi Chợ Chay', decor: ['koi_fish', 'sacred_tree'] },
+  { id: 'r8', name: 'Tịnh Tâm Cư Sĩ', score: 2940, rate: 5.2, rankTitle: 'Thượng Tọa Giác Ngộ', status: '🟢 Đang cưỡi mây', decor: ['koi_fish', 'lanterns', 'sacred_tree'] },
+  { id: 'r9', name: 'Thích Thanh Tịnh', score: 3680, rate: 5.8, rankTitle: 'Thượng Tọa Giác Ngộ', status: '🟢 Đang gõ mõ', decor: ['lanterns', 'incense_burner', 'sacred_tree'] },
+  { id: 'r10', name: 'Minh Nguyệt Thiền Sư', score: 4520, rate: 6.4, rankTitle: 'Thiền Sư Viên Minh', status: '🟢 Đang ngồi thiền', decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree'] },
+  { id: 'r11', name: 'Huệ Đăng Pháp Sư', score: 5600, rate: 7.2, rankTitle: 'Thiền Sư Viên Minh', status: '🟢 Đang pha trà sen', decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree'] },
+  { id: 'r12', name: 'Trí Hải Thiền Giả', score: 6850, rate: 8.0, rankTitle: 'Thiền Sư Viên Minh • 💎1', status: '🟢 Đang cưỡi mây', decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree'] },
+  { id: 'r13', name: 'Thích Đạo Hạnh', score: 8200, rate: 8.8, rankTitle: 'Thiền Sư Viên Minh • 💎1', status: '🟢 Đang vái Siêu Nhân Kinh Tế', decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree'] },
+  { id: 'r14', name: 'Tâm An Bất Biến', score: 9750, rate: 9.5, rankTitle: 'Thiền Sư Viên Minh • 💎1', status: '🟢 Đang gõ mõ', decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree'] },
+  { id: 'r15', name: 'Viên Giác Cư Sĩ', score: 11400, rate: 10.4, rankTitle: 'Thiền Sư Viên Minh • 💎2', status: '🟢 Đang ngồi thiền', decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree'] },
+  { id: 'r16', name: 'Như Lai Bảo Châu', score: 13600, rate: 11.2, rankTitle: 'Thiền Sư Viên Minh • 💎2', status: '🟢 Đang leo núi hái thảo dược', decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree'] },
+  { id: 'r17', name: 'Liên Trì Hải Hội', score: 15900, rate: 12.0, rankTitle: 'Thiền Sư Viên Minh • 💎2', status: '🟢 Đang đi Chợ Chay', decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree'] },
+  { id: 'r18', name: 'Thích Minh Tuệ', score: 18400, rate: 12.8, rankTitle: 'Thiền Sư Viên Minh • 💎3', status: '🟢 Đang cưỡi mây', decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree'] },
+  { id: 'r19', name: 'Phúc Lộc Thọ Tăng', score: 21200, rate: 13.5, rankTitle: 'Thiền Sư Viên Minh • 💎3', status: '🟢 Đang gõ mõ', decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree'] },
+  { id: 'r20', name: 'Ngộ Không Hành Giả', score: 24600, rate: 14.5, rankTitle: 'Thiền Sư Viên Minh • 💎4', status: '🟢 Đang cưỡi mây', decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree'] },
+  { id: 'r21', name: 'Đại Bi Vô Lượng', score: 28500, rate: 15.8, rankTitle: 'Thiền Sư Viên Minh • 💎5', status: '🟢 Đang ngồi thiền', decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree'] },
+  { id: 'r22', name: 'Chùa Trấn Hồ Sư Tổ', score: 33800, rate: 17.0, rankTitle: 'Thiền Sư Viên Minh • 💎6', status: '🟢 Đang vái Siêu Nhân Kinh Tế', decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree'] }
 ];
 
 export const FORTUNE_COST = 35;
@@ -358,11 +467,11 @@ export const FORTUNE_CARDS = [
     number: 'Quẻ #33',
     tier: 'ĐẠI CÁT',
     tierClass: 'tier-great',
-    title: 'Lộc Rơi Đầy Sân, Không Cày Cũng Có',
-    poem: '“Hữu duyên thiên lý năng tương ngộ,\nBỗng dưng công đức tự đổ đầy rương.”',
-    buffLabel: '💰 Tặng ngay +90 Công Đức & Hào Quang Vàng (20s)',
+    title: 'Mô Hình Hồi Quy Không Đa Cộng Tuyến',
+    poem: '“R-squared cao vút tận mây xanh,\nKinh tế lượng qua môn thật ngon lành.”',
+    buffLabel: '💰 Tặng ngay +95 Công Đức & Hào Quang Vàng (20s)',
     apply: (state) => {
-      state.addReward(90, 25, 'Lộc Quẻ Xăm Đại Cát');
+      state.addReward(95, 25, 'Lộc Quẻ Xăm Đại Cát');
       state.addTempBuff({
         id: 'fortune_luck',
         label: 'Hào Quang Hữu Duyên',
@@ -440,27 +549,27 @@ export const TEMPTATION_LABELS = [
   '🛒 Chốt đơn 0đ Flash Sale',
   '📱 Lướt TikTok 5 phút nữa',
   '🍗 Gà rán giòn cay nửa đêm',
-  '🎮 Thêm 1 ván rồi ngủ'
+  '📉 FOMO bắt đáy chứng khoán'
 ];
 
 export const PILGRIM_PROFILES = [
   {
     role: 'Sinh Viên Mùa Thi',
     shirtColor: 0x3b82f6,
-    speech: '📚 Cầu qua môn giải tích ạ!',
-    advice: '“Uống chén trà sen đi thí chủ, ôn chắc đề cương ắt qua môn điểm A!”'
+    speech: '📚 Cầu qua môn Kinh Tế Lượng ạ!',
+    advice: '“Mô hình hồi quy không bị đa cộng tuyến là phước đức ba đời — ôn kỹ đề ắt qua môn!”'
   },
   {
     role: 'Dân Văn Phòng Chạy Deadline',
     shirtColor: 0x475569,
     speech: '💼 Sếp dí 5 việc lúc 5h chiều...',
-    advice: '“Hít thở sâu một hơi, từng việc một sẽ xong êm đẹp thôi thí chủ!”'
+    advice: '“Hít thở sâu một hơi, giữ tâm cân bằng Nash thì deadline tự khắc tan!”'
   },
   {
     role: 'Thanh Niên Thất Tình',
     shirtColor: 0xec4899,
     speech: '💔 Bao giờ mới có người yêu ạ?',
-    advice: '“Hoa nở hữu duyên, tâm an sáng rạng tự khắc duyên lành tìm tới!”'
+    advice: '“Hoa nở hữu duyên, đường cầu dịch phải tự khắc duyên lành tìm tới!”'
   },
   {
     role: 'Nhà Đầu Tư Bất Ổn',
@@ -478,21 +587,30 @@ export const PILGRIM_PROFILES = [
 
 export const CHANT_VERSES = [
   '“Tâm bất biến giữa dòng đời vạn biến...”',
-  '“Hơi thở vào tâm tĩnh lặng, hơi thở ra miệng mỉm cười...”',
-  '“Nam Mô Bổn Sư Thích Ca Mâu Ni Phật...”',
+  '“Mô hình hồi quy không bị đa cộng tuyến là phước đức ba đời...”',
+  '“Tâm tịnh thì tự khắc qua môn...”',
+  '“Hàm hữu dụng đạt cực đại khi lòng an nhiên...”',
   '“Mỗi tiếng chuông ngân, phiền não nhẹ tan...”',
-  '“Đi trong chánh niệm, lòng sáng như trăng rằm...”',
   '“Từ bi hỷ xả, an lạc hiện tiền...”'
 ];
 
 export const DISTRACTING_THOUGHTS = [
-  '☁️ Deadline chưa xong...',
-  '☁️ Lát nữa ăn món gì nhỉ...',
+  '☁️ Deadline kinh tế lượng tối nay...',
+  '☁️ Mô hình bị đa cộng tuyến rồi...',
   '☁️ Điện thoại vừa rung kìa...',
-  '☁️ Lo nghĩ chuyện ngày mai...',
-  '☁️ Sao hôm nay ồn ào thế...',
+  '☁️ Trà sữa full topping ít đá...',
+  '☁️ P-value > 0.05 làm sao đây...',
   '☁️ Hơn thua được mất...',
-  '☁️ Tin nhắn chưa trả lời...'
+  '☁️ Lát nữa ăn gì nhỉ...'
+];
+
+export const TICKER_MESSAGES = [
+  '🦸 Vào Chánh Điện bấm SPACE vái lạy Siêu Nhân Kinh Tế nhận Buff Phù Hộ & spam F niệm Phật!',
+  '📊 Mô hình hồi quy không bị đa cộng tuyến là phước đức ba đời — Tâm tịnh thì tự khắc qua môn!',
+  '⛰️ Khám phá Đường Leo Núi hái Thảo Dược quý rồi mang xuống Chợ Chay đổi Pháp Khí!',
+  '🏡 Bấm nút Thăm Chùa để ghé thăm chùa bạn bè, thắp hương chúc phúc & quét lá giúp!',
+  '⚡ Thử ngay chế độ Xả Stress Deadline 15s bắn sóng vàng mưa Ngọc Công Đức khắp sân!',
+  '🐟 Phóng sinh & cho Cá Koi ăn tăng Công Đức/giây vĩnh viễn — thả Hoa Đăng viết lời nguyện về đêm!'
 ];
 
 export function createDailyQuests() {
