@@ -1,22 +1,22 @@
 # 🪷 Tịnh Tâm Tự — Game Tu Chùa 3D & Đua Công Đức
 
-**Tịnh Tâm Tự** là tựa game mô phỏng tu tập & giải trí 3D phong cách Stylized Cozy xây dựng bằng **Vite + Vanilla JS + Three.js**, nơi nhân vật chú tiểu chibi mang gương mặt ghép chân dung thật cùng nhau quét lá, gõ mõ, ngồi thiền, pha trà, cưỡi mây thỉnh kinh và đua điểm Công Đức cùng bạn bè[cite: 3, 4, 5, 6].
+**Tịnh Tâm Tự** là tựa game mô phỏng tu tập & giải trí 3D phong cách Stylized Cozy xây dựng bằng **Vite + Vanilla JS + Three.js**, nơi nhân vật chú tiểu chibi mang gương mặt ghép chân dung thật cùng nhau quét lá, gõ mõ, ngồi thiền, pha trà, cưỡi mây thỉnh kinh và đua điểm Công Đức cùng bạn bè.
 
-- **Kho mã nguồn (GitHub):** [https://github.com/5yf8sygp5p-prog/tinh_tam_tu](https://github.com/5yf8sygp5p-prog/tinh_tam_tu)[cite: 11]
+- **Kho mã nguồn (GitHub):** [https://github.com/5yf8sygp5p-prog/tinh_tam_tu](https://github.com/5yf8sygp5p-prog/tinh_tam_tu)
 - **Bản chơi trực tuyến (Live Demo):** *(Cập nhật link Netlify/Vercel của bạn tại đây sau khi deploy)*
 
 ---
 
 ## ✨ Tính năng nổi bật
 
-- **Nhân vật Chibi 3D & Phụ kiện:** Chú tiểu 3D với biểu cảm linh hoạt, chuyển động đàn hồi, hỗ trợ mở khóa phụ kiện/trang phục và đồng hành cùng Linh Thú 3D[cite: 4, 5, 6].
+- **Nhân vật Chibi 3D & Phụ kiện:** Chú tiểu 3D với biểu cảm linh hoạt, chuyển động đàn hồi, hỗ trợ mở khóa phụ kiện/trang phục và đồng hành cùng Linh Thú 3D.
 - **Chuỗi Mini-game & Hoạt động tu tập:**
-  - **Quét sân chùa** & **Gõ mõ / Thỉnh chuông** theo nhịp (kèm thanh Fever & Thử thách 30 giây)[cite: 3, 4].
-  - **Ngồi thiền** điều hòa hơi thở & xua tan tạp niệm[cite: 3, 4].
-  - **Pha trà đạo** (canh nhiệt độ) & **Cưỡi mây thỉnh kinh** trên bầu trời 3D[cite: 4, 5].
-- **Sự kiện ngẫu nhiên & Lắc quẻ tâm linh:** Gặp cơ duyên hoặc kiếp nạn cám dỗ trần gian, lắc ống xăm rút quẻ nhận buff tạm thời và đối đầu **Tâm Ma**[cite: 4, 5, 6].
-- **Cửa hàng, Bài trí sân chùa & Độ kiếp:** Nâng cấp cảnh quan, tự do sắp đặt tiểu cảnh, mở khóa danh hiệu thành tựu và chuyển sinh **Bế Quan Độ Kiếp** tích lũy Xá Lợi[cite: 4, 5, 6].
-- **Chụp ảnh Check-in & Đua top bạn bè:** Ẩn giao diện chụp ảnh đóng dấu triện *Tịnh Tâm Tự*, chia sẻ link khiêu chiến đối thủ và xem Bảng Vàng Công Đức[cite: 4, 5, 6].
+  - **Quét sân chùa** & **Gõ mõ / Thỉnh chuông** theo nhịp (kèm thanh Fever & Thử thách 30 giây).
+  - **Ngồi thiền** điều hòa hơi thở & xua tan tạp niệm.
+  - **Pha trà đạo** (canh nhiệt độ) & **Cưỡi mây thỉnh kinh** trên bầu trời 3D.
+- **Sự kiện ngẫu nhiên & Lắc quẻ tâm linh:** Gặp cơ duyên hoặc kiếp nạn cám dỗ trần gian, lắc ống xăm rút quẻ nhận buff tạm thời và đối đầu **Tâm Ma**.
+- **Cửa hàng, Bài trí sân chùa & Độ kiếp:** Nâng cấp cảnh quan, tự do sắp đặt tiểu cảnh, mở khóa danh hiệu thành tựu và chuyển sinh **Bế Quan Độ Kiếp** tích lũy Xá Lợi.
+- **Chụp ảnh Check-in & Đua top bạn bè:** Ẩn giao diện chụp ảnh đóng dấu triện *Tịnh Tâm Tự*, chia sẻ link khiêu chiến đối thủ và xem Bảng Vàng Công Đức.
 
 ---
 
