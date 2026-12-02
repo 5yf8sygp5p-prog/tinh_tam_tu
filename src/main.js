@@ -55,6 +55,7 @@ class TempleGameApp {
     this.econWorshipCooldown = 0;
     this.encounterCooldown = 0;
     this.promptNeedsBroomEquip = false;
+    this.isSummitMeditation = false;
 
     const pipeline = createScenePipeline(this.container);
     this.scene = pipeline.scene;
@@ -122,6 +123,7 @@ class TempleGameApp {
       onVisitAction: (actionType) => this.handleFriendVisitAction(actionType),
       onStartDeadlineBurst: () => this.startDeadlineStressBurst(),
       onConfirmLanternWish: (wishText) => this.executeKoiFeedAndLantern(wishText),
+      onRemixPadHit: (padIndex) => this.handleRemixPadHit(padIndex),
       onNameChanged: (newName) => {
         this.monk.setNameplate(newName && newName !== 'Tiểu Sa Di' ? newName : null);
         this.world.updateLeaderboardStele(this.gameState.getLeaderboard());
@@ -152,8 +154,25 @@ class TempleGameApp {
       gameState: this.gameState,
       monk: this.monk,
       ui: this.ui,
-      onExit: () => {
+      onExit: (completed) => {
         this.activeMinigame = null;
+        if (this.isSummitMeditation && completed) {
+          const bonus = Math.round(160 * this.gameState.getTotalMultiplier());
+          this.gameState.addReward(bonus, 95, 'Ngồi Thiền Thỉnh Kinh Đỉnh Núi');
+          this.gameState.addTempBuff({
+            id: 'summit_sutra',
+            label: 'Chân Kinh Đỉnh Núi (x2 Công Đức)',
+            icon: '📜',
+            duration: 35,
+            meritMult: 2,
+            goldenAura: true
+          });
+          this.world.spawnStressShockwave(this.playerPos);
+          this.audio.playBronzeBell(0.95);
+          this.ui.showToast(`📜 THỈNH KINH ĐỈNH NÚI VIÊN MÃN! Nhận thêm +${bonus} Công Đức & Buff x2 (35s)!`);
+          this.ui.showFloatingVerse('“Lên đỉnh núi cao tâm tĩnh lặng — Chân kinh chiếu sáng khắp mười phương!”');
+        }
+        this.isSummitMeditation = false;
         this.syncPovVisibility();
       }
     });
@@ -635,6 +654,39 @@ class TempleGameApp {
     );
   }
 
+  // === ĐÁNH NHẠC PHẬT REMIX (PHÍM 1–8 HOẶC CLICK PAD) ===
+  handleRemixPadHit(padIndex) {
+    if (!this.hasEnteredTemple || this.photoMode.active || this.ui.isModalOpen()) return;
+    this.audio.init();
+    this.audio.playRemixPad(padIndex);
+    this.ui.flashRemixPad(padIndex);
+
+    const padNames = [
+      '🥁 Bass Drop',
+      '🪵 Mõ Trap',
+      '🔔 Chuông Drop',
+      '🎶 Đô (C)',
+      '🎶 Rê (D)',
+      '🎶 Mi (E)',
+      '🎶 Sol (G)',
+      '🎶 La (A)'
+    ];
+    const gained = this.gameState.performQuickChant(false, padIndex === 2);
+
+    if (padIndex === 0 || padIndex === 2) {
+      this.monk.triggerQuickBow();
+      this.world.spawnStressShockwave(this.playerPos);
+    } else {
+      this.monk.triggerChantStrike();
+    }
+
+    const jitterX = (Math.random() - 0.5) * 1.0;
+    this.ui.spawnWorldPopup(
+      new THREE.Vector3(this.playerPos.x + jitterX, this.playerPos.y + 2.05, this.playerPos.z),
+      `${padNames[padIndex] || '🎵 Remix'} +${gained} 🪷`
+    );
+  }
+
   bindControls() {
     window.addEventListener('keydown', (e) => {
       const tag = document.activeElement?.tagName;
@@ -656,6 +708,7 @@ class TempleGameApp {
         if (this.photoMode.active) { this.photoMode.exit(); return; }
         if (this.sandboxDecor.active) { this.sandboxDecor.exit(); return; }
         if (this.fortuneGame.isOpen()) { this.fortuneGame.close(); return; }
+        if (this.ui.isRemixOpen()) { this.ui.closeRemixPanel(); return; }
         if (this.ui.closeAnyModal()) return;
         if (this.activeMinigame === 'rhythm') this.rhythmGame.stop(false);
         if (this.activeMinigame === 'meditate') this.meditationGame.stop(false);
@@ -685,6 +738,15 @@ class TempleGameApp {
       }
       if (e.code === 'KeyB' && !e.repeat && !this.activeMinigame) {
         this.toggleBroom();
+        return;
+      }
+      if (e.code === 'KeyM' && !e.repeat && !this.activeMinigame) {
+        this.ui.toggleRemixPanel();
+        return;
+      }
+      if (!e.repeat && !this.activeMinigame && /^Digit[1-8]$/.test(e.code)) {
+        const padIdx = Number(e.code.replace('Digit', '')) - 1;
+        this.handleRemixPadHit(padIdx);
         return;
       }
       if (e.code === 'KeyF' && !e.repeat && this.activeMinigame !== 'cloud') {
@@ -877,7 +939,8 @@ class TempleGameApp {
       if (station.type === 'rhythm_mo' || station.type === 'rhythm_bell') {
         this.activeMinigame = 'rhythm';
         this.rhythmGame.start(station.type);
-      } else if (station.type === 'meditate') {
+      } else if (station.type === 'meditate' || station.type === 'mountain_meditate') {
+        this.isSummitMeditation = station.type === 'mountain_meditate';
         this.activeMinigame = 'meditate';
         this.meditationGame.start();
       }
@@ -1011,8 +1074,13 @@ class TempleGameApp {
       desiredPos.copy(goal.pos);
       desiredTarget.copy(goal.target);
     } else if (this.activeMinigame === 'meditate') {
-      desiredTarget.set(this.playerPos.x - 1.1, this.playerPos.y + 1.05, this.playerPos.z);
-      desiredPos.set(this.playerPos.x + 2.6, this.playerPos.y + 2.05, this.playerPos.z + 3.1);
+      if (this.isSummitMeditation) {
+        desiredTarget.set(this.playerPos.x, this.playerPos.y + 1.25, this.playerPos.z - 0.9);
+        desiredPos.set(this.playerPos.x + 2.7, this.playerPos.y + 2.25, this.playerPos.z + 3.4);
+      } else {
+        desiredTarget.set(this.playerPos.x - 1.1, this.playerPos.y + 1.05, this.playerPos.z);
+        desiredPos.set(this.playerPos.x + 2.6, this.playerPos.y + 2.05, this.playerPos.z + 3.1);
+      }
     } else if (this.activeMinigame === 'tea') {
       desiredTarget.set(9.1, 1.05, 9.2);
       desiredPos.set(4.9, 2.55, 11.4);

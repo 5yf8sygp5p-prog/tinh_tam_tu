@@ -19,7 +19,8 @@ import {
   createUltramanScrollTexture,
   createWishTagTexture,
   createZoneSignTexture,
-  createNameplateTexture
+  createNameplateTexture,
+  createPilgrimBubbleTexture
 } from './textures.js';
 
 export function createScenePipeline(container) {
@@ -168,6 +169,7 @@ export class TempleWorld {
     this.herbNodes = [];
     this.mountainMistPuffs = [];
     this.marketVendorNpcs = [];
+    this.marketShoppers = [];
     this.marketSteamPuffs = [];
     this.portalRings = [];
     this.windTimeUniform = { value: 0 };
@@ -669,9 +671,10 @@ export class TempleWorld {
     sanctuaryGlow.position.set(0, 2.02, 1.22);
     hall.add(sanctuaryGlow);
 
-    // === BÀN THỜ SON VÀNG & TƯỢNG "SIÊU NHÂN KINH TẾ" TRONG CHÍNH ĐIỆN ===
+    // === BÀN THỜ SON VÀNG & TƯỢNG "PHẬT ULTRAMAN TỌA ĐÀI SEN" TRONG CHÍNH ĐIỆN ===
+    // Đặt nhô hẳn ra trước tường gỗ innerChamber (z = 1.20) để không bao giờ bị cắt lưng hay xuyên tường!
     const shrineGroup = new THREE.Group();
-    shrineGroup.position.set(0, 0.65, 1.48);
+    shrineGroup.position.set(0, 0.65, 1.76);
     hall.add(shrineGroup);
 
     const crimsonMat = new THREE.MeshStandardMaterial({
@@ -687,26 +690,27 @@ export class TempleWorld {
       metalness: 0.85
     });
 
-    // Bệ thờ son thếp vàng 2 tầng
-    const altarBase = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.62, 1.25), crimsonMat);
-    altarBase.position.set(0, 0.31, -0.08);
+    // Bệ thờ son thếp vàng 2 tầng (mặt sau ở local z = -0.48 -> hall z = 1.28 > tường 1.20)
+    const altarBase = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.56, 1.04), crimsonMat);
+    altarBase.position.set(0, 0.28, 0.04);
     altarBase.castShadow = true;
-    const altarTrim = new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.09, 1.34), shinyGoldMat);
-    altarTrim.position.set(0, 0.64, -0.08);
-    const altarBackPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.82, 0.38, 20), shinyGoldMat);
-    altarBackPedestal.position.set(0, 0.85, -0.34);
+    const altarTrim = new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.08, 1.12), shinyGoldMat);
+    altarTrim.position.set(0, 0.58, 0.04);
+    const altarBackPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.76, 0.28, 20), shinyGoldMat);
+    altarBackPedestal.position.set(0, 0.74, -0.06);
     shrineGroup.add(altarBase, altarTrim, altarBackPedestal);
 
     // Khăn phủ bàn thờ chữ đỏ viền vàng
-    const altarCloth = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.48, 0.04), crimsonMat);
-    altarCloth.position.set(0, 0.36, 0.56);
+    const altarCloth = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.44, 0.04), crimsonMat);
+    altarCloth.position.set(0, 0.32, 0.57);
     const altarClothBorder = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.06, 0.05), shinyGoldMat);
-    altarClothBorder.position.set(0, 0.13, 0.56);
+    altarClothBorder.position.set(0, 0.11, 0.57);
     shrineGroup.add(altarCloth, altarClothBorder);
 
-    // Bức tượng Vàng Kim 3D "PHẬT ULTRAMAN TỌA ĐÀI SEN — 要永远相信光" chuẩn ảnh mẫu!
+    // Bức tượng Vàng Kim 3D "PHẬT ULTRAMAN TỌA ĐÀI SEN — 要永远相信光" đặt trọn vẹn phía trước cuộn tranh & dưới xà mái!
     const heroGroup = new THREE.Group();
-    heroGroup.position.set(0, 0.98, -0.34);
+    heroGroup.position.set(0, 0.84, -0.06);
+    heroGroup.scale.setScalar(0.84);
     shrineGroup.add(heroGroup);
 
     const buddhaGoldMat = new THREE.MeshPhysicalMaterial({
@@ -727,26 +731,26 @@ export class TempleWorld {
     });
     const ultraEyeGlowMat = new THREE.MeshBasicMaterial({ color: 0xfffce0 });
 
-    // 1) Tranh Cuộn Vàng "要永远相信光 — AOTEZHIGUANG" treo phía sau bàn thờ
+    // 1) Tranh Cuộn Vàng "要永远相信光 — AOTEZHIGUANG" dán gọn phía trước tường Chính Điện (hall z = 1.28)
     const scrollTex = createUltramanScrollTexture();
     const scrollPanel = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.15, 2.75),
+      new THREE.PlaneGeometry(2.15, 2.55),
       new THREE.MeshBasicMaterial({ map: scrollTex })
     );
-    scrollPanel.position.set(0, 1.52, -0.48);
+    scrollPanel.position.set(0, 1.48, -0.49);
     const rollerMat = new THREE.MeshStandardMaterial({ color: 0x26140c, roughness: 0.35 });
-    [2.9, 0.14].forEach((ry) => {
+    [2.76, 0.2].forEach((ry) => {
       const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.38, 14), rollerMat);
       roller.rotation.z = Math.PI / 2;
-      roller.position.set(0, ry, -0.46);
-      heroGroup.add(roller);
+      roller.position.set(0, ry, -0.47);
+      shrineGroup.add(roller);
       [-1.22, 1.22].forEach((ex) => {
         const cap = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 10), buddhaGoldMat);
-        cap.position.set(ex, ry, -0.46);
-        heroGroup.add(cap);
+        cap.position.set(ex, ry, -0.47);
+        shrineGroup.add(cap);
       });
     });
-    heroGroup.add(scrollPanel);
+    shrineGroup.add(scrollPanel);
 
     // 2) Đài Sen Vàng 2 tầng cánh sen nở rộ nâng đỡ kim thân
     const lotusCore = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.68, 0.26, 24), buddhaDeepGoldMat);
@@ -909,22 +913,22 @@ export class TempleWorld {
     }
     heroGroup.add(this.econHaloGroup);
 
-    // Đồ cúng trên bàn thờ: Bát hương có khói bay lên, Đĩa ngũ quả, Chồng đồng tiền vàng
-    const altarBurner = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.22, 16), this.bronzeMat);
-    altarBurner.position.set(0, 0.78, 0.32);
+    // Đồ cúng trên bàn thờ: Bát hương có khói bay lên, Đĩa ngũ quả, Chồng đồng tiền vàng (đặt gọn mặt trước z = 0.40)
+    const altarBurner = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.2, 16), this.bronzeMat);
+    altarBurner.position.set(0, 0.72, 0.42);
     shrineGroup.add(altarBurner);
     for (let s = -1; s <= 1; s++) {
       const inc = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.008, 0.008, 0.34, 6),
+        new THREE.CylinderGeometry(0.008, 0.008, 0.32, 6),
         new THREE.MeshStandardMaterial({ color: 0xc62828 })
       );
-      inc.position.set(s * 0.055, 0.98, 0.32);
+      inc.position.set(s * 0.05, 0.90, 0.42);
       inc.rotation.z = s * -0.07;
       const tip = new THREE.Mesh(
         new THREE.SphereGeometry(0.015, 6, 6),
         new THREE.MeshBasicMaterial({ color: 0xff5722 })
       );
-      tip.position.set(s * 0.068, 1.15, 0.32);
+      tip.position.set(s * 0.062, 1.06, 0.42);
       shrineGroup.add(inc, tip);
     }
 
@@ -936,23 +940,23 @@ export class TempleWorld {
       depthWrite: false
     });
     for (let k = 0; k < 10; k++) {
-      const sp = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), altarSmokeMat.clone());
-      sp.position.set(0, 1.18 + k * 0.12, 0.32);
+      const sp = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), altarSmokeMat.clone());
+      sp.position.set(0, 1.1 + k * 0.12, 0.42);
       shrineGroup.add(sp);
       this.altarSmokeParticles.push({ mesh: sp, offset: k * 0.38 });
     }
 
     // Đĩa trái cây bên trái & Chồng tiền vàng bên phải
-    const fruitPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.18, 0.06, 16), shinyGoldMat);
-    fruitPlate.position.set(-0.92, 0.72, 0.28);
+    const fruitPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.17, 0.06, 16), shinyGoldMat);
+    fruitPlate.position.set(-0.96, 0.66, 0.38);
     shrineGroup.add(fruitPlate);
     [
-      [-0.98, 0.81, 0.24, 0xff9800],
-      [-0.84, 0.81, 0.26, 0xef5350],
-      [-0.92, 0.84, 0.34, 0x8bc34a]
+      [-1.02, 0.75, 0.34, 0xff9800],
+      [-0.88, 0.75, 0.36, 0xef5350],
+      [-0.96, 0.78, 0.44, 0x8bc34a]
     ].forEach(([fx, fy, fz, col]) => {
       const fr = new THREE.Mesh(
-        new THREE.SphereGeometry(0.085, 10, 10),
+        new THREE.SphereGeometry(0.08, 10, 10),
         new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 })
       );
       fr.position.set(fx, fy, fz);
@@ -961,13 +965,13 @@ export class TempleWorld {
 
     // Chồng đồng xu vàng Kinh Tế lấp lánh
     [
-      [0.86, 0.72, 0.24, 5],
-      [1.02, 0.72, 0.34, 3],
-      [0.74, 0.72, 0.36, 4]
+      [0.9, 0.66, 0.34, 5],
+      [1.05, 0.66, 0.42, 3],
+      [0.78, 0.66, 0.44, 4]
     ].forEach(([cx, cy, cz, count]) => {
       for (let c = 0; c < count; c++) {
-        const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.025, 14), shinyGoldMat);
-        coin.position.set(cx, cy + c * 0.028, cz);
+        const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.024, 14), shinyGoldMat);
+        coin.position.set(cx, cy + c * 0.026, cz);
         shrineGroup.add(coin);
       }
     });
@@ -3006,6 +3010,56 @@ export class TempleWorld {
     miniShrine.position.set(shrine1X, shrine1Y, shrine1Z);
     mGroup.add(miniShrine);
 
+    // Đài Ngồi Thiền & Thỉnh Kinh Vàng trên Đỉnh Núi (ngay trước Bảo Tháp)
+    const summitAltarGroup = new THREE.Group();
+    summitAltarGroup.position.set(summitX, summitY, -15.3);
+    const sMatBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.95, 1.05, 0.08, 24),
+      new THREE.MeshStandardMaterial({ color: 0xd8b46c, roughness: 0.8 })
+    );
+    sMatBase.position.y = 0.04;
+    const sCushion = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.56, 0.62, 0.14, 24),
+      new THREE.MeshStandardMaterial({ color: 0xc92a2a, roughness: 0.62 })
+    );
+    sCushion.position.y = 0.13;
+    const sAuraRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.05, 1.24, 32),
+      new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
+    );
+    sAuraRing.rotation.x = -Math.PI / 2;
+    sAuraRing.position.y = 0.05;
+    this.portalRings.push(sAuraRing);
+
+    // Cuộn Kinh Sách Vàng lơ lửng phát sáng trên đỉnh núi
+    this.summitSutraGroup = new THREE.Group();
+    this.summitSutraGroup.position.set(0, 1.55, -1.2);
+    const sutraRoll = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.14, 0.88, 16),
+      new THREE.MeshStandardMaterial({
+        color: 0xffd54f,
+        emissive: 0xd98a00,
+        emissiveIntensity: 0.65,
+        roughness: 0.25,
+        metalness: 0.75
+      })
+    );
+    sutraRoll.rotation.z = Math.PI / 2;
+    const sutraHalo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.55, 0.028, 10, 32),
+      new THREE.MeshBasicMaterial({ color: 0xfff176 })
+    );
+    this.summitSutraGroup.add(sutraRoll, sutraHalo);
+
+    // Đôi đèn đá đỉnh núi
+    [-1.65, 1.65].forEach((lx) => {
+      const sl = this.createStoneLantern(true);
+      sl.position.set(lx, 0, -0.75);
+      summitAltarGroup.add(sl);
+    });
+    summitAltarGroup.add(sMatBase, sCushion, sAuraRing, this.summitSutraGroup);
+    mGroup.add(summitAltarGroup);
+
     // Cổng trở về Sân Chùa Chính dưới chân núi
     const returnGate = this.createZonePortalGate('🏯 VỀ SÂN CHÙA', 'Quay lại Tịnh Tâm Tự', '#ffd166', 0xf6c453);
     returnGate.position.set(this.getMountainPathX(14.2), 0, 14.8);
@@ -3029,13 +3083,21 @@ export class TempleWorld {
         lookTarget: new THREE.Vector3(shrine1X, shrine1Y + 1.1, shrine1Z),
         radius: 2.2
       },
+      summitMeditate: {
+        id: 'summitMeditate',
+        type: 'mountain_meditate',
+        label: '🪷 Ngồi Thiền Thỉnh Kinh Đỉnh Núi (x2 Thưởng!)',
+        position: new THREE.Vector3(summitX, summitY, -15.3),
+        lookTarget: new THREE.Vector3(summitX, summitY + 1.8, -18.2),
+        radius: 2.4
+      },
       encounterSummit: {
         id: 'encounterSummit',
         type: 'pilgrimage_encounter',
         label: '🏔️ Chiêm Bái Bảo Tháp Đỉnh Núi',
-        position: new THREE.Vector3(summitX, summitY, -16.2),
+        position: new THREE.Vector3(summitX + 1.9, summitY, -16.8),
         lookTarget: new THREE.Vector3(summitX, summitY + 2.2, -18.2),
-        radius: 2.6
+        radius: 2.0
       }
     };
   }
@@ -3119,6 +3181,145 @@ export class TempleWorld {
       vendor.position.set(0, 0.35, -0.52);
       sg.add(vendor);
       this.marketVendorNpcs.push({ mesh: vendor, phase: idx * 1.3 });
+
+      // === BÀY TRÍ MÓN ĂN & HÀNG HÓA 3D BẮT MẮT TRÊN TỪNG QUẦY CHỢ CHAY ===
+      const displayGroup = new THREE.Group();
+      displayGroup.position.set(0, 0.96, 0.38);
+      if (idx === 0) {
+        // Quầy 1: Xửng hấp Bánh Bao Chay, 2 Tô Phở Chay nấm & Đĩa Chả Giò Chay vàng giòn
+        const steamerMat = new THREE.MeshStandardMaterial({ color: 0xd9a760, roughness: 0.72 });
+        const bunMat = new THREE.MeshStandardMaterial({ color: 0xfff8eb, roughness: 0.48 });
+        [-1.35, -0.55].forEach((bx) => {
+          const steamer = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.3, 0.14, 16), steamerMat);
+          steamer.position.set(bx, 0.07, 0);
+          displayGroup.add(steamer);
+          [[-0.1, 0.06], [0.1, 0.06], [0, -0.1]].forEach(([ox, oz]) => {
+            const bun = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 10), bunMat);
+            bun.scale.set(1, 0.78, 1);
+            bun.position.set(bx + ox, 0.16, oz);
+            displayGroup.add(bun);
+          });
+        });
+        // 2 Tô Phở Chay nóng hổi (nước dùng vàng + bánh phở + hành xanh + nấm đông cô)
+        [0.42, 1.25].forEach((px) => {
+          const bowl = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.26, 0.16, 0.16, 16),
+            new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3 })
+          );
+          bowl.position.set(px, 0.08, 0.05);
+          const broth = new THREE.Mesh(
+            new THREE.CircleGeometry(0.23, 14),
+            new THREE.MeshBasicMaterial({ color: 0xf6b93b })
+          );
+          broth.rotation.x = -Math.PI / 2;
+          broth.position.set(px, 0.155, 0.05);
+          const mush = new THREE.Mesh(
+            new THREE.SphereGeometry(0.065, 10, 8),
+            new THREE.MeshStandardMaterial({ color: 0x6b3e26 })
+          );
+          mush.scale.set(1.1, 0.5, 1.1);
+          mush.position.set(px - 0.06, 0.17, 0.02);
+          const herbLeaf = new THREE.Mesh(
+            new THREE.BoxGeometry(0.11, 0.02, 0.05),
+            new THREE.MeshStandardMaterial({ color: 0x22c55e })
+          );
+          herbLeaf.position.set(px + 0.07, 0.17, 0.08);
+          displayGroup.add(bowl, broth, mush, herbLeaf);
+        });
+      } else if (idx === 1) {
+        // Quầy 2: Lọ Thảo Dược Linh Chi/Sâm/Hoa Cúc & Ấm Trà Sen đất nung
+        [
+          [-1.3, 0xef4444],
+          [-0.65, 0x22c55e],
+          [0.0, 0xfacc15]
+        ].forEach(([jx, col]) => {
+          const jar = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.18, 0.18, 0.36, 14),
+            new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 0.1 })
+          );
+          jar.position.set(jx, 0.18, 0);
+          const fill = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.14, 0.14, 0.24, 12),
+            new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.22 })
+          );
+          fill.position.set(jx, 0.13, 0);
+          const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.05, 14), this.woodDarkMat);
+          lid.position.set(jx, 0.38, 0);
+          displayGroup.add(jar, fill, lid);
+        });
+        // Bộ ấm chén trà sen
+        const pot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.18, 14, 12),
+          new THREE.MeshStandardMaterial({ color: 0x9c4221, roughness: 0.38 })
+        );
+        pot.position.set(0.85, 0.16, 0);
+        displayGroup.add(pot);
+        [1.25, 1.48].forEach((cx) => {
+          const cup = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.07, 0.055, 0.09, 10),
+            new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.3 })
+          );
+          cup.position.set(cx, 0.05, 0.1);
+          displayGroup.add(cup);
+        });
+      } else if (idx === 2) {
+        // Quầy 3: Mẹt rau củ tươi rực rỡ (Cà rốt cam, Cà chua đỏ, Cà tím, Cải xanh, Ngô vàng)
+        const vegGroups = [
+          { x: -1.35, color: 0xf97316, type: 'cone' },
+          { x: -0.45, color: 0xef4444, type: 'sphere' },
+          { x: 0.45, color: 0x7e22ce, type: 'capsule' },
+          { x: 1.35, color: 0x22c55e, type: 'sphere' }
+        ];
+        vegGroups.forEach((vg) => {
+          const tray = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.36, 0.28, 0.08, 14),
+            new THREE.MeshStandardMaterial({ color: 0xc28e50, roughness: 0.8 })
+          );
+          tray.position.set(vg.x, 0.04, 0);
+          displayGroup.add(tray);
+          const vMat = new THREE.MeshStandardMaterial({ color: vg.color, roughness: 0.45 });
+          for (let v = 0; v < 4; v++) {
+            const a = (v / 4) * Math.PI * 2;
+            const geo =
+              vg.type === 'cone'
+                ? new THREE.ConeGeometry(0.06, 0.22, 8)
+                : vg.type === 'capsule'
+                ? new THREE.CapsuleGeometry(0.06, 0.12, 6, 8)
+                : new THREE.SphereGeometry(0.09, 10, 10);
+            const item = new THREE.Mesh(geo, vMat);
+            item.position.set(vg.x + Math.cos(a) * 0.12, 0.13, Math.sin(a) * 0.12);
+            item.rotation.z = vg.type === 'cone' ? 1.1 : 0.3;
+            displayGroup.add(item);
+          }
+        });
+      } else {
+        // Quầy 4: Pháp khí & Xá Lợi phát sáng (Mõ mini vàng, Chuỗi tràng hạt, Ngọc Xá Lợi)
+        const padMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.65 });
+        [-1.15, 0, 1.15].forEach((px, pIdx) => {
+          const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 0.56), padMat);
+          cushion.position.set(px, 0.04, 0);
+          displayGroup.add(cushion);
+          if (pIdx === 0) {
+            const miniMo = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), this.goldMat);
+            miniMo.scale.set(1.15, 0.85, 1);
+            miniMo.position.set(px, 0.2, 0);
+            displayGroup.add(miniMo);
+          } else if (pIdx === 1) {
+            const sarira = new THREE.Mesh(
+              new THREE.OctahedronGeometry(0.18, 1),
+              new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+            );
+            sarira.position.set(px, 0.28, 0);
+            displayGroup.add(sarira);
+          } else {
+            const beads = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 8, 18), this.goldMat);
+            beads.rotation.x = Math.PI / 2;
+            beads.position.set(px, 0.13, 0);
+            displayGroup.add(beads);
+          }
+        });
+      }
+      sg.add(displayGroup);
 
       mk.add(sg);
 
@@ -3288,6 +3489,131 @@ export class TempleWorld {
 
     kitchenBooth.add(hearthBase, fireGlow, wok, wokVeggies, soupPot, broth, kSign, this.kitchenFireLight);
     mk.add(kitchenBooth);
+
+    // === 2 BÀN ĂN GỖ NGOÀI TRỜI CÓ KHÁCH NGỒI THƯỞNG THỨC PHỞ CHAY & BÁNH BAO ===
+    [
+      { x: 4.1, z: -0.6 },
+      { x: 4.2, z: 5.1 }
+    ].forEach((tbl, tIdx) => {
+      const tg = new THREE.Group();
+      tg.position.set(tbl.x, 0, tbl.z);
+      const tTop = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.08, 18), this.woodWarmMat);
+      tTop.position.y = 0.68;
+      tTop.castShadow = true;
+      const tLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.22, 0.66, 12), this.woodDarkMat);
+      tLeg.position.y = 0.33;
+      tg.add(tTop, tLeg);
+
+      // 2 Tô phở chay + 1 đĩa bánh bao ngay trên bàn ăn
+      [[-0.36, 0.12], [0.36, -0.14]].forEach(([bx, bz]) => {
+        const bowl = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.12, 0.11, 12),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
+        );
+        bowl.position.set(bx, 0.77, bz);
+        const soup = new THREE.Mesh(new THREE.CircleGeometry(0.15, 10), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+        soup.rotation.x = -Math.PI / 2;
+        soup.position.set(bx, 0.83, bz);
+        tg.add(bowl, soup);
+      });
+
+      // 2 ghế đẩu & 1 thực khách chibi đang gật gù thưởng thức món chay
+      [-1.15, 1.15].forEach((sx, sIdx) => {
+        const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.42, 12), this.woodDarkMat);
+        stool.position.set(sx, 0.21, 0);
+        tg.add(stool);
+        if (sIdx === tIdx % 2) {
+          const diner = this.createFellowMonkNPC(tIdx === 0 ? 0xe11d48 : 0x0284c7);
+          diner.position.set(sx, 0.34, 0);
+          diner.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
+          tg.add(diner);
+          this.marketVendorNpcs.push({ mesh: diner, phase: 2.5 + tIdx });
+        }
+      });
+      mk.add(tg);
+    });
+
+    // === DÂY CỜ LỄ HỘI CHÉO QUẢNG TRƯỜNG CHỢ CHAY (INSTANCEDMESH) ===
+    const buntingCount = 36;
+    const buntingInst = new THREE.InstancedMesh(
+      new THREE.ConeGeometry(0.18, 0.34, 3),
+      new THREE.MeshBasicMaterial({ color: 0xffffff }),
+      buntingCount
+    );
+    const buntColors = [0xff595e, 0xffca3a, 0x8ac926, 0x1982c4, 0xff924c];
+    for (let i = 0; i < buntingCount; i++) {
+      const half = i < 18 ? 0 : 1;
+      const frac = (i % 18) / 17;
+      const x = half === 0 ? -7.0 + frac * 14.0 : -7.0 + frac * 14.0;
+      const z = half === 0 ? -5.0 + frac * 8.8 : 3.8 - frac * 8.8;
+      const sag = Math.sin(frac * Math.PI) * 0.65;
+      dummy.position.set(x, 3.85 - sag, z);
+      dummy.rotation.set(Math.PI, frac * 0.8, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      buntingInst.setMatrixAt(i, dummy.matrix);
+      tmpCol.setHex(buntColors[i % buntColors.length]);
+      buntingInst.setColorAt(i, tmpCol);
+    }
+    buntingInst.instanceMatrix.needsUpdate = true;
+    if (buntingInst.instanceColor) buntingInst.instanceColor.needsUpdate = true;
+    mk.add(buntingInst);
+
+    // === 7 KHÁCH ĐI CHỢ 3D SINH ĐỘNG DẠO QUANH CÁC GIAN HÀNG & TRÒ CHUYỆN ===
+    const shopperConfigs = [
+      { name: 'Cô Ba Chợ Chay', shirt: 0xec4899, line: '🍜 Phở chay thơm nức mũi!', wp: [[-4.2, -2.5], [2.4, -3.2], [2.8, 2.2], [-3.8, 3.0]] },
+      { name: 'Bác Tư Trồng Rau', shirt: 0x16a34a, line: '🥬 Rau núi hôm nay tươi quá!', wp: [[-4.5, 4.2], [-4.2, -1.8], [0.5, 3.8]] },
+      { name: 'Bạn Minh Sinh Viên', shirt: 0x3b82f6, line: '🥟 Cho 2 bánh bao nóng nhé!', wp: [[-3.4, -3.5], [0.4, 2.6], [-2.8, 5.4]] },
+      { name: 'Chị Lan Trà Đạo', shirt: 0xd97706, line: '🍵 Trà sen ở đây chuẩn vị!', wp: [[4.0, -3.4], [1.8, 1.4], [5.2, 2.8]] },
+      { name: 'Chú Hùng Hành Hương', shirt: 0x7c3aed, line: '📿 Xá lợi phát sáng đẹp ghê!', wp: [[4.6, 3.8], [3.5, -2.2], [-1.2, 4.8]] },
+      { name: 'Bé Na Đi Chợ', shirt: 0xf43f5e, line: '🍲 Mùi lẩu nấm thơm quá đi!', wp: [[-2.4, 2.2], [-4.6, 1.2], [1.6, 5.2]] },
+      { name: 'Anh Tuấn IT', shirt: 0x0ea5e9, line: '🙏 Ăn chay cho hết bug!', wp: [[2.6, 4.4], [-1.8, 2.6], [3.6, -2.8]] }
+    ];
+    shopperConfigs.forEach((cfg, idx) => {
+      const npc = new THREE.Group();
+      const bodyWrap = new THREE.Group();
+      npc.add(bodyWrap);
+
+      const shirtMat = new THREE.MeshStandardMaterial({ color: cfg.shirt, roughness: 0.6 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4c7ac, roughness: 0.52 });
+
+      const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.21, 0.36, 12), pantsMat);
+      legs.position.y = 0.18;
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.46, 14), shirtMat);
+      torso.position.y = 0.56;
+      torso.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 16), skinMat);
+      head.position.y = 1.04;
+      head.castShadow = true;
+      const hat = new THREE.Mesh(
+        new THREE.ConeGeometry(0.42, 0.22, 14),
+        new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? 0xe9c46a : 0x3d271d, roughness: 0.7 })
+      );
+      hat.position.y = 1.32;
+      bodyWrap.add(legs, torso, head, hat);
+
+      // Bong bóng trò chuyện sinh động trên đầu một nửa số khách đi chợ
+      if (idx < 4) {
+        const bTex = createPilgrimBubbleTexture(cfg.name, cfg.line);
+        const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: bTex, transparent: true, depthWrite: false }));
+        spr.scale.set(2.15, 0.65, 1);
+        spr.position.set(0, 1.98, 0);
+        npc.add(spr);
+      }
+
+      npc.position.set(cfg.wp[0][0], 0, cfg.wp[0][1]);
+      mk.add(npc);
+      this.marketShoppers.push({
+        mesh: npc,
+        bodyWrap,
+        waypoints: cfg.wp,
+        wpIndex: 1 % cfg.wp.length,
+        waitTimer: idx * 0.6,
+        speed: 1.35 + (idx % 3) * 0.25,
+        phase: idx * 1.1
+      });
+    });
 
     // Cổng trở về Sân Chùa Chính
     const returnGate = this.createZonePortalGate('🏯 VỀ SÂN CHÙA', 'Quay lại Tịnh Tâm Tự', '#ffd166', 0xf6c453);
@@ -3987,18 +4313,44 @@ export class TempleWorld {
       }
     });
 
-    // Sương mù trôi nhẹ trên Đường Leo Núi
+    // Sương mù trôi nhẹ & Cuộn Kinh Sách Vàng quay trên đỉnh Đường Leo Núi
     if (this.activeZone === 'mountain') {
       this.mountainMistPuffs.forEach((mp) => {
         mp.mesh.position.x = mp.baseX + Math.sin(this.time * 0.35 + mp.phase) * 1.4;
       });
+      if (this.summitSutraGroup) {
+        this.summitSutraGroup.position.y = 1.55 + Math.sin(this.time * 2.1) * 0.14;
+        this.summitSutraGroup.rotation.y += dt * 0.9;
+      }
     }
 
-    // Tiểu thương Chợ Chay gật gù mời khách & khói thơm Bếp Chay nghi ngút
+    // Tiểu thương Chợ Chay, khách đi chợ 3D đi lại trò chuyện & khói thơm Bếp Chay nghi ngút
     if (this.activeZone === 'market') {
       this.marketVendorNpcs.forEach((vn) => {
         if (vn.mesh.userData.bodyWrap) {
           vn.mesh.userData.bodyWrap.rotation.y = Math.sin(this.time * 1.8 + vn.phase) * 0.22;
+        }
+      });
+      this.marketShoppers.forEach((sh) => {
+        if (sh.waitTimer > 0) {
+          sh.waitTimer -= dt;
+          sh.bodyWrap.position.y = Math.sin(this.time * 2.4 + sh.phase) * 0.015;
+          return;
+        }
+        const [tx, tz] = sh.waypoints[sh.wpIndex];
+        const dx = tx - sh.mesh.position.x;
+        const dz = tz - sh.mesh.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist > 0.25) {
+          const step = Math.min(dist, sh.speed * dt);
+          sh.mesh.position.x += (dx / dist) * step;
+          sh.mesh.position.z += (dz / dist) * step;
+          sh.mesh.rotation.y = Math.atan2(dx, dz);
+          sh.bodyWrap.position.y = Math.abs(Math.sin(this.time * 8.5 + sh.phase)) * 0.06;
+        } else {
+          sh.wpIndex = (sh.wpIndex + 1) % sh.waypoints.length;
+          sh.waitTimer = 1.6 + Math.random() * 2.4;
+          sh.bodyWrap.position.y = 0;
         }
       });
       this.marketSteamPuffs.forEach((sp) => {

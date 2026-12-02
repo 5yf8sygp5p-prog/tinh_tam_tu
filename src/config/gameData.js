@@ -22,18 +22,18 @@ export const SHOP_ITEMS = [
   {
     id: 'companion_cat',
     category: 'companion',
-    name: 'Mèo Mướp Tam Thể (3D)',
-    emoji: '🐱',
+    name: 'Mèo Máy Doraemon (3D)',
+    emoji: '🤖',
     cost: 140,
-    desc: 'Chạy theo chú tiểu khắp sân chùa! Tự động xua mây tạp niệm & tăng +30% Công Đức khi quét lá.'
+    desc: 'Bay chong chóng tre cực cute theo chú tiểu! Tự động xua mây tạp niệm & tăng +30% Công Đức khi quét lá.'
   },
   {
     id: 'companion_turtle',
     category: 'companion',
-    name: 'Rùa Thần Hồ Sen (3D)',
-    emoji: '🐢',
+    name: 'Ninja Rùa Thiền Môn (3D)',
+    emoji: '🥷',
     cost: 180,
-    desc: 'Linh thú mang hoa sen trên mai! Tăng +50% Công Đức tự động/giây & làm chậm vòng hơi thở khi ngồi thiền.'
+    desc: 'Băng đô đỏ tung bay & song kiếm tre đeo mai! Tăng +50% Công Đức tự động/giây & hỗ trợ ngồi thiền.'
   },
   {
     id: 'companion_junior',

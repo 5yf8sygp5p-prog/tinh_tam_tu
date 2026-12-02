@@ -796,4 +796,153 @@ export class AudioSystem {
     this.playBronzeBell(1.0);
     setTimeout(() => this.playSuccessArpeggio(), 220);
   }
+
+  // === BỘ TỔNG HỢP NHẠC PHẬT REMIX (VINAHOUSE / PENTATONIC SYNTH + 128 BPM AUTO-BEAT) ===
+  playRemixKick(vol = 0.55) {
+    this.init();
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(155, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+    osc.connect(g).connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.26);
+  }
+
+  playRemixBass(freq = 65.41, vol = 0.26) {
+    this.init();
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(freq, now);
+
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(480, now);
+    lp.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+    osc.connect(lp).connect(g).connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.22);
+  }
+
+  playRemixHiHat(open = false) {
+    this.init();
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const dur = open ? 0.16 : 0.055;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.createNoiseBuffer(dur);
+
+    const hp = this.ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 6800;
+
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(open ? 0.14 : 0.09, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    src.connect(hp).connect(g).connect(this.masterGain);
+    src.start(now);
+    src.stop(now + dur + 0.01);
+  }
+
+  playRemixSnareMo() {
+    this.playWoodenFish(1.22, 'perfect');
+    this.playRemixHiHat(true);
+  }
+
+  playRemixPluck(freq) {
+    this.init();
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+
+    [
+      { type: 'triangle', detune: 0, gain: 0.24 },
+      { type: 'sawtooth', detune: 5, gain: 0.1 }
+    ].forEach((layer) => {
+      const osc = this.ctx.createOscillator();
+      osc.type = layer.type;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.detune.value = layer.detune;
+
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(3400, now);
+      lp.frequency.exponentialRampToValueAtTime(680, now + 0.55);
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(layer.gain, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + 0.68);
+
+      osc.connect(lp).connect(g).connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + 0.72);
+    });
+  }
+
+  playRemixPad(padIndex) {
+    this.init();
+    const notes = [523.25, 587.33, 659.25, 783.99, 880.0]; // Ngũ cung C5 D5 E5 G5 A5
+    if (padIndex === 0) {
+      this.playRemixKick(0.62);
+      this.playRemixBass(65.41, 0.28);
+    } else if (padIndex === 1) {
+      this.playRemixSnareMo();
+    } else if (padIndex === 2) {
+      this.playBronzeBell(0.68);
+    } else {
+      const f = notes[(padIndex - 3) % notes.length];
+      this.playRemixPluck(f);
+    }
+  }
+
+  toggleRemixBeat(onStep = null) {
+    this.init();
+    if (this.remixInterval) {
+      clearInterval(this.remixInterval);
+      this.remixInterval = null;
+      return false;
+    }
+    let step = 0;
+    const bassLine = [65.41, 65.41, 49.0, 49.0, 55.0, 55.0, 43.65, 49.0]; // C2 - G1 - A1 - F1
+    const stepMs = Math.round((60000 / 128) / 2); // 128 BPM 8th-note Vinahouse groove
+    this.remixInterval = setInterval(() => {
+      if (this.muted) return;
+      const barStep = step % 8;
+      if (barStep % 2 === 0) {
+        this.playRemixKick(0.42);
+      } else {
+        this.playRemixBass(bassLine[Math.floor(step / 4) % bassLine.length], 0.22);
+        this.playRemixHiHat(barStep === 7);
+      }
+      if (barStep === 2 || barStep === 6) {
+        this.playWoodenFish(1.12, 'perfect');
+      }
+      if (onStep) onStep(barStep);
+      step += 1;
+    }, stepMs);
+    return true;
+  }
+
+  stopRemixBeat() {
+    if (this.remixInterval) {
+      clearInterval(this.remixInterval);
+      this.remixInterval = null;
+    }
+  }
 }

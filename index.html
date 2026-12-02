@@ -241,9 +241,14 @@
           ☁️ Cưỡi Mây
         </button>
       </div>
-      <button id="btn-share-challenge" class="btn-share-rival btn-share-full" title="Tạo link thách đấu bạn bè vượt điểm của bạn">
-        ⚔️ Thách Đấu Bạn Bè
-      </button>
+      <div class="farm-dock-bottom-row">
+        <button id="btn-open-remix" class="btn-remix-dock" title="Mở bàn DJ Đánh Nhạc Phật Remix (Gõ phím 1-8 đánh nhạc!)">
+          🎧 DJ Remix (M)
+        </button>
+        <button id="btn-share-challenge" class="btn-share-rival" title="Tạo link thách đấu bạn bè vượt điểm của bạn">
+          ⚔️ Thách Đấu
+        </button>
+      </div>
     </div>
 
     <!-- Boss Battle Showdown HUD Overlay -->
@@ -290,6 +295,30 @@
         <button id="btn-sandbox-undo" class="btn-subtle">↩️ Hoàn tác</button>
         <button id="btn-sandbox-clear" class="btn-subtle">🗑️ Dọn sạch</button>
         <button id="btn-sandbox-exit" class="btn-subtle accent">✓ Xong (ESC)</button>
+      </div>
+    </div>
+
+    <!-- DJ Buddhist Remix Floating Keyboard Panel (Gõ phím 1-8 đánh Nhạc Phật Remix!) -->
+    <div id="remix-panel" class="remix-panel glass-panel hidden">
+      <div class="remix-header">
+        <div>
+          <strong>🎧 DJ NHẠC PHẬT REMIX</strong>
+          <span class="remix-sub">Bấm phím <kbd>1</kbd>–<kbd>8</kbd> hoặc chạm pad để đánh nhạc &amp; cộng Công Đức!</span>
+        </div>
+        <div class="remix-header-actions">
+          <button id="btn-remix-beat" class="btn-remix-beat">▶️ Beat Vinahouse 128 BPM</button>
+          <button id="btn-close-remix" class="mini-icon-btn" title="Đóng (ESC)">✕</button>
+        </div>
+      </div>
+      <div class="remix-pads-grid">
+        <button class="remix-pad pad-bass" data-pad="0"><kbd>1</kbd><span>🥁 Bass Drop</span></button>
+        <button class="remix-pad pad-mo" data-pad="1"><kbd>2</kbd><span>🪵 Mõ Trap</span></button>
+        <button class="remix-pad pad-bell" data-pad="2"><kbd>3</kbd><span>🔔 Chuông</span></button>
+        <button class="remix-pad pad-note" data-pad="3"><kbd>4</kbd><span>🎶 Đô (C)</span></button>
+        <button class="remix-pad pad-note" data-pad="4"><kbd>5</kbd><span>🎶 Rê (D)</span></button>
+        <button class="remix-pad pad-note" data-pad="5"><kbd>6</kbd><span>🎶 Mi (E)</span></button>
+        <button class="remix-pad pad-note" data-pad="6"><kbd>7</kbd><span>🎶 Sol (G)</span></button>
+        <button class="remix-pad pad-note" data-pad="7"><kbd>8</kbd><span>🎶 La (A)</span></button>
       </div>
     </div>
 

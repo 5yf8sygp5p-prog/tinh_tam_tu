@@ -627,10 +627,10 @@ export class MeditationGame {
 
     if (completedNaturally) {
       this.audio.playSuccessArpeggio();
-      this.ui.showToast(`🪷 Tâm trí sáng trong như mặt hồ sen! (+${this.sessionMerit} Công Đức)`);
+      this.ui.showToast(`🪷 Tâm trí sáng trong thanh tịnh! (+${this.sessionMerit} Công Đức)`);
     }
 
-    if (this.onExit) this.onExit();
+    if (this.onExit) this.onExit(completedNaturally);
   }
 
   setHolding(holding) {
@@ -729,7 +729,7 @@ export class MeditationGame {
       if (this.catChaseTimer <= 0) {
         this.catChaseTimer = 3.6;
         this.audio.playCatMeow();
-        this.dissolveOneThought('🐱 Meo! Mèo Mướp đã đuổi tạp niệm!');
+        this.dissolveOneThought('🤖 Doraemon đã dùng bảo bối đuổi tạp niệm!');
         this.syncStatsUI();
       }
     }

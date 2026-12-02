@@ -1270,6 +1270,146 @@ kbd {
   margin-top: 2px;
 }
 
+.farm-dock-bottom-row {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 6px;
+}
+
+.btn-remix-dock {
+  padding: 7px 6px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1.5px solid #f59e0b;
+  background: linear-gradient(135deg, #312e81, #6d28d9);
+  color: #fef3c7;
+}
+
+.btn-remix-dock.active-tool {
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.7);
+  border-color: #fde047;
+}
+
+/* DJ Buddhist Remix Floating Keyboard Panel */
+.remix-panel {
+  position: fixed;
+  bottom: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, 94vw);
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(24, 18, 48, 0.94), rgba(52, 24, 72, 0.94));
+  border: 2px solid #f5b942;
+  color: #fff8e7;
+  pointer-events: auto;
+  z-index: 52;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+}
+
+.remix-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.remix-header strong {
+  font-size: 14px;
+  color: #fde047;
+  margin-right: 8px;
+}
+
+.remix-sub {
+  font-size: 11.5px;
+  color: rgba(255, 245, 220, 0.85);
+}
+
+.remix-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-remix-beat {
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1.5px solid #fde047;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #fff;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-remix-beat.playing {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: #a7f3d0;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.65);
+}
+
+.remix-pads-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+
+.remix-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 232, 163, 0.35);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff8e7;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.06s ease, box-shadow 0.08s ease, background 0.08s ease;
+}
+
+.remix-pad kbd {
+  background: rgba(253, 224, 71, 0.25);
+  color: #fde047;
+  border: 1px solid rgba(253, 224, 71, 0.55);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.remix-pad.pad-bass { background: rgba(239, 68, 68, 0.25); }
+.remix-pad.pad-mo { background: rgba(245, 158, 11, 0.28); }
+.remix-pad.pad-bell { background: rgba(234, 179, 8, 0.28); }
+.remix-pad.pad-note { background: rgba(139, 92, 246, 0.28); }
+
+.remix-pad:active,
+.remix-pad.pad-lit {
+  transform: scale(0.92);
+  background: linear-gradient(135deg, #fde047, #f97316);
+  color: #2d160c;
+  box-shadow: 0 0 18px rgba(253, 224, 71, 0.85);
+}
+
+.remix-pad.pad-lit kbd {
+  background: #2d160c;
+  color: #fde047;
+}
+
+@media (max-width: 680px) {
+  .remix-pads-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
 .btn-challenge-30s {
   background: linear-gradient(135deg, #fff1cc, #fdd778);
   color: #6b3504;

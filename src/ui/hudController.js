@@ -292,7 +292,8 @@ export class UIManager {
     onLeaveFriend,
     onVisitAction,
     onStartDeadlineBurst,
-    onConfirmLanternWish
+    onConfirmLanternWish,
+    onRemixPadHit
   }) {
     this.gameState = gameState;
     this.audio = audio;
@@ -317,6 +318,7 @@ export class UIManager {
     this.onVisitAction = onVisitAction;
     this.onStartDeadlineBurst = onStartDeadlineBurst;
     this.onConfirmLanternWish = onConfirmLanternWish;
+    this.onRemixPadHit = onRemixPadHit;
 
     this.toastTimeout = null;
     this.verseTimeout = null;
@@ -480,6 +482,11 @@ export class UIManager {
     this.startChallengeBtn = document.getElementById('btn-start-challenge');
     this.startBossBtn = document.getElementById('btn-start-boss');
     this.shareChallengeBtn = document.getElementById('btn-share-challenge');
+    this.openRemixBtn = document.getElementById('btn-open-remix');
+    this.remixPanelEl = document.getElementById('remix-panel');
+    this.closeRemixBtn = document.getElementById('btn-close-remix');
+    this.remixBeatBtn = document.getElementById('btn-remix-beat');
+    this.remixPadBtns = document.querySelectorAll('.remix-pad');
 
     this.interactPromptEl = document.getElementById('interaction-prompt');
     this.interactKeyEl = document.getElementById('interaction-key');
@@ -768,6 +775,31 @@ export class UIManager {
         if (this.onConfirmLanternWish) this.onConfirmLanternWish('');
       });
     }
+
+    // DJ Nhạc Phật Remix Floating Keyboard
+    if (this.openRemixBtn) {
+      this.openRemixBtn.addEventListener('click', () => this.toggleRemixPanel());
+    }
+    if (this.closeRemixBtn) {
+      this.closeRemixBtn.addEventListener('click', () => this.closeRemixPanel());
+    }
+    if (this.remixBeatBtn) {
+      this.remixBeatBtn.addEventListener('click', () => {
+        const playing = this.audio.toggleRemixBeat((barStep) => {
+          if (barStep % 2 === 0) this.flashRemixPad(0);
+          else if (barStep === 2 || barStep === 6) this.flashRemixPad(1);
+        });
+        this.remixBeatBtn.classList.toggle('playing', playing);
+        this.remixBeatBtn.textContent = playing ? '⏸️ Tắt Beat 128 BPM' : '▶️ Beat Vinahouse 128 BPM';
+      });
+    }
+    this.remixPadBtns.forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const idx = Number(btn.dataset.pad);
+        if (this.onRemixPadHit) this.onRemixPadHit(idx);
+      });
+    });
   }
 
   onEnterTemple(callback) {
@@ -1485,6 +1517,40 @@ export class UIManager {
     if (this.lanternWishInputEl) {
       setTimeout(() => this.lanternWishInputEl.focus(), 60);
     }
+  }
+
+  toggleRemixPanel() {
+    if (!this.remixPanelEl) return;
+    const willOpen = this.remixPanelEl.classList.contains('hidden');
+    if (willOpen) {
+      this.remixPanelEl.classList.remove('hidden');
+      if (this.openRemixBtn) this.openRemixBtn.classList.add('active-tool');
+      this.showToast('🎧 Bàn DJ Nhạc Phật Remix đã mở! Gõ phím 1–8 để đánh nhạc & bật Beat 128 BPM!');
+    } else {
+      this.closeRemixPanel();
+    }
+  }
+
+  closeRemixPanel() {
+    if (!this.remixPanelEl) return;
+    this.remixPanelEl.classList.add('hidden');
+    if (this.openRemixBtn) this.openRemixBtn.classList.remove('active-tool');
+    this.audio.stopRemixBeat();
+    if (this.remixBeatBtn) {
+      this.remixBeatBtn.classList.remove('playing');
+      this.remixBeatBtn.textContent = '▶️ Beat Vinahouse 128 BPM';
+    }
+  }
+
+  isRemixOpen() {
+    return Boolean(this.remixPanelEl && !this.remixPanelEl.classList.contains('hidden'));
+  }
+
+  flashRemixPad(padIndex) {
+    const btn = this.remixPadBtns && this.remixPadBtns[padIndex];
+    if (!btn) return;
+    btn.classList.add('pad-lit');
+    setTimeout(() => btn.classList.remove('pad-lit'), 130);
   }
 
   openShop() {
