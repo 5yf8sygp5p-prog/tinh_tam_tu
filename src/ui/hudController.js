@@ -3,6 +3,7 @@
 
 import {
   SHOP_ITEMS,
+  COLLECTION_SETS,
   FARM_UPGRADES,
   MARKET_ITEMS,
   VEG_RECIPES,
@@ -518,6 +519,10 @@ export class UIManager {
     this.saveNameBtn = document.getElementById('btn-save-name');
     this.boardTotalMeritEl = document.getElementById('board-total-merit');
     this.boardBest30El = document.getElementById('board-best-30s');
+    this.statChantsEl = document.getElementById('stat-chants');
+    this.statLeavesEl = document.getElementById('stat-leaves');
+    this.statDishesEl = document.getElementById('stat-dishes');
+    this.statAuditsEl = document.getElementById('stat-audits');
     this.onlineCountBadgeEl = document.getElementById('online-count-badge');
     this.modalShareBtn = document.getElementById('btn-modal-share');
     this.leaderboardListEl = document.getElementById('leaderboard-list');
@@ -531,6 +536,7 @@ export class UIManager {
     this.shopTabCompanion = document.getElementById('shop-tab-companion');
     this.shopTabAccessory = document.getElementById('shop-tab-accessory');
     this.shopTabTemple = document.getElementById('shop-tab-temple');
+    this.shopTabCollection = document.getElementById('shop-tab-collection');
     this.shopBalanceEl = document.getElementById('shop-merit-balance');
     this.shopGridEl = document.getElementById('shop-items-grid');
 
@@ -615,6 +621,80 @@ export class UIManager {
       this.shopTabCompanion.addEventListener('click', () => this.switchShopTab('companion'));
       this.shopTabAccessory.addEventListener('click', () => this.switchShopTab('accessory'));
       this.shopTabTemple.addEventListener('click', () => this.switchShopTab('temple'));
+      if (this.shopTabCollection) {
+        this.shopTabCollection.addEventListener('click', () => this.switchShopTab('collection'));
+      }
+    }
+
+    // Event delegation ổn định cho toàn bộ 4 lưới mua/nâng cấp/cúng dường/chợ chay (không bao giờ mất click khi re-render!)
+    if (this.shopGridEl) {
+      this.shopGridEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-shop-id]');
+        if (!btn) return;
+        const itemId = btn.dataset.shopId;
+        const item = SHOP_ITEMS.find((it) => it.id === itemId);
+        if (!item) return;
+        if (!this.gameState.isUnlocked(itemId)) {
+          const ok = this.gameState.purchaseItem(itemId);
+          if (!ok) {
+            this.showToast(`⚠️ Cần ${item.cost.toLocaleString('vi-VN')} 🪷 Công Đức để thỉnh "${item.name}"!`);
+          }
+        } else if (item.category === 'accessory') {
+          const eq = this.gameState.toggleAccessoryEquip(itemId);
+          this.showToast(eq ? `✨ Đã đeo "${item.name}" lên chú tiểu!` : `🙏 Đã tháo "${item.name}".`);
+        } else if (item.category === 'companion') {
+          const eq = this.gameState.toggleCompanionEquip(itemId);
+          this.showToast(eq ? `🐉 Đã gọi "${item.name}" ra sân chùa!` : `🙏 Đã cho "${item.name}" nghỉ ngơi.`);
+        }
+      });
+    }
+
+    if (this.offeringGridEl) {
+      this.offeringGridEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-offer-id]');
+        if (!btn) return;
+        const pkgId = btn.dataset.offerId;
+        const pkg = OFFERING_PACKAGES.find((p) => p.id === pkgId);
+        if (!pkg) return;
+        const res = this.gameState.makeOffering(pkgId);
+        if (!res) {
+          this.showToast(`⚠️ Cần ${pkg.cost.toLocaleString('vi-VN')} 🪷 Công Đức để cúng dường "${pkg.name}"!`);
+        }
+      });
+    }
+
+    if (this.farmUpgradesGridEl) {
+      this.farmUpgradesGridEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-farm-id]');
+        if (!btn) return;
+        const upgId = btn.dataset.farmId;
+        const def = FARM_UPGRADES.find((u) => u.id === upgId);
+        if (!def) return;
+        const ok = this.gameState.purchaseFarmUpgrade(upgId);
+        if (!ok) {
+          const cost = this.gameState.getFarmUpgradeCost(def);
+          this.showToast(`⚠️ Cần ${cost.toLocaleString('vi-VN')} 🪷 Công Đức để nâng cấp "${def.name}"!`);
+        }
+      });
+    }
+
+    if (this.marketGridEl) {
+      this.marketGridEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-market-id]');
+        if (!btn) return;
+        const itemId = btn.dataset.marketId;
+        const payWithHerbs = btn.dataset.pay === 'herb';
+        const item = MARKET_ITEMS.find((it) => it.id === itemId);
+        if (!item) return;
+        const ok = this.gameState.purchaseMarketItem(itemId, payWithHerbs);
+        if (!ok) {
+          this.showToast(
+            payWithHerbs
+              ? `⚠️ Cần ${item.herbCost} 🌿 Thảo Dược Núi để đổi "${item.name}"!`
+              : `⚠️ Cần ${item.meritCost.toLocaleString('vi-VN')} 🪷 Công Đức để mua "${item.name}"!`
+          );
+        }
+      });
     }
 
     if (this.startBossBtn) {
@@ -1004,13 +1084,26 @@ export class UIManager {
     if (this.marketModalEl && !this.marketModalEl.classList.contains('hidden')) {
       if (this.marketMeritEl) this.marketMeritEl.textContent = `🪷 ${meritStr}`;
       if (this.marketHerbEl) this.marketHerbEl.textContent = `🌿 ${this.gameState.herbs || 0}`;
+      this.marketGridEl.querySelectorAll('button[data-market-merit-cost]').forEach((btn) => {
+        btn.disabled = this.gameState.merit < Number(btn.dataset.marketMeritCost || 0);
+      });
+      this.marketGridEl.querySelectorAll('button[data-market-herb-cost]').forEach((btn) => {
+        btn.disabled = (this.gameState.herbs || 0) < Number(btn.dataset.marketHerbCost || 0);
+      });
     }
     if (!this.leaderboardModalEl.classList.contains('hidden')) {
       if (this.boardTotalMeritEl) {
         this.boardTotalMeritEl.textContent = Math.floor(this.gameState.totalMerit).toLocaleString('vi-VN');
       }
+      if (this.statChantsEl) this.statChantsEl.textContent = `${(this.gameState.stats.totalChants || 0).toLocaleString('vi-VN')}`;
+      if (this.statLeavesEl) this.statLeavesEl.textContent = `${(this.gameState.stats.totalLeavesSwept || 0).toLocaleString('vi-VN')}`;
+      if (this.statDishesEl) this.statDishesEl.textContent = `${(this.gameState.stats.dishesCooked || 0).toLocaleString('vi-VN')}`;
+      if (this.statAuditsEl) this.statAuditsEl.textContent = `${(this.gameState.stats.auditsPassed || 0).toLocaleString('vi-VN')}`;
       if (this.farmBalanceEl) this.farmBalanceEl.textContent = `🪷 ${meritStr}`;
       if (this.farmMpsSummaryEl) this.farmMpsSummaryEl.textContent = `+${mps} 🪷/giây`;
+      this.farmUpgradesGridEl.querySelectorAll('button[data-farm-cost]').forEach((btn) => {
+        btn.disabled = this.gameState.merit < Number(btn.dataset.farmCost || 0);
+      });
     }
 
     this.renderLiveTimers();
@@ -1113,12 +1206,17 @@ export class UIManager {
     if (this.shopTabCompanion) this.shopTabCompanion.classList.toggle('active', tab === 'companion');
     if (this.shopTabAccessory) this.shopTabAccessory.classList.toggle('active', tab === 'accessory');
     if (this.shopTabTemple) this.shopTabTemple.classList.toggle('active', tab === 'temple');
+    if (this.shopTabCollection) this.shopTabCollection.classList.toggle('active', tab === 'collection');
     this.renderShopItems();
   }
 
   renderLeaderboardAndFarm() {
     this.boardTotalMeritEl.textContent = Math.floor(this.gameState.totalMerit).toLocaleString('vi-VN');
     this.boardBest30El.textContent = Math.floor(this.gameState.bestChallengeScore).toLocaleString('vi-VN');
+    if (this.statChantsEl) this.statChantsEl.textContent = `${(this.gameState.stats.totalChants || 0).toLocaleString('vi-VN')}`;
+    if (this.statLeavesEl) this.statLeavesEl.textContent = `${(this.gameState.stats.totalLeavesSwept || 0).toLocaleString('vi-VN')}`;
+    if (this.statDishesEl) this.statDishesEl.textContent = `${(this.gameState.stats.dishesCooked || 0).toLocaleString('vi-VN')}`;
+    if (this.statAuditsEl) this.statAuditsEl.textContent = `${(this.gameState.stats.auditsPassed || 0).toLocaleString('vi-VN')}`;
 
     const entries = this.gameState.getLeaderboard();
     if (this.onlineCountBadgeEl) {
@@ -1197,17 +1295,10 @@ export class UIManager {
             <div class="shop-desc">${u.desc}</div>
           </div>
         </div>
-        <button class="btn-buy-upgrade" ${isMax || !canAfford ? 'disabled' : ''}>
+        <button type="button" class="btn-buy-upgrade" ${!isMax ? `data-farm-id="${u.id}" data-farm-cost="${cost}"` : ''} ${isMax || !canAfford ? 'disabled' : ''}>
           ${isMax ? '✓ Đã Đạt Tối Đa' : `Nâng Cấp • 🪷 ${cost.toLocaleString('vi-VN')} Công Đức`}
         </button>
       `;
-
-      const btn = card.querySelector('button');
-      if (!isMax) {
-        btn.addEventListener('click', () => {
-          this.gameState.purchaseFarmUpgrade(u.id);
-        });
-      }
       this.farmUpgradesGridEl.appendChild(card);
     });
   }
@@ -1458,7 +1549,7 @@ export class UIManager {
       card.className = `shop-card${owned ? ' unlocked' : ''}`;
       const herbBtnHtml =
         item.herbCost > 0 && !owned
-          ? `<button class="btn-buy-upgrade btn-buy-herb" data-pay="herb" ${!canHerb ? 'disabled' : ''}>🌿 ${item.herbCost} Thảo Dược</button>`
+          ? `<button type="button" class="btn-buy-upgrade btn-buy-herb" data-market-id="${item.id}" data-pay="herb" data-market-herb-cost="${item.herbCost}" ${!canHerb ? 'disabled' : ''}>🌿 ${item.herbCost} Thảo Dược</button>`
           : '';
       card.innerHTML = `
         <div class="shop-card-top">
@@ -1469,25 +1560,12 @@ export class UIManager {
           </div>
         </div>
         <div class="market-buy-row">
-          <button class="btn-buy-upgrade" data-pay="merit" ${owned || !canMerit ? 'disabled' : ''}>
+          <button type="button" class="btn-buy-upgrade" ${!owned ? `data-market-id="${item.id}" data-pay="merit" data-market-merit-cost="${item.meritCost}"` : ''} ${owned || !canMerit ? 'disabled' : ''}>
             ${owned ? '✓ Đã Sở Hữu' : `🪷 ${item.meritCost} Công Đức`}
           </button>
           ${herbBtnHtml}
         </div>
       `;
-
-      const meritBtn = card.querySelector('[data-pay="merit"]');
-      if (meritBtn && !owned) {
-        meritBtn.addEventListener('click', () => {
-          this.gameState.purchaseMarketItem(item.id, false);
-        });
-      }
-      const herbBtn = card.querySelector('[data-pay="herb"]');
-      if (herbBtn && !owned) {
-        herbBtn.addEventListener('click', () => {
-          this.gameState.purchaseMarketItem(item.id, true);
-        });
-      }
       this.marketGridEl.appendChild(card);
     });
   }
@@ -1599,13 +1677,10 @@ export class UIManager {
             <div class="shop-desc">${pkg.desc}</div>
           </div>
         </div>
-        <button class="btn-buy-upgrade" data-offer-cost="${pkg.cost}" ${!canAfford ? 'disabled' : ''}>
+        <button type="button" class="btn-buy-upgrade" data-offer-id="${pkg.id}" data-offer-cost="${pkg.cost}" ${!canAfford ? 'disabled' : ''}>
           🪙 Cúng Dường • ${pkg.cost.toLocaleString('vi-VN')} 🪷
         </button>
       `;
-      card.querySelector('button').addEventListener('click', () => {
-        this.gameState.makeOffering(pkg.id);
-      });
       this.offeringGridEl.appendChild(card);
     });
   }
@@ -1734,6 +1809,46 @@ export class UIManager {
     this.shopBalanceEl.textContent = `🪷 ${Math.floor(this.gameState.merit).toLocaleString('vi-VN')}`;
     this.shopGridEl.innerHTML = '';
 
+    // Tab 4: Tủ Pháp Khí & Công Thức Bí Truyền (Collection & Combo Set Perks)
+    if (this.activeShopTab === 'collection') {
+      const compAll = SHOP_ITEMS.filter((i) => i.category === 'companion');
+      const accAll = SHOP_ITEMS.filter((i) => i.category === 'accessory');
+      const tmpAll = SHOP_ITEMS.filter((i) => i.category === 'temple');
+      const compOwn = compAll.filter((i) => this.gameState.isUnlocked(i.id)).length;
+      const accOwn = accAll.filter((i) => this.gameState.isUnlocked(i.id)).length;
+      const tmpOwn = tmpAll.filter((i) => this.gameState.isUnlocked(i.id)).length;
+      const mktOwn = (this.gameState.collectedMarketItems?.size || 0) + (this.gameState.cookedRecipes?.size || 0);
+      const mktAll = MARKET_ITEMS.length + VEG_RECIPES.length;
+
+      const summary = document.createElement('div');
+      summary.className = 'collection-summary-row';
+      summary.innerHTML = `
+        <div class="stat-pill"><span>🐉 Đệ Tử &amp; Long</span><strong>${compOwn} / ${compAll.length}</strong></div>
+        <div class="stat-pill"><span>✨ Phụ Kiện 3D</span><strong>${accOwn} / ${accAll.length}</strong></div>
+        <div class="stat-pill"><span>🏯 Cảnh Chùa</span><strong>${tmpOwn} / ${tmpAll.length}</strong></div>
+        <div class="stat-pill"><span>🥬 Chợ &amp; Bếp Chay</span><strong>${mktOwn} / ${mktAll}</strong></div>
+      `;
+      this.shopGridEl.appendChild(summary);
+
+      COLLECTION_SETS.forEach((setDef) => {
+        const active = setDef.check(this.gameState);
+        const card = document.createElement('div');
+        card.className = `shop-card${active ? ' unlocked' : ''}`;
+        card.innerHTML = `
+          <div class="shop-card-top">
+            <div class="shop-emoji">${setDef.emoji}</div>
+            <div>
+              <div class="shop-name">${active ? '✅ ' : '🔒 '}${setDef.name}</div>
+              <div class="shop-desc">${setDef.desc}</div>
+              <span class="collection-perk-tag">${active ? '✨ ĐANG KÍCH HOẠT: ' : '🎁 Hiệu ứng bộ: '}${setDef.perkLabel}</span>
+            </div>
+          </div>
+        `;
+        this.shopGridEl.appendChild(card);
+      });
+      return;
+    }
+
     const items = SHOP_ITEMS.filter((it) => it.category === this.activeShopTab);
     items.forEach((item) => {
       const unlocked = this.gameState.isUnlocked(item.id);
@@ -1776,19 +1891,8 @@ export class UIManager {
             <div class="shop-desc">${item.desc}</div>
           </div>
         </div>
-        <button class="${btnClass}" ${!unlocked ? `data-shop-cost="${item.cost}"` : ''} ${disabledAttr}>${btnText}</button>
+        <button type="button" class="${btnClass}" data-shop-id="${item.id}" ${!unlocked ? `data-shop-cost="${item.cost}"` : ''} ${disabledAttr}>${btnText}</button>
       `;
-
-      const btn = card.querySelector('button');
-      btn.addEventListener('click', () => {
-        if (!unlocked) {
-          this.gameState.purchaseItem(item.id);
-        } else if (isAccessory) {
-          this.gameState.toggleAccessoryEquip(item.id);
-        } else if (isCompanion) {
-          this.gameState.toggleCompanionEquip(item.id);
-        }
-      });
       this.shopGridEl.appendChild(card);
     });
   }

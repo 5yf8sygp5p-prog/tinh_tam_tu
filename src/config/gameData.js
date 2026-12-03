@@ -149,6 +149,64 @@ export const SHOP_ITEMS = [
   }
 ];
 
+export const COLLECTION_SETS = [
+  {
+    id: 'set_duong_tang',
+    name: 'Bộ Pháp Bảo Đường Tăng',
+    emoji: '👑',
+    desc: 'Sở hữu Mão Tỳ Lô Đường Tăng + Tích Trượng Cửu Hoàn',
+    perkLabel: '+15% Công Đức toàn chùa',
+    meritPct: 0.15,
+    mpsBonus: 0,
+    check: (st) => st.isUnlocked('tang_crown') && st.isUnlocked('zen_staff')
+  },
+  {
+    id: 'set_linh_long_ho_than',
+    name: 'Long Thần Hộ Pháp',
+    emoji: '🐉',
+    desc: 'Sở hữu Rồng Con Hoàng Kim + ít nhất 1 Phụ Kiện 3D bất kỳ',
+    perkLabel: '+20% Công Đức & +15 🪷/giây',
+    meritPct: 0.2,
+    mpsBonus: 15,
+    check: (st) =>
+      st.isUnlocked('companion_dragon') &&
+      ['cool_sunglasses', 'golden_broom', 'monk_halo', 'tang_crown', 'zen_staff', 'jade_rosary_aura'].some((id) =>
+        st.isUnlocked(id)
+      )
+  },
+  {
+    id: 'set_dai_co_tu',
+    name: 'Đại Cổ Tự Khang Trang',
+    emoji: '🏯',
+    desc: 'Mở khóa từ 4 công trình Cảnh Chùa 3D trở lên',
+    perkLabel: '+25% MPS toàn chùa',
+    meritPct: 0,
+    mpsPct: 0.25,
+    mpsBonus: 0,
+    check: (st) =>
+      [
+        'koi_fish',
+        'lanterns',
+        'incense_burner',
+        'sacred_tree',
+        'stone_lions',
+        'golden_lotus_fountain',
+        'cherry_blossoms',
+        'jade_bell_tower'
+      ].filter((id) => st.isUnlocked(id)).length >= 4
+  },
+  {
+    id: 'set_am_thuc_chay',
+    name: 'Bậc Thầy Chợ Chay & Bếp Chay',
+    emoji: '🍳',
+    desc: 'Mua ít nhất 2 vật phẩm Chợ Chay & nấu ít nhất 1 món chay',
+    perkLabel: '+15% Công Đức & +10 🪷/giây',
+    meritPct: 0.15,
+    mpsBonus: 10,
+    check: (st) => (st.collectedMarketItems?.size || 0) >= 2 && (st.cookedRecipes?.size || 0) >= 1
+  }
+];
+
 export const OFFERING_PACKAGES = [
   {
     id: 'offer_flowers',

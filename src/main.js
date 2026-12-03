@@ -786,6 +786,13 @@ class TempleGameApp {
       return;
     }
 
+    if (this.templeEvents.isBlessingRainActive()) {
+      if (this.templeEvents.collectNearestBlessingOrb(this.playerPos)) {
+        this.monk.triggerChantStrike();
+        return;
+      }
+    }
+
     if (this.world.activeZone === 'courtyard') {
       const pilgrim = this.pilgrims.getNearestWaitingPilgrim(this.playerPos);
       if (pilgrim) {
@@ -965,6 +972,10 @@ class TempleGameApp {
       this.ui.setInteractionPrompt('✨ Tịnh Tâm xua tan Cám Dỗ!', 'SPACE');
       return;
     }
+    if (this.templeEvents.isBlessingRainActive()) {
+      this.ui.setInteractionPrompt('💎 Gom Ngọc Lộc Thí Chủ Đại Gia!', 'SPACE');
+      return;
+    }
 
     if (this.world.activeZone === 'courtyard') {
       const nearPilgrim = this.pilgrims.getNearestWaitingPilgrim(this.playerPos);
@@ -1097,7 +1108,8 @@ class TempleGameApp {
         this.bossBattle.active;
 
       const inCourtyard = this.world.activeZone === 'courtyard';
-      this.templeEvents.update(dt, this.playerPos, !busy && inCourtyard);
+      const inMarket = this.world.activeZone === 'market';
+      this.templeEvents.update(dt, this.playerPos, !busy && (inCourtyard || inMarket), this.world.activeZone);
       this.pilgrims.update(dt, !busy && inCourtyard);
       if (inCourtyard) {
         this.companions.update(dt, this.playerPos, this.monk.group.rotation.y);

@@ -6,6 +6,7 @@
 import {
   ZEN_RANKS,
   SHOP_ITEMS,
+  COLLECTION_SETS,
   FARM_UPGRADES,
   MARKET_ITEMS,
   VEG_RECIPES,
@@ -52,12 +53,19 @@ export class GameState {
       zenMoments: 0,
       cloudFlights: 0,
       teasBrewed: 0,
+      dishesCooked: 0,
+      auditsPassed: 0,
+      offeringsMade: 0,
+      calligraphyDone: 0,
+      blessingOrbsCollected: 0,
       decorPlaced: 0,
       fortunesDrawn: 0,
       photosTaken: 0,
       econWorships: 0,
       herbsCollected: 0
     };
+    this.collectedMarketItems = new Set();
+    this.cookedRecipes = new Set();
     this.unlockedAchievements = new Set();
     this.placedDecorations = [];
 
@@ -65,12 +73,14 @@ export class GameState {
     this.equippedAccessories = {
       monk_halo: false,
       cool_sunglasses: false,
-      golden_broom: false
+      golden_broom: false,
+      tang_crown: false,
+      zen_staff: false,
+      jade_rosary_aura: false
     };
     this.equippedCompanions = {
-      companion_cat: false,
-      companion_turtle: false,
-      companion_junior: false
+      companion_junior: false,
+      companion_dragon: false
     };
 
     this.farmLevels = {
@@ -132,6 +142,8 @@ export class GameState {
       koiGrowthLevel: this.koiGrowthLevel,
       brewedTeaCount: this.brewedTeaCount,
       stats: { ...this.stats },
+      collectedMarketItems: Array.from(this.collectedMarketItems),
+      cookedRecipes: Array.from(this.cookedRecipes),
       unlockedAchievements: Array.from(this.unlockedAchievements),
       placedDecorations: [...this.placedDecorations],
       triggeredBossMilestones: Array.from(this.triggeredBossMilestones),
@@ -194,6 +206,8 @@ export class GameState {
     if (typeof p.koiGrowthLevel === 'number') this.koiGrowthLevel = p.koiGrowthLevel;
     if (typeof p.brewedTeaCount === 'number') this.brewedTeaCount = p.brewedTeaCount;
     if (p.stats && typeof p.stats === 'object') this.stats = { ...this.stats, ...p.stats };
+    if (Array.isArray(p.collectedMarketItems)) this.collectedMarketItems = new Set(p.collectedMarketItems);
+    if (Array.isArray(p.cookedRecipes)) this.cookedRecipes = new Set(p.cookedRecipes);
     if (Array.isArray(p.unlockedAchievements)) this.unlockedAchievements = new Set(p.unlockedAchievements);
     if (Array.isArray(p.placedDecorations)) this.placedDecorations = p.placedDecorations;
     if (Array.isArray(p.triggeredBossMilestones)) {
@@ -339,6 +353,7 @@ export class GameState {
       this.relicMpsBonus += 8;
     }
 
+    this.collectedMarketItems.add(item.id);
     this.emit({ type: 'market_buy', item, payWithHerbs });
     return true;
   }
@@ -367,7 +382,9 @@ export class GameState {
     if (recipe.buff) {
       this.addTempBuff(recipe.buff);
     }
+    this.cookedRecipes.add(recipe.id);
     this.recordStat('teasBrewed', 1);
+    this.recordStat('dishesCooked', 1);
     this.advanceQuest('offering_or_cook', 1);
     this.emit({ type: 'dish_cooked', recipe, gain, stars, offerToUltraman });
     return { recipe, gain, stars, offerToUltraman };
@@ -378,10 +395,10 @@ export class GameState {
     const pkg = OFFERING_PACKAGES.find((p) => p.id === pkgId);
     if (!pkg || this.merit < pkg.cost) return null;
     this.merit -= pkg.cost;
-    this.zenXp += pkg.xpGain * this.getPrestigeMultiplier();
+    this.zenXp += pkg.xpGain * this.getPrestigeMultiplier() * this.getXpBuffMultiplier();
     if (pkg.mpsBonus > 0) this.relicMpsBonus += pkg.mpsBonus;
     if (pkg.buff) this.addTempBuff(pkg.buff);
-    this.recordStat('fortunesDrawn', 1);
+    this.recordStat('offeringsMade', 1);
     this.advanceQuest('offering_or_cook', 1);
     this.emit({ type: 'offering_done', pkg });
     return pkg;
@@ -400,6 +417,7 @@ export class GameState {
     });
     this.advanceQuest('mountain_zen', 1);
     this.recordStat('zenMoments', 1);
+    this.recordStat('calligraphyDone', 1);
     this.emit({ type: 'calligraphy_done', setTitle, gain });
     return gain;
   }
@@ -575,8 +593,25 @@ export class GameState {
     // Hệ thống Thành Tựu đã được gỡ bỏ theo yêu cầu.
   }
 
+  getActiveCollectionSets() {
+    return COLLECTION_SETS.filter((setDef) => setDef.check(this));
+  }
+
+  getCollectionBonuses() {
+    let meritPct = 0;
+    let mpsPct = 0;
+    let mpsBonus = 0;
+    this.getActiveCollectionSets().forEach((s) => {
+      meritPct += s.meritPct || 0;
+      mpsPct += s.mpsPct || 0;
+      mpsBonus += s.mpsBonus || 0;
+    });
+    return { meritPct, mpsPct, mpsBonus };
+  }
+
   getTotalMultiplier() {
-    let mult = this.getPrestigeMultiplier() * this.getAchievementBonusMultiplier();
+    const colBonus = this.getCollectionBonuses();
+    let mult = this.getPrestigeMultiplier() * this.getAchievementBonusMultiplier() * (1 + colBonus.meritPct);
     if (this.isAccessoryEquipped('cool_sunglasses')) mult *= 1.1;
     if (this.isAccessoryEquipped('monk_halo')) mult *= 1.15;
     if (this.isAccessoryEquipped('tang_crown')) mult *= 1.25;
@@ -598,8 +633,9 @@ export class GameState {
   }
 
   getMeritPerSecond() {
-    // Cây Bồ Đề (+3/cấp) + Cá Koi lớn (+1.5/cấp) + Pháp Khí Chợ Chay/Cúng Dường + Cảnh Chùa 3D + Farm Upgrades
-    let baseRate = this.bodhiLevel * 3 + this.koiGrowthLevel * 1.5 + this.relicMpsBonus;
+    // Cây Bồ Đề (+3/cấp) + Cá Koi lớn (+1.5/cấp) + Pháp Khí Chợ Chay/Cúng Dường + Bộ Tủ Pháp Khí + Cảnh Chùa 3D + Farm Upgrades
+    const colBonus = this.getCollectionBonuses();
+    let baseRate = this.bodhiLevel * 3 + this.koiGrowthLevel * 1.5 + this.relicMpsBonus + colBonus.mpsBonus;
     if (this.isCompanionEquipped('companion_dragon')) baseRate += 20;
     if (this.isAccessoryEquipped('zen_staff')) baseRate += 15;
     if (this.isUnlocked('koi_fish')) baseRate += 5;
@@ -613,7 +649,7 @@ export class GameState {
     FARM_UPGRADES.forEach((u) => {
       baseRate += (this.farmLevels[u.id] || 0) * u.perSecBonus;
     });
-    let mpsPctBonus = 0;
+    let mpsPctBonus = colBonus.mpsPct;
     this.activeBuffs.forEach((b) => {
       if (b.remaining > 0 && b.mpsBonusPct > 0) mpsPctBonus += b.mpsBonusPct;
     });

@@ -1256,11 +1256,13 @@ export class TempleEvents {
     this.group = new THREE.Group();
     this.scene.add(this.group);
 
-    this.activeEvent = null; // null | 'temptations' | 'audit'
+    this.activeEvent = null; // null | 'temptations' | 'audit' | 'blessing_rain'
     this.eventTimer = 0;
-    this.nextEventCountdown = 48 + Math.random() * 16;
+    this.nextEventCountdown = 45 + Math.random() * 16;
     this.totalTargets = 0;
     this.banishedCount = 0;
+    this.blessingCollected = 0;
+    this.blessingOrbs = [];
 
     // Trạng thái sự kiện Đoàn Kiểm Toán Công Đức
     this.auditChants = 0;
@@ -1299,14 +1301,144 @@ export class TempleEvents {
     return this.activeEvent === 'audit';
   }
 
-  triggerRandomEvent(forcedType = null) {
+  isBlessingRainActive() {
+    return this.activeEvent === 'blessing_rain';
+  }
+
+  triggerRandomEvent(forcedType = null, zoneId = 'courtyard') {
     if (this.activeEvent) return;
-    const type = forcedType || (Math.random() < 0.55 ? 'audit' : 'temptations');
-    if (type === 'audit') {
+    let type = forcedType;
+    if (!type) {
+      if (zoneId === 'market') {
+        type = 'blessing_rain';
+      } else {
+        const r = Math.random();
+        type = r < 0.36 ? 'blessing_rain' : r < 0.72 ? 'audit' : 'temptations';
+      }
+    }
+    if (type === 'blessing_rain') {
+      this.startBlessingRainEvent(zoneId);
+    } else if (type === 'audit') {
       this.startAuditEvent();
     } else {
       this.startTemptationsEvent();
     }
+  }
+
+  startBlessingRainEvent(zoneId = 'courtyard') {
+    this.clearObjects();
+    this.activeEvent = 'blessing_rain';
+    this.eventTimer = 16.0;
+    this.blessingCollected = 0;
+    this.totalTargets = 10;
+
+    const orbGeo = new THREE.OctahedronGeometry(0.32, 1);
+    const orbMat = new THREE.MeshStandardMaterial({
+      color: 0xffd54f,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.65,
+      metalness: 0.75,
+      roughness: 0.18
+    });
+    const ringGeo = new THREE.RingGeometry(0.38, 0.52, 24);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0xffe885,
+      transparent: true,
+      opacity: 0.7,
+      side: THREE.DoubleSide
+    });
+    const beamGeo = new THREE.CylinderGeometry(0.08, 0.24, 3.6, 10, 1, true);
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: 0xffe57f,
+      transparent: true,
+      opacity: 0.18,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+
+    const points =
+      zoneId === 'market'
+        ? [
+            [-6.5, 4.5], [6.5, 4.5], [-5.2, -3.5], [5.2, -3.5],
+            [-2.5, 6.2], [2.5, 6.2], [-7.5, 0.5], [7.5, 0.5],
+            [0.0, 3.5], [0.0, -5.8]
+          ]
+        : [
+            [-4.5, 4.8], [4.5, 4.8], [-3.2, 9.2], [3.2, 9.2],
+            [-6.8, 12.5], [6.8, 12.5], [0.0, 3.5], [-4.2, 0.5],
+            [4.2, 0.5], [0.0, 14.2]
+          ];
+
+    points.forEach(([ox, oz], idx) => {
+      const wrap = new THREE.Group();
+      wrap.position.set(ox, 0.78, oz);
+
+      const orb = new THREE.Mesh(orbGeo, orbMat);
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = -0.7;
+      const beam = new THREE.Mesh(beamGeo, beamMat);
+      beam.position.y = 1.1;
+
+      wrap.add(orb, ring, beam);
+      this.group.add(wrap);
+      this.blessingOrbs.push({
+        group: wrap,
+        orb,
+        phase: idx * 0.65,
+        collected: false
+      });
+    });
+
+    this.audio.playEventAlert(true);
+    this.updateBannerUI();
+    if (this.bannerEl) {
+      this.bannerEl.className = 'event-banner glass-panel event-good';
+      this.bannerEl.classList.remove('hidden');
+    }
+    this.ui.showToast('💎 THÍ CHỦ ĐẠI GIA GHÉ THĂM! Mưa Lộc Đầu Giờ rơi khắp sân — chạy gần hoặc bấm SPACE để gom Ngọc Lộc!');
+    this.ui.setTickerAnnouncement('💎 MƯA LỘC ĐẦU GIỜ: Thí Chủ Đại Gia rải 10 Ngọc Lộc Hoa Sen Vàng! Chạy gần hoặc bấm SPACE gom ngay!');
+  }
+
+  collectBlessingOrb(item) {
+    if (!item || item.collected) return;
+    item.collected = true;
+    this.blessingCollected += 1;
+    this.group.remove(item.group);
+
+    this.audio.playCoinCollect(this.blessingCollected);
+    const gain = Math.round(35 * this.gameState.getTotalMultiplier());
+    this.gameState.addReward(gain, 15, 'Nhặt Ngọc Lộc Thí Chủ Đại Gia');
+    this.gameState.recordStat('blessingOrbsCollected', 1);
+    this.spawnGoldenBurst(item.group.position, 12);
+    this.ui.spawnWorldPopup(
+      new THREE.Vector3(item.group.position.x, 1.45, item.group.position.z),
+      `💎 +${gain} 🪷 • +15 XP`
+    );
+    this.updateBannerUI();
+
+    if (this.blessingCollected >= this.totalTargets) {
+      this.finishEvent(true);
+    }
+  }
+
+  collectNearestBlessingOrb(playerPos) {
+    if (this.activeEvent !== 'blessing_rain') return false;
+    const candidates = this.blessingOrbs
+      .filter((o) => !o.collected)
+      .sort(
+        (a, b) =>
+          Math.hypot(playerPos.x - a.group.position.x, playerPos.z - a.group.position.z) -
+          Math.hypot(playerPos.x - b.group.position.x, playerPos.z - b.group.position.z)
+      );
+    if (!candidates.length) return false;
+    const nearest = candidates[0];
+    const dist = Math.hypot(playerPos.x - nearest.group.position.x, playerPos.z - nearest.group.position.z);
+    if (dist <= 9.5) {
+      this.collectBlessingOrb(nearest);
+      return true;
+    }
+    return false;
   }
 
   buildAuditorNpcMesh() {
@@ -1532,6 +1664,7 @@ export class TempleEvents {
         this.audio.playBronzeBell(0.88);
         const bonus = Math.round(60 * this.gameState.getTotalMultiplier());
         this.gameState.addReward(bonus, 35, 'Hợp thức hóa chứng từ Kiểm Toán');
+        this.gameState.recordStat('auditsPassed', 1);
         this.gameState.addTempBuff({
           id: 'audit_clean_books',
           label: 'Sổ Sách Minh Bạch (+25% MPS)',
@@ -1554,6 +1687,23 @@ export class TempleEvents {
         });
         this.ui.showToast('⚖️ Hết giờ giải trình Kiểm Toán! Dính debuff "Bị Treo Giò Thanh Thản" (-30% Tâm Tĩnh XP trong 20s)!');
       }
+    } else if (prevType === 'blessing_rain') {
+      if (completedFully) {
+        this.audio.playSuccessArpeggio();
+        const bonus = Math.round(120 * this.gameState.getTotalMultiplier());
+        this.gameState.addReward(bonus, 50, 'Thu trọn Mưa Lộc Thí Chủ Đại Gia');
+        this.gameState.addTempBuff({
+          id: 'blessing_rain_buff',
+          label: 'Lộc Thí Chủ Đại Gia (+50% Công Đức)',
+          icon: '💎',
+          duration: 25,
+          meritMult: 1.5,
+          goldenAura: true
+        });
+        this.ui.showToast(`💎 ĐẠI GIA HÀO PHÓNG! Gom đủ 10 Ngọc Lộc — thưởng +${bonus} 🪷 & Buff +50% Công Đức (25s)!`);
+      } else {
+        this.ui.showToast(`💎 Mưa Lộc Đầu Giờ đã dứt! Bạn gom được ${this.blessingCollected}/${this.totalTargets} Ngọc Lộc Hoa Sen.`);
+      }
     }
   }
 
@@ -1564,6 +1714,10 @@ export class TempleEvents {
       t.sprite.material.dispose();
     });
     this.temptations = [];
+    this.blessingOrbs.forEach((o) => {
+      this.group.remove(o.group);
+    });
+    this.blessingOrbs = [];
     if (this.auditNpcGroup) {
       this.group.remove(this.auditNpcGroup);
       this.auditNpcGroup = null;
@@ -1577,6 +1731,11 @@ export class TempleEvents {
       this.bannerTitleEl.textContent = 'Kiếp Nạn: Cám Dỗ Trần Gian!';
       this.bannerDescEl.textContent = `Nhấn SPACE để Tịnh Tâm xua tan cám dỗ (${this.banishedCount}/${this.totalTargets}) → Nhận x2 Công Đức!`;
       this.bannerTimerEl.textContent = `${Math.max(0, this.eventTimer).toFixed(1)}s`;
+    } else if (this.activeEvent === 'blessing_rain' && this.bannerEl) {
+      this.bannerIconEl.textContent = '💎';
+      this.bannerTitleEl.textContent = 'Thí Chủ Đại Gia: Mưa Lộc Đầu Giờ!';
+      this.bannerDescEl.textContent = `Chạy gần hoặc bấm SPACE gom Ngọc Lộc Vàng (${this.blessingCollected}/${this.totalTargets}) → Thưởng lớn!`;
+      this.bannerTimerEl.textContent = `${Math.max(0, this.eventTimer).toFixed(1)}s`;
     } else if (this.activeEvent === 'audit' && this.auditBannerEl) {
       if (this.auditTimerEl) this.auditTimerEl.textContent = `${Math.max(0, this.eventTimer).toFixed(1)}s`;
       if (this.auditProgressEl) {
@@ -1588,7 +1747,7 @@ export class TempleEvents {
     }
   }
 
-  update(dt, playerPos, canTriggerNewEvent = true) {
+  update(dt, playerPos, canTriggerNewEvent = true, zoneId = 'courtyard') {
     // Cập nhật hạt nổ lấp lánh
     for (let i = this.bursts.length - 1; i >= 0; i--) {
       const b = this.bursts[i];
@@ -1612,7 +1771,7 @@ export class TempleEvents {
       if (canTriggerNewEvent) {
         this.nextEventCountdown -= dt;
         if (this.nextEventCountdown <= 0) {
-          this.triggerRandomEvent();
+          this.triggerRandomEvent(null, zoneId);
         }
       }
       return;
@@ -1621,7 +1780,19 @@ export class TempleEvents {
     this.eventTimer -= dt;
     this.updateBannerUI();
 
-    if (this.activeEvent === 'temptations') {
+    if (this.activeEvent === 'blessing_rain') {
+      for (const item of this.blessingOrbs) {
+        if (item.collected) continue;
+        item.phase += dt * 3.4;
+        item.orb.rotation.y += dt * 3.2;
+        item.orb.position.y = Math.sin(item.phase) * 0.18;
+        const dist = Math.hypot(playerPos.x - item.group.position.x, playerPos.z - item.group.position.z);
+        if (dist <= 1.65) {
+          this.collectBlessingOrb(item);
+          if (this.activeEvent !== 'blessing_rain') return;
+        }
+      }
+    } else if (this.activeEvent === 'temptations') {
       for (const t of this.temptations) {
         if (t.banished) continue;
         t.bobPhase += dt * 2.6;
