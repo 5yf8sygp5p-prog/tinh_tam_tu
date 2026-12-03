@@ -2,7 +2,7 @@
 
 > A cozy, humorous 3D web game built with **Vite + Vanilla JavaScript + Three.js** where you play as a **Chibi Novice Monk** in a traditional crimson-and-gold robe, cultivate Merit Points (*Công Đức*), explore an expanded multi-zone temple complex, cook vegetarian dishes, write Economics-themed calligraphy, and pray to the **Golden Ultraman Buddha** for clean regression models and A+ grades.
 
-🌐 **Live Demo:** [https://tinh-tam-tu.netlify.app](https://tinh-tam-tu.netlify.app)
+🌐 **Live Demo:**[ [https://tinh-tam-tu.netlify.app](https://tinh-tam-tu.netlify.app)](https://tinh-tam-tu.5yf8sygp5p.workers.dev/)
 
 ---
 
