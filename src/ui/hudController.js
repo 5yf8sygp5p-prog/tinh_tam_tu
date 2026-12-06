@@ -9,7 +9,12 @@ import {
   VEG_RECIPES,
   OFFERING_PACKAGES,
   CALLIGRAPHY_SETS,
-  TICKER_MESSAGES
+  TICKER_MESSAGES,
+  ECON_QUIZ_QUESTIONS,
+  SPIRITUAL_STOCKS,
+  CAFE_DRINKS,
+  HERB_SEEDS,
+  STORY_CHAPTERS
 } from '../config/gameData.js';
 
 export class PhotoMode {
@@ -278,6 +283,7 @@ export class UIManager {
     gameState,
     audio,
     camera,
+    cloudSync,
     onToggleBroom,
     onSpawnLeaves,
     onNewDay,
@@ -301,6 +307,7 @@ export class UIManager {
     this.gameState = gameState;
     this.audio = audio;
     this.camera = camera;
+    this.cloudSync = cloudSync || null;
     this.onToggleBroom = onToggleBroom;
     this.onSpawnLeaves = onSpawnLeaves;
     this.onNewDay = onNewDay;
@@ -328,6 +335,13 @@ export class UIManager {
     this.activeShopTab = 'companion';
     this.tickerIdx = 0;
 
+    // State for new expansion modals
+    this.quizIndex = Math.floor(Math.random() * ECON_QUIZ_QUESTIONS.length);
+    this.quizAnswered = false;
+    this.quizStreak = 0;
+    this.selectedSeedId = HERB_SEEDS[0] ? HERB_SEEDS[0].id : null;
+    this.gardenPrevStates = ['', '', '', ''];
+
     this.cacheElements();
     this.bindEvents();
     this.initChallengerPreview();
@@ -346,11 +360,21 @@ export class UIManager {
         this.renderLiveTimers();
         return;
       }
+      if (event && event.type === 'stock_tick') {
+        this.updateStockPricesInPlace();
+        return;
+      }
       if (event && event.type === 'passive_update') {
         this.renderPassiveNumbers();
         return;
       }
-      const skipModalRebuild = Boolean(event && (event.type === 'reward' || event.type === 'quest_progress'));
+      const skipModalRebuild = Boolean(
+        event &&
+          (event.type === 'reward' ||
+            event.type === 'quest_progress' ||
+            event.type === 'quiz_answer' ||
+            event.type === 'leaderboard_online_sync')
+      );
       this.renderAll(skipModalRebuild);
       this.handleStateEvent(event);
     });
@@ -506,9 +530,18 @@ export class UIManager {
     this.tabBtnBoard = document.getElementById('tab-btn-board');
     this.tabBtnFarm = document.getElementById('tab-btn-farm');
     this.tabBtnPrestige = document.getElementById('tab-btn-prestige');
+    this.tabBtnStory = document.getElementById('tab-btn-story');
     this.tabPanelBoard = document.getElementById('tab-panel-board');
     this.tabPanelFarm = document.getElementById('tab-panel-farm');
     this.tabPanelPrestige = document.getElementById('tab-panel-prestige');
+    this.tabPanelStory = document.getElementById('tab-panel-story');
+    this.storyProgressPillEl = document.getElementById('story-progress-pill');
+    this.storyChaptersGridEl = document.getElementById('story-chapters-grid');
+    this.copySaveBtn = document.getElementById('btn-copy-save');
+    this.downloadSaveBtn = document.getElementById('btn-download-save');
+    this.inputFileSaveEl = document.getElementById('input-file-save');
+    this.textareaSaveJsonEl = document.getElementById('textarea-save-json');
+    this.importSaveBtn = document.getElementById('btn-import-save');
     this.prestigeXaLoiEl = document.getElementById('prestige-xaloi-count');
     this.prestigeMultEl = document.getElementById('prestige-mult-text');
     this.prestigeBossEl = document.getElementById('prestige-boss-count');
@@ -542,6 +575,50 @@ export class UIManager {
 
     this.helpModalEl = document.getElementById('help-modal');
     this.closeHelpBtn = document.getElementById('btn-close-help');
+
+    // Mobile Controls Toggle Button
+    this.toggleMobileBtn = document.getElementById('btn-toggle-mobile');
+    this.mobileBroomBtn = document.getElementById('btn-mobile-broom');
+    this.mobileBroomLabelEl = document.getElementById('mobile-broom-label');
+
+    // Cloud Save & Online Sync Strip inside Leaderboard Modal
+    this.cloudSyncCodeEl = document.getElementById('cloud-sync-code');
+    this.cloudSaveBtn = document.getElementById('btn-cloud-save');
+    this.cloudLoadInputEl = document.getElementById('cloud-load-input');
+    this.cloudLoadBtn = document.getElementById('btn-cloud-load');
+    this.cloudSyncStatusEl = document.getElementById('cloud-sync-status');
+
+    // 1. Economics Library Quiz Modal
+    this.quizModalEl = document.getElementById('quiz-modal');
+    this.closeQuizBtn = document.getElementById('btn-close-quiz');
+    this.quizScoreCountEl = document.getElementById('quiz-score-count');
+    this.quizStreakCountEl = document.getElementById('quiz-streak-count');
+    this.quizQuestionTextEl = document.getElementById('quiz-question-text');
+    this.quizOptionsGridEl = document.getElementById('quiz-options-grid');
+    this.quizExplainBoxEl = document.getElementById('quiz-explain-box');
+    this.quizNextBtn = document.getElementById('btn-quiz-next');
+
+    // 2. Spiritual Stock Market Modal
+    this.stockModalEl = document.getElementById('stock-modal');
+    this.closeStockBtn = document.getElementById('btn-close-stock');
+    this.stockMeritEl = document.getElementById('stock-merit-balance');
+    this.stockPortfolioEl = document.getElementById('stock-portfolio-value');
+    this.stockBoardListEl = document.getElementById('stock-board-list');
+
+    // 3. Deadline Cafe Modal
+    this.cafeModalEl = document.getElementById('cafe-modal');
+    this.closeCafeBtn = document.getElementById('btn-close-cafe');
+    this.cafeMeritEl = document.getElementById('cafe-merit-balance');
+    this.cafeOrdersCountEl = document.getElementById('cafe-orders-count');
+    this.cafeDrinksGridEl = document.getElementById('cafe-drinks-grid');
+
+    // 4. Herb Garden Modal
+    this.gardenModalEl = document.getElementById('garden-modal');
+    this.closeGardenBtn = document.getElementById('btn-close-garden');
+    this.gardenMeritEl = document.getElementById('garden-merit-balance');
+    this.gardenHerbEl = document.getElementById('garden-herb-balance');
+    this.gardenSeedPickerEl = document.getElementById('garden-seed-picker');
+    this.gardenPlotsGridEl = document.getElementById('garden-plots-grid');
   }
 
   initChallengerPreview() {
@@ -607,6 +684,78 @@ export class UIManager {
     this.tabBtnFarm.addEventListener('click', () => this.switchBoardTab('farm'));
     if (this.tabBtnPrestige) {
       this.tabBtnPrestige.addEventListener('click', () => this.switchBoardTab('prestige'));
+    }
+    if (this.tabBtnStory) {
+      this.tabBtnStory.addEventListener('click', () => this.switchBoardTab('story'));
+    }
+    if (this.storyChaptersGridEl) {
+      this.storyChaptersGridEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-story-id]');
+        if (!btn) return;
+        const ok = this.gameState.claimStoryChapter(btn.dataset.storyId);
+        if (!ok) {
+          this.showToast('⚠️ Bạn chưa đủ điều kiện hoặc đã nhận thưởng chương này rồi!');
+        }
+      });
+    }
+    if (this.copySaveBtn) {
+      this.copySaveBtn.addEventListener('click', () => {
+        const json = this.gameState.exportSaveJSON();
+        if (this.textareaSaveJsonEl) this.textareaSaveJsonEl.value = json;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(json).then(
+            () => this.showToast('📋 Đã copy mã Save JSON vào bộ nhớ tạm!'),
+            () => this.showToast('📋 Mã Save đã hiển thị trong ô bên dưới — hãy copy thủ công nhé!')
+          );
+        } else {
+          this.showToast('📋 Mã Save đã hiển thị trong ô bên dưới — hãy copy thủ công nhé!');
+        }
+      });
+    }
+    if (this.downloadSaveBtn) {
+      this.downloadSaveBtn.addEventListener('click', () => {
+        const json = this.gameState.exportSaveJSON();
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `tinh-tam-tu-save-${Date.now()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        this.showToast('⬇️ Đã tải file Save (.json) về máy!');
+      });
+    }
+    if (this.importSaveBtn) {
+      this.importSaveBtn.addEventListener('click', () => {
+        const raw = this.textareaSaveJsonEl ? this.textareaSaveJsonEl.value.trim() : '';
+        if (raw) {
+          const res = this.gameState.importSaveJSON(raw);
+          if (!res.ok) {
+            this.showToast(`❌ ${res.message || 'Mã Save không hợp lệ!'}`);
+          }
+        } else if (this.inputFileSaveEl) {
+          this.inputFileSaveEl.click();
+        }
+      });
+    }
+    if (this.inputFileSaveEl) {
+      this.inputFileSaveEl.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const text = String(reader.result || '');
+          if (this.textareaSaveJsonEl) this.textareaSaveJsonEl.value = text;
+          const res = this.gameState.importSaveJSON(text);
+          if (!res.ok) {
+            this.showToast(`❌ ${res.message || 'File Save không hợp lệ!'}`);
+          }
+        };
+        reader.readAsText(file);
+        this.inputFileSaveEl.value = '';
+      });
     }
     if (this.doPrestigeBtn) {
       this.doPrestigeBtn.addEventListener('click', () => {
@@ -867,6 +1016,200 @@ export class UIManager {
         if (this.onConfirmLanternWish) this.onConfirmLanternWish('');
       });
     }
+
+    // Mobile Virtual Controls Toggle
+    if (this.toggleMobileBtn) {
+      this.toggleMobileBtn.addEventListener('click', () => {
+        const isCoarseOrSmall = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+        if (isCoarseOrSmall) {
+          const turningOff = !document.body.classList.contains('mobile-ui-forced-off');
+          document.body.classList.toggle('mobile-ui-forced-off', turningOff);
+          document.body.classList.toggle('mobile-ui-forced-on', !turningOff);
+          this.toggleMobileBtn.classList.toggle('active-tool', !turningOff);
+          this.showToast(turningOff ? '📱 Đã ẩn phím ảo cảm ứng' : '📱 Đã bật phím ảo cảm ứng');
+        } else {
+          const turningOn = !document.body.classList.contains('mobile-ui-forced-on');
+          document.body.classList.toggle('mobile-ui-forced-on', turningOn);
+          document.body.classList.toggle('mobile-ui-forced-off', !turningOn);
+          this.toggleMobileBtn.classList.toggle('active-tool', turningOn);
+          this.showToast(turningOn ? '📱 Đã bật Joystick & phím ảo cảm ứng' : '📱 Đã tắt phím ảo cảm ứng');
+        }
+      });
+    }
+
+    // Cloud Save & Load Handlers
+    if (this.cloudSaveBtn) {
+      this.cloudSaveBtn.addEventListener('click', async () => {
+        if (!this.cloudSync) return;
+        this.cloudSaveBtn.disabled = true;
+        if (this.cloudSyncStatusEl) this.cloudSyncStatusEl.textContent = '⏳ Đang lưu tiến trình lên Cloud...';
+        const [saveRes, scoreRes] = await Promise.all([
+          this.cloudSync.saveToCloud(),
+          this.cloudSync.submitScore()
+        ]);
+        this.cloudSaveBtn.disabled = false;
+        if (saveRes.ok) {
+          const code = saveRes.code || this.gameState.cloudSyncCode;
+          if (this.cloudSyncCodeEl) this.cloudSyncCodeEl.textContent = code;
+          if (this.cloudSyncStatusEl) {
+            this.cloudSyncStatusEl.textContent = `✅ Đã lưu Cloud thành công (Mã: ${code})${scoreRes.ok ? ' • Đã cập nhật Bảng Vàng Online!' : ''}`;
+          }
+          this.showToast(`☁️ Đã lưu Cloud thành công! Mã đồng bộ của bạn: ${code}`);
+        } else {
+          if (this.cloudSyncStatusEl) {
+            this.cloudSyncStatusEl.textContent = `⚠️ Chế độ Offline/Local (${saveRes.reason || 'chưa kết nối Worker'}) — tiến trình vẫn lưu an toàn trên máy.`;
+          }
+          this.showToast('⚠️ Chưa kết nối Cloudflare Worker — game vẫn tự lưu an toàn vào trình duyệt!');
+        }
+      });
+    }
+
+    if (this.cloudLoadBtn) {
+      this.cloudLoadBtn.addEventListener('click', async () => {
+        if (!this.cloudSync) return;
+        const code = (this.cloudLoadInputEl ? this.cloudLoadInputEl.value : '').trim().toUpperCase();
+        if (!code || code.length < 4) {
+          this.showToast('⚠️ Vui lòng nhập mã đồng bộ Cloud (6 ký tự)!');
+          return;
+        }
+        this.cloudLoadBtn.disabled = true;
+        if (this.cloudSyncStatusEl) this.cloudSyncStatusEl.textContent = `⏳ Đang tải bản lưu ${code} từ Cloud...`;
+        const res = await this.cloudSync.loadFromCloud(code);
+        this.cloudLoadBtn.disabled = false;
+        if (res.ok) {
+          if (this.cloudSyncStatusEl) {
+            this.cloudSyncStatusEl.textContent = `✅ Đã khôi phục bản lưu từ mã ${res.code}!`;
+          }
+          this.audio.playSuccessArpeggio();
+          if (this.onUnlockApplied) this.onUnlockApplied();
+          this.renderAll();
+          this.showToast(`☁️ Đã tải thành công tiến trình từ mã ${res.code}!`);
+        } else {
+          if (this.cloudSyncStatusEl) {
+            this.cloudSyncStatusEl.textContent = `❌ Không tải được mã ${code} (${res.reason || 'không tìm thấy'}).`;
+          }
+          this.showToast(`❌ Không tìm thấy bản lưu Cloud cho mã ${code}!`);
+        }
+      });
+    }
+
+    // 1. Quiz Modal Bindings (Event Delegation)
+    if (this.closeQuizBtn) {
+      this.closeQuizBtn.addEventListener('click', () => this.quizModalEl.classList.add('hidden'));
+    }
+    if (this.quizModalEl) {
+      this.quizModalEl.addEventListener('click', (e) => {
+        if (e.target === this.quizModalEl) this.quizModalEl.classList.add('hidden');
+      });
+    }
+    if (this.quizOptionsGridEl) {
+      this.quizOptionsGridEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-quiz-opt]');
+        if (!btn || this.quizAnswered) return;
+        this.handleQuizOptionClick(Number(btn.dataset.quizOpt));
+      });
+    }
+    if (this.quizNextBtn) {
+      this.quizNextBtn.addEventListener('click', () => this.loadNextQuizQuestion());
+    }
+
+    // 2. Spiritual Stock Market Modal Bindings (Event Delegation)
+    if (this.closeStockBtn) {
+      this.closeStockBtn.addEventListener('click', () => this.stockModalEl.classList.add('hidden'));
+    }
+    if (this.stockModalEl) {
+      this.stockModalEl.addEventListener('click', (e) => {
+        if (e.target === this.stockModalEl) this.stockModalEl.classList.add('hidden');
+      });
+    }
+    if (this.stockBoardListEl) {
+      this.stockBoardListEl.addEventListener('click', (e) => {
+        const buyBtn = e.target.closest('button[data-stock-buy]');
+        if (buyBtn) {
+          const ticker = buyBtn.dataset.stockBuy;
+          const qty = Number(buyBtn.dataset.qty || 1);
+          const ok = this.gameState.buySpiritualStock(ticker, qty);
+          if (!ok) {
+            const price = this.gameState.stockPrices[ticker] || 0;
+            this.showToast(`⚠️ Cần ${(price * qty).toLocaleString('vi-VN')} 🪷 Công Đức để mua ${qty} CP ${ticker}!`);
+          }
+          return;
+        }
+        const sellBtn = e.target.closest('button[data-stock-sell]');
+        if (sellBtn) {
+          const ticker = sellBtn.dataset.stockSell;
+          const qty = Number(sellBtn.dataset.qty || 1);
+          const ok = this.gameState.sellSpiritualStock(ticker, qty);
+          if (!ok) {
+            this.showToast(`⚠️ Bạn chưa nắm giữ đủ cổ phiếu ${ticker} để bán!`);
+          }
+        }
+      });
+    }
+
+    // 3. Deadline Cafe Modal Bindings (Event Delegation)
+    if (this.closeCafeBtn) {
+      this.closeCafeBtn.addEventListener('click', () => this.cafeModalEl.classList.add('hidden'));
+    }
+    if (this.cafeModalEl) {
+      this.cafeModalEl.addEventListener('click', (e) => {
+        if (e.target === this.cafeModalEl) this.cafeModalEl.classList.add('hidden');
+      });
+    }
+    if (this.cafeDrinksGridEl) {
+      this.cafeDrinksGridEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-cafe-id]');
+        if (!btn) return;
+        const drinkId = btn.dataset.cafeId;
+        const drink = CAFE_DRINKS.find((d) => d.id === drinkId);
+        if (!drink) return;
+        const ordered = this.gameState.orderCafeDrink(drinkId);
+        if (!ordered) {
+          this.showToast(`⚠️ Cần ${drink.cost.toLocaleString('vi-VN')} 🪷 Công Đức để gọi "${drink.name}"!`);
+        }
+      });
+    }
+
+    // 4. Herb Garden Modal Bindings (Event Delegation)
+    if (this.closeGardenBtn) {
+      this.closeGardenBtn.addEventListener('click', () => this.gardenModalEl.classList.add('hidden'));
+    }
+    if (this.gardenModalEl) {
+      this.gardenModalEl.addEventListener('click', (e) => {
+        if (e.target === this.gardenModalEl) this.gardenModalEl.classList.add('hidden');
+      });
+    }
+    if (this.gardenSeedPickerEl) {
+      this.gardenSeedPickerEl.addEventListener('click', (e) => {
+        const chip = e.target.closest('button[data-seed-id]');
+        if (!chip) return;
+        this.selectedSeedId = chip.dataset.seedId;
+        this.renderGardenModal();
+      });
+    }
+    if (this.gardenPlotsGridEl) {
+      this.gardenPlotsGridEl.addEventListener('click', (e) => {
+        const plantBtn = e.target.closest('button[data-garden-plant]');
+        if (plantBtn) {
+          const slotIdx = Number(plantBtn.dataset.gardenPlant);
+          const seed = HERB_SEEDS.find((s) => s.id === this.selectedSeedId) || HERB_SEEDS[0];
+          if (!seed) return;
+          const ok = this.gameState.plantHerbSeed(slotIdx, seed.id);
+          if (!ok) {
+            this.showToast(`⚠️ Cần ${seed.cost.toLocaleString('vi-VN')} 🪷 Công Đức để gieo "${seed.name}"!`);
+          }
+          return;
+        }
+        const harvestBtn = e.target.closest('button[data-garden-harvest]');
+        if (harvestBtn) {
+          const slotIdx = Number(harvestBtn.dataset.gardenHarvest);
+          const res = this.gameState.harvestHerbPlot(slotIdx);
+          if (!res || !res.ok) {
+            this.showToast('⏳ Thảo dược vẫn đang lớn, hãy chờ thêm chút nữa nhé!');
+          }
+        }
+      });
+    }
   }
 
   onEnterTemple(callback) {
@@ -981,6 +1324,52 @@ export class UIManager {
       this.audio.playSuccessArpeggio();
       this.showToast(`🖌️ Hoàn thành bức thư pháp "${event.setTitle}"! Nhận +${event.gain} Công Đức & Buff Bút Pháp!`);
       this.showFloatingVerse(`“${event.setTitle} — Nét bút thanh tịnh lưu truyền chốn thiền môn!”`);
+    } else if (event.type === 'quiz_answer') {
+      if (this.audio.playQuizResult) this.audio.playQuizResult(event.isCorrect);
+      if (event.isCorrect) {
+        this.showToast(`📚 Chính xác! Nhận +${event.merit} Công Đức & +${event.xp} Tâm Tĩnh!`);
+      } else {
+        this.showToast(`📖 Chưa chính xác lắm! Nhận +${event.merit} Công Đức khuyến khích đọc thêm nhé.`);
+      }
+    } else if (event.type === 'cafe_order') {
+      if (this.audio.playCoffeePour) this.audio.playCoffeePour();
+      this.showToast(`${event.drink.emoji} Đã gọi "${event.drink.name}"! Nhận Buff chạy Deadline cực mượt!`);
+      if (this.onUnlockApplied) this.onUnlockApplied();
+    } else if (event.type === 'stock_trade') {
+      if (this.audio.playStockTrade) this.audio.playStockTrade(event.action === 'buy');
+      if (event.action === 'buy') {
+        this.showToast(`📈 Đã mua ${event.qty} CP ${event.ticker} với giá ${event.price} 🪷/CP!`);
+      } else {
+        this.showToast(`💰 Đã bán ${event.qty} CP ${event.ticker}, thu về +${event.totalProceeds.toLocaleString('vi-VN')} 🪷!`);
+      }
+    } else if (event.type === 'garden_change') {
+      if (event.action === 'harvest') {
+        if (this.audio.playHerbHarvest) this.audio.playHerbHarvest();
+        this.showToast(`🌿 Thu hoạch "${event.seed.name}" thành công! +${event.herbs} 🌿 Thảo Dược & +${event.merit} 🪷 Công Đức!`);
+      } else if (event.action === 'plant') {
+        this.audio.playWatering();
+        this.showToast(`🌱 Đã gieo "${event.seed.name}" vào Luống #${event.slotIdx + 1}!`);
+      }
+      if (this.onUnlockApplied) this.onUnlockApplied();
+    } else if (event.type === 'leaderboard_online_sync') {
+      if (this.cloudSyncStatusEl) {
+        this.cloudSyncStatusEl.textContent = `🟢 Đã đồng bộ Bảng Vàng Online (${event.count} đồng tu trực tuyến)`;
+      }
+      if (!this.leaderboardModalEl.classList.contains('hidden') && this.activeBoardTab === 'board') {
+        this.renderLeaderboardAndFarm();
+      }
+    } else if (event.type === 'story_claim') {
+      this.audio.playSuccessArpeggio();
+      const ch = event.chapter;
+      if (ch) {
+        this.showToast(`📜 Hoàn thành ${ch.chapter}: "${ch.title}"! +${ch.rewardMerit} 🪷 & +${ch.permMultPct}% hệ số vĩnh viễn!`);
+      }
+      if (this.onUnlockApplied) this.onUnlockApplied();
+    } else if (event.type === 'save_imported') {
+      this.audio.playSuccessArpeggio();
+      this.showToast('📂 Đã khôi phục dữ liệu tu tập thành công!');
+      if (this.onUnlockApplied) this.onUnlockApplied();
+      this.renderAll();
     }
   }
 
@@ -1032,6 +1421,9 @@ export class UIManager {
           .join('');
       }
     }
+
+    // Cập nhật bộ đếm thời gian Vườn Thảo Dược trực tiếp tại chỗ (không xóa DOM)
+    this.updateGardenTimersInPlace();
   }
 
   syncTimeButton(mode) {
@@ -1104,6 +1496,19 @@ export class UIManager {
       this.farmUpgradesGridEl.querySelectorAll('button[data-farm-cost]').forEach((btn) => {
         btn.disabled = this.gameState.merit < Number(btn.dataset.farmCost || 0);
       });
+    }
+    if (this.cafeModalEl && !this.cafeModalEl.classList.contains('hidden')) {
+      if (this.cafeMeritEl) this.cafeMeritEl.textContent = `🪷 ${meritStr}`;
+      this.cafeDrinksGridEl.querySelectorAll('button[data-cafe-cost]').forEach((btn) => {
+        btn.disabled = this.gameState.merit < Number(btn.dataset.cafeCost || 0);
+      });
+    }
+    if (this.stockModalEl && !this.stockModalEl.classList.contains('hidden')) {
+      this.updateStockPricesInPlace();
+    }
+    if (this.gardenModalEl && !this.gardenModalEl.classList.contains('hidden')) {
+      if (this.gardenMeritEl) this.gardenMeritEl.textContent = `🪷 ${meritStr}`;
+      if (this.gardenHerbEl) this.gardenHerbEl.textContent = `🌿 ${this.gameState.herbs || 0}`;
     }
 
     this.renderLiveTimers();
@@ -1178,6 +1583,15 @@ export class UIManager {
     if (this.offeringModalEl && !this.offeringModalEl.classList.contains('hidden')) {
       this.renderOfferingPackages();
     }
+    if (this.stockModalEl && !this.stockModalEl.classList.contains('hidden')) {
+      this.renderStockModal();
+    }
+    if (this.cafeModalEl && !this.cafeModalEl.classList.contains('hidden')) {
+      this.renderCafeModal();
+    }
+    if (this.gardenModalEl && !this.gardenModalEl.classList.contains('hidden')) {
+      this.renderGardenModal();
+    }
   }
 
   openLeaderboard(tab = 'board') {
@@ -1196,9 +1610,12 @@ export class UIManager {
     this.tabBtnBoard.classList.toggle('active', tab === 'board');
     this.tabBtnFarm.classList.toggle('active', tab === 'farm');
     if (this.tabBtnPrestige) this.tabBtnPrestige.classList.toggle('active', tab === 'prestige');
+    if (this.tabBtnStory) this.tabBtnStory.classList.toggle('active', tab === 'story');
     this.tabPanelBoard.classList.toggle('hidden', tab !== 'board');
     this.tabPanelFarm.classList.toggle('hidden', tab !== 'farm');
     if (this.tabPanelPrestige) this.tabPanelPrestige.classList.toggle('hidden', tab !== 'prestige');
+    if (this.tabPanelStory) this.tabPanelStory.classList.toggle('hidden', tab !== 'story');
+    if (tab === 'story') this.renderStoryChapters();
   }
 
   switchShopTab(tab) {
@@ -1217,6 +1634,9 @@ export class UIManager {
     if (this.statLeavesEl) this.statLeavesEl.textContent = `${(this.gameState.stats.totalLeavesSwept || 0).toLocaleString('vi-VN')}`;
     if (this.statDishesEl) this.statDishesEl.textContent = `${(this.gameState.stats.dishesCooked || 0).toLocaleString('vi-VN')}`;
     if (this.statAuditsEl) this.statAuditsEl.textContent = `${(this.gameState.stats.auditsPassed || 0).toLocaleString('vi-VN')}`;
+    if (this.cloudSyncCodeEl && this.gameState.cloudSyncCode) {
+      this.cloudSyncCodeEl.textContent = this.gameState.cloudSyncCode;
+    }
 
     const entries = this.gameState.getLeaderboard();
     if (this.onlineCountBadgeEl) {
@@ -1301,11 +1721,55 @@ export class UIManager {
       `;
       this.farmUpgradesGridEl.appendChild(card);
     });
+
+    this.renderStoryChapters();
+  }
+
+  renderStoryChapters() {
+    if (!this.storyChaptersGridEl || !STORY_CHAPTERS) return;
+    const claimedSet = this.gameState.claimedStoryChapters || new Set();
+    if (this.storyProgressPillEl) {
+      this.storyProgressPillEl.textContent = `Đã nhận: ${claimedSet.size} / ${STORY_CHAPTERS.length}`;
+    }
+
+    this.storyChaptersGridEl.innerHTML = '';
+    STORY_CHAPTERS.forEach((ch) => {
+      const claimed = claimedSet.has(ch.id);
+      const ready = !claimed && ch.check(this.gameState);
+      const card = document.createElement('div');
+      card.className = `story-card${claimed ? ' story-claimed' : ready ? ' story-ready' : ''}`;
+      card.innerHTML = `
+        <div class="story-card-header">
+          <div class="story-card-title-wrap">
+            <span class="story-emoji">${ch.emoji}</span>
+            <div>
+              <div class="story-chapter-kicker">${ch.chapter}</div>
+              <div class="story-title">${ch.title}</div>
+            </div>
+          </div>
+          <span class="story-perk-badge">+${ch.permMultPct}% Hệ Số Vĩnh Viễn</span>
+        </div>
+        <p class="story-lore">${ch.story}</p>
+        <div class="story-card-footer">
+          <span class="story-req-text">${claimed ? '✅ Đã hoàn thành' : `🎯 ${ch.reqDesc}`}</span>
+          <button type="button" class="btn-buy-upgrade story-claim-btn" ${ready ? `data-story-id="${ch.id}"` : ''} ${!ready ? 'disabled' : ''}>
+            ${claimed ? '✓ Đã Nhận Thưởng' : ready ? `🎁 Nhận +${ch.rewardMerit} 🪷 & +${ch.rewardXp} XP` : '🔒 Chưa Đủ Điều Kiện'}
+          </button>
+        </div>
+      `;
+      this.storyChaptersGridEl.appendChild(card);
+    });
   }
 
   updateBroomButton(equipped) {
     this.broomBtn.classList.toggle('active-tool', equipped);
     this.broomLabelEl.textContent = equipped ? 'Đang Cầm Chổi' : 'Chổi';
+    if (this.mobileBroomBtn) {
+      this.mobileBroomBtn.classList.toggle('active-tool', equipped);
+    }
+    if (this.mobileBroomLabelEl) {
+      this.mobileBroomLabelEl.textContent = equipped ? 'Cất' : 'Chổi';
+    }
   }
 
   setInteractionPrompt(labelText = null, keyLabel = 'SPACE') {
@@ -1789,6 +2253,22 @@ export class UIManager {
       this.helpModalEl.classList.add('hidden');
       closed = true;
     }
+    if (this.quizModalEl && !this.quizModalEl.classList.contains('hidden')) {
+      this.quizModalEl.classList.add('hidden');
+      closed = true;
+    }
+    if (this.stockModalEl && !this.stockModalEl.classList.contains('hidden')) {
+      this.stockModalEl.classList.add('hidden');
+      closed = true;
+    }
+    if (this.cafeModalEl && !this.cafeModalEl.classList.contains('hidden')) {
+      this.cafeModalEl.classList.add('hidden');
+      closed = true;
+    }
+    if (this.gardenModalEl && !this.gardenModalEl.classList.contains('hidden')) {
+      this.gardenModalEl.classList.add('hidden');
+      closed = true;
+    }
     return closed;
   }
 
@@ -1801,8 +2281,311 @@ export class UIManager {
       (this.visitModalEl && !this.visitModalEl.classList.contains('hidden')) ||
       (this.lanternWishModalEl && !this.lanternWishModalEl.classList.contains('hidden')) ||
       (this.offeringModalEl && !this.offeringModalEl.classList.contains('hidden')) ||
-      (this.calligraphyModalEl && !this.calligraphyModalEl.classList.contains('hidden'))
+      (this.calligraphyModalEl && !this.calligraphyModalEl.classList.contains('hidden')) ||
+      (this.quizModalEl && !this.quizModalEl.classList.contains('hidden')) ||
+      (this.stockModalEl && !this.stockModalEl.classList.contains('hidden')) ||
+      (this.cafeModalEl && !this.cafeModalEl.classList.contains('hidden')) ||
+      (this.gardenModalEl && !this.gardenModalEl.classList.contains('hidden'))
     );
+  }
+
+  // === 1. THƯ VIỆN QUIZ KINH TẾ ===
+  openQuizModal() {
+    if (!this.quizModalEl) return;
+    this.loadNextQuizQuestion();
+    this.quizModalEl.classList.remove('hidden');
+  }
+
+  loadNextQuizQuestion() {
+    if (!ECON_QUIZ_QUESTIONS || ECON_QUIZ_QUESTIONS.length === 0) return;
+    this.quizIndex = (this.quizIndex + 1) % ECON_QUIZ_QUESTIONS.length;
+    this.quizAnswered = false;
+    const item = ECON_QUIZ_QUESTIONS[this.quizIndex];
+
+    if (this.quizScoreCountEl) {
+      this.quizScoreCountEl.textContent = `${this.gameState.stats.quizzesPassed || 0}`;
+    }
+    if (this.quizStreakCountEl) {
+      this.quizStreakCountEl.textContent = `🔥 ${this.quizStreak}`;
+    }
+    if (this.quizQuestionTextEl) {
+      this.quizQuestionTextEl.textContent = `Câu #${this.quizIndex + 1}: ${item.q}`;
+    }
+    if (this.quizExplainBoxEl) {
+      this.quizExplainBoxEl.classList.add('hidden');
+      this.quizExplainBoxEl.textContent = '';
+    }
+    if (this.quizNextBtn) {
+      this.quizNextBtn.classList.add('hidden');
+    }
+    if (this.quizOptionsGridEl) {
+      const letters = ['A', 'B', 'C', 'D'];
+      this.quizOptionsGridEl.innerHTML = item.options
+        .map(
+          (opt, idx) =>
+            `<button type="button" class="quiz-option-btn" data-quiz-opt="${idx}"><strong>${letters[idx]}.</strong> ${opt}</button>`
+        )
+        .join('');
+    }
+  }
+
+  handleQuizOptionClick(selectedIdx) {
+    if (this.quizAnswered) return;
+    const item = ECON_QUIZ_QUESTIONS[this.quizIndex];
+    if (!item) return;
+    this.quizAnswered = true;
+
+    const isCorrect = selectedIdx === item.answer;
+    this.quizStreak = isCorrect ? this.quizStreak + 1 : 0;
+    this.gameState.recordQuizAnswer(isCorrect);
+
+    if (this.quizScoreCountEl) {
+      this.quizScoreCountEl.textContent = `${this.gameState.stats.quizzesPassed || 0}`;
+    }
+    if (this.quizStreakCountEl) {
+      this.quizStreakCountEl.textContent = `🔥 ${this.quizStreak}`;
+    }
+
+    if (this.quizOptionsGridEl) {
+      this.quizOptionsGridEl.querySelectorAll('button[data-quiz-opt]').forEach((btn) => {
+        const idx = Number(btn.dataset.quizOpt);
+        btn.disabled = true;
+        if (idx === item.answer) btn.classList.add('is-correct');
+        else if (idx === selectedIdx && !isCorrect) btn.classList.add('is-wrong');
+      });
+    }
+    if (this.quizExplainBoxEl) {
+      this.quizExplainBoxEl.textContent = `${isCorrect ? '✅ Chuẩn bài Kinh Tế!' : '💡 Đáp án đúng:'} ${item.explain}`;
+      this.quizExplainBoxEl.classList.remove('hidden');
+    }
+    if (this.quizNextBtn) {
+      this.quizNextBtn.classList.remove('hidden');
+    }
+  }
+
+  // === 2. SÀN CHỨNG KHOÁN TÂM LINH (Click-Safe, In-Place Price Updates) ===
+  openStockModal() {
+    if (!this.stockModalEl) return;
+    this.renderStockModal();
+    this.stockModalEl.classList.remove('hidden');
+  }
+
+  renderStockModal() {
+    if (!this.stockBoardListEl) return;
+    if (this.stockMeritEl) {
+      this.stockMeritEl.textContent = `🪷 ${Math.floor(this.gameState.merit).toLocaleString('vi-VN')}`;
+    }
+    if (this.stockPortfolioEl) {
+      this.stockPortfolioEl.textContent = `🪷 ${Math.floor(this.gameState.getPortfolioValue()).toLocaleString('vi-VN')}`;
+    }
+
+    this.stockBoardListEl.innerHTML = '';
+    SPIRITUAL_STOCKS.forEach((st) => {
+      const price = this.gameState.stockPrices[st.id] || st.basePrice;
+      const prev = this.gameState.stockPrevPrices[st.id] || price;
+      const diff = price - prev;
+      const pct = prev > 0 ? ((diff / prev) * 100).toFixed(1) : '0.0';
+      const owned = (this.gameState.spiritualPortfolio && this.gameState.spiritualPortfolio[st.id]) || 0;
+      const deltaClass = diff > 0 ? 'price-up' : diff < 0 ? 'price-down' : 'price-flat';
+      const deltaText = diff > 0 ? `▲ +${pct}%` : diff < 0 ? `▼ ${pct}%` : '• 0.0%';
+
+      const row = document.createElement('div');
+      row.className = 'stock-row';
+      row.innerHTML = `
+        <div class="stock-left">
+          <div class="stock-emoji">${st.emoji}</div>
+          <div>
+            <div class="stock-ticker-line">
+              <span class="stock-ticker-badge">${st.id}</span>
+              <span class="stock-name">${st.name}</span>
+            </div>
+            <div class="stock-owned-sub">Đang nắm giữ: <strong data-stock-owned-for="${st.id}">${owned}</strong> CP</div>
+          </div>
+        </div>
+        <div class="stock-price-col">
+          <div class="stock-price-val" data-stock-price-for="${st.id}">${price.toLocaleString('vi-VN')} 🪷</div>
+          <span class="stock-delta-pill ${deltaClass}" data-stock-delta-for="${st.id}">${deltaText}</span>
+        </div>
+        <div class="stock-actions">
+          <button type="button" class="btn-stock-buy" data-stock-buy="${st.id}" data-qty="1" ${this.gameState.merit < price ? 'disabled' : ''}>Mua 1</button>
+          <button type="button" class="btn-stock-buy" data-stock-buy="${st.id}" data-qty="5" ${this.gameState.merit < price * 5 ? 'disabled' : ''}>Mua 5</button>
+          <button type="button" class="btn-stock-sell" data-stock-sell="${st.id}" data-qty="1" ${owned < 1 ? 'disabled' : ''}>Bán 1</button>
+          <button type="button" class="btn-stock-sell" data-stock-sell="${st.id}" data-qty="5" ${owned < 5 ? 'disabled' : ''}>Bán 5</button>
+        </div>
+      `;
+      this.stockBoardListEl.appendChild(row);
+    });
+  }
+
+  // Cập nhật giá cổ phiếu tại chỗ trên DOM hiện có — KHÔNG BAO GIỜ xóa nút khi đang bấm!
+  updateStockPricesInPlace() {
+    if (!this.stockModalEl || this.stockModalEl.classList.contains('hidden')) return;
+    if (this.stockMeritEl) {
+      this.stockMeritEl.textContent = `🪷 ${Math.floor(this.gameState.merit).toLocaleString('vi-VN')}`;
+    }
+    if (this.stockPortfolioEl) {
+      this.stockPortfolioEl.textContent = `🪷 ${Math.floor(this.gameState.getPortfolioValue()).toLocaleString('vi-VN')}`;
+    }
+
+    SPIRITUAL_STOCKS.forEach((st) => {
+      const price = this.gameState.stockPrices[st.id] || st.basePrice;
+      const prev = this.gameState.stockPrevPrices[st.id] || price;
+      const diff = price - prev;
+      const pct = prev > 0 ? ((diff / prev) * 100).toFixed(1) : '0.0';
+      const owned = (this.gameState.spiritualPortfolio && this.gameState.spiritualPortfolio[st.id]) || 0;
+
+      const priceEl = this.stockBoardListEl.querySelector(`[data-stock-price-for="${st.id}"]`);
+      if (priceEl) priceEl.textContent = `${price.toLocaleString('vi-VN')} 🪷`;
+
+      const ownedEl = this.stockBoardListEl.querySelector(`[data-stock-owned-for="${st.id}"]`);
+      if (ownedEl) ownedEl.textContent = `${owned}`;
+
+      const deltaEl = this.stockBoardListEl.querySelector(`[data-stock-delta-for="${st.id}"]`);
+      if (deltaEl) {
+        deltaEl.className = `stock-delta-pill ${diff > 0 ? 'price-up' : diff < 0 ? 'price-down' : 'price-flat'}`;
+        deltaEl.textContent = diff > 0 ? `▲ +${pct}%` : diff < 0 ? `▼ ${pct}%` : '• 0.0%';
+      }
+
+      this.stockBoardListEl.querySelectorAll(`button[data-stock-buy="${st.id}"]`).forEach((btn) => {
+        const qty = Number(btn.dataset.qty || 1);
+        btn.disabled = this.gameState.merit < price * qty;
+      });
+      this.stockBoardListEl.querySelectorAll(`button[data-stock-sell="${st.id}"]`).forEach((btn) => {
+        const qty = Number(btn.dataset.qty || 1);
+        btn.disabled = owned < qty;
+      });
+    });
+  }
+
+  // === 3. QUÁN CÀ PHÊ DEADLINE ===
+  openCafeModal() {
+    if (!this.cafeModalEl) return;
+    this.renderCafeModal();
+    this.cafeModalEl.classList.remove('hidden');
+  }
+
+  renderCafeModal() {
+    if (!this.cafeDrinksGridEl) return;
+    if (this.cafeMeritEl) {
+      this.cafeMeritEl.textContent = `🪷 ${Math.floor(this.gameState.merit).toLocaleString('vi-VN')}`;
+    }
+    if (this.cafeOrdersCountEl) {
+      this.cafeOrdersCountEl.textContent = `${this.gameState.stats.cafesOrdered || 0} ly`;
+    }
+
+    this.cafeDrinksGridEl.innerHTML = '';
+    CAFE_DRINKS.forEach((drink) => {
+      const canAfford = this.gameState.merit >= drink.cost;
+      const card = document.createElement('div');
+      card.className = 'shop-card';
+      card.innerHTML = `
+        <div class="shop-card-top">
+          <div class="shop-emoji">${drink.emoji}</div>
+          <div>
+            <div class="shop-name">${drink.name}</div>
+            <div class="shop-level-tag">${drink.buff ? `${drink.buff.icon} ${drink.buff.label} (${drink.buff.duration}s)` : 'Buff tỉnh táo'}</div>
+            <div class="shop-desc">${drink.desc}</div>
+          </div>
+        </div>
+        <button type="button" class="btn-buy-upgrade" data-cafe-id="${drink.id}" data-cafe-cost="${drink.cost}" ${!canAfford ? 'disabled' : ''}>
+          ☕ Gọi Ly Này • ${drink.cost.toLocaleString('vi-VN')} 🪷
+        </button>
+      `;
+      this.cafeDrinksGridEl.appendChild(card);
+    });
+  }
+
+  // === 4. VƯỜN THẢO DƯỢC TỰ TRỒNG ===
+  openGardenModal() {
+    if (!this.gardenModalEl) return;
+    this.renderGardenModal();
+    this.gardenModalEl.classList.remove('hidden');
+  }
+
+  renderGardenSeedPicker() {
+    if (!this.gardenSeedPickerEl) return;
+    this.gardenSeedPickerEl.innerHTML = '';
+    HERB_SEEDS.forEach((seed) => {
+      const isSelected = seed.id === this.selectedSeedId;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `garden-seed-chip${isSelected ? ' active' : ''}`;
+      btn.dataset.seedId = seed.id;
+      btn.innerHTML = `
+        <strong>${seed.emoji} ${seed.name}</strong>
+        <small>Giá: ${seed.cost} 🪷 • ${seed.growSec}s • +${seed.yieldHerbs} 🌿 &amp; +${seed.meritReward} 🪷</small>
+      `;
+      this.gardenSeedPickerEl.appendChild(btn);
+    });
+  }
+
+  renderGardenModal() {
+    if (!this.gardenPlotsGridEl) return;
+    if (this.gardenMeritEl) {
+      this.gardenMeritEl.textContent = `🪷 ${Math.floor(this.gameState.merit).toLocaleString('vi-VN')}`;
+    }
+    if (this.gardenHerbEl) {
+      this.gardenHerbEl.textContent = `🌿 ${this.gameState.herbs || 0}`;
+    }
+    this.renderGardenSeedPicker();
+
+    const selectedSeed = HERB_SEEDS.find((s) => s.id === this.selectedSeedId) || HERB_SEEDS[0];
+    this.gardenPlotsGridEl.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+      const info = this.gameState.getHerbPlotInfo(i);
+      this.gardenPrevStates[i] = info.state;
+      const card = document.createElement('div');
+      card.className = `garden-plot-card${info.state === 'ready' ? ' plot-ready' : ''}`;
+
+      if (info.state === 'empty') {
+        const canAfford = selectedSeed && this.gameState.merit >= selectedSeed.cost;
+        card.innerHTML = `
+          <div class="garden-plot-head">
+            <span class="garden-plot-title">🪴 Luống Đất #${i + 1}</span>
+            <span class="garden-plot-status">Đất trống</span>
+          </div>
+          <button type="button" class="btn-buy-upgrade" data-garden-plant="${i}" ${!canAfford ? 'disabled' : ''}>
+            🌱 Gieo ${selectedSeed ? selectedSeed.name : 'Hạt'} (${selectedSeed ? selectedSeed.cost : 0} 🪷)
+          </button>
+        `;
+      } else if (info.state === 'growing') {
+        card.innerHTML = `
+          <div class="garden-plot-head">
+            <span class="garden-plot-title">${info.seed ? info.seed.emoji : '🌱'} ${info.seed ? info.seed.name : 'Đang lớn'}</span>
+            <span class="garden-plot-status" data-garden-timer-for="${i}">⏳ Còn ${Math.ceil(info.remainingSec)}s</span>
+          </div>
+          <button type="button" class="btn-buy-upgrade" disabled>🌿 Đang nảy mầm...</button>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="garden-plot-head">
+            <span class="garden-plot-title">✨ ${info.seed ? info.seed.emoji : '🌿'} ${info.seed ? info.seed.name : 'Thảo Dược'}</span>
+            <span class="garden-plot-status">Sẵn sàng thu hoạch!</span>
+          </div>
+          <button type="button" class="btn-buy-upgrade btn-buy-herb" data-garden-harvest="${i}">
+            🧺 Thu Hoạch (+${info.seed ? info.seed.yieldHerbs : 1} 🌿)
+          </button>
+        `;
+      }
+      this.gardenPlotsGridEl.appendChild(card);
+    }
+  }
+
+  updateGardenTimersInPlace() {
+    if (!this.gardenModalEl || this.gardenModalEl.classList.contains('hidden')) return;
+    let stateTransitioned = false;
+    for (let i = 0; i < 4; i++) {
+      const info = this.gameState.getHerbPlotInfo(i);
+      if (info.state !== this.gardenPrevStates[i]) {
+        stateTransitioned = true;
+      } else if (info.state === 'growing') {
+        const el = this.gardenPlotsGridEl && this.gardenPlotsGridEl.querySelector(`[data-garden-timer-for="${i}"]`);
+        if (el) el.textContent = `⏳ Còn ${Math.ceil(info.remainingSec)}s`;
+      }
+    }
+    if (stateTransitioned) {
+      this.renderGardenModal();
+    }
   }
 
   renderShopItems() {

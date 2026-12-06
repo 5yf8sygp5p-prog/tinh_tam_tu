@@ -1007,4 +1007,134 @@ export class AudioSystem {
       this.remixInterval = null;
     }
   }
+
+  // === SFX MỚI: QUIZ KINH TẾ, CÀ PHÊ DEADLINE, SÀN CHỨNG KHOÁN TÂM LINH, VƯỜN THẢO DƯỢC ===
+
+  playQuizResult(correct = true) {
+    this.init();
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const notes = correct ? [523.25, 659.25, 783.99, 1046.5] : [330.0, 261.63];
+    notes.forEach((freq, idx) => {
+      const t = now + idx * (correct ? 0.065 : 0.12);
+      const osc = this.ctx.createOscillator();
+      osc.type = correct ? 'triangle' : 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = correct ? 3200 : 900;
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(correct ? 0.16 : 0.12, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0006, t + (correct ? 0.42 : 0.32));
+
+      osc.connect(filter).connect(g).connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.46);
+    });
+  }
+
+  playCoffeePour() {
+    this.init();
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    // Tiếng rót cà phê phin ấm áp + tiếng lách tách tách sứ
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.createNoiseBuffer(0.65);
+
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 2.6;
+    bp.frequency.setValueAtTime(680, now);
+    bp.frequency.exponentialRampToValueAtTime(1650, now + 0.52);
+
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.15, now + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+
+    src.connect(bp).connect(g).connect(this.masterGain);
+    src.start(now);
+    src.stop(now + 0.65);
+
+    // Tiếng clink muỗng sứ
+    const clinkTime = now + 0.38;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(2150, clinkTime);
+    osc.frequency.exponentialRampToValueAtTime(1880, clinkTime + 0.09);
+
+    const cg = this.ctx.createGain();
+    cg.gain.setValueAtTime(0.001, clinkTime);
+    cg.gain.linearRampToValueAtTime(0.11, clinkTime + 0.005);
+    cg.gain.exponentialRampToValueAtTime(0.0006, clinkTime + 0.18);
+
+    osc.connect(cg).connect(this.masterGain);
+    osc.start(clinkTime);
+    osc.stop(clinkTime + 0.2);
+  }
+
+  playStockTrade(isBuy = true) {
+    this.init();
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    // Mua: nốt kép đi lên rộn ràng; Bán: nốt khớp lệnh tiền về sắc nét
+    const freqs = isBuy ? [659.25, 987.77] : [880.0, 1174.66, 1318.51];
+    freqs.forEach((f, i) => {
+      const t = now + i * 0.055;
+      const osc = this.ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.15, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0006, t + 0.24);
+
+      osc.connect(g).connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.26);
+    });
+  }
+
+  playHerbHarvest() {
+    this.init();
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    // Tiếng lá xào xạc nhẹ + tiếng chuông thảo mộc trong trẻo
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.createNoiseBuffer(0.2);
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1600, now);
+    bp.frequency.exponentialRampToValueAtTime(2800, now + 0.16);
+    bp.Q.value = 1.8;
+
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(0.001, now);
+    ng.gain.linearRampToValueAtTime(0.14, now + 0.03);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+    src.connect(bp).connect(ng).connect(this.masterGain);
+    src.start(now);
+    src.stop(now + 0.2);
+
+    [783.99, 1046.5, 1318.51].forEach((freq, i) => {
+      const t = now + 0.05 + i * 0.06;
+      const osc = this.ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.13, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + 0.45);
+
+      osc.connect(g).connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.48);
+    });
+  }
 }

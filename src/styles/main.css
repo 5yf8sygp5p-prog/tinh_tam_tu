@@ -23,7 +23,8 @@
   -webkit-user-select: none;
 }
 
-input {
+input,
+textarea {
   user-select: text;
   -webkit-user-select: text;
 }
@@ -43,6 +44,7 @@ html, body {
   width: 100%;
   height: 100%;
   z-index: 1;
+  touch-action: none;
 }
 
 #canvas-container canvas {
@@ -50,6 +52,7 @@ html, body {
   width: 100%;
   height: 100%;
   cursor: grab;
+  touch-action: none;
 }
 
 #canvas-container canvas:active {
@@ -1982,18 +1985,19 @@ kbd {
 
 .modal-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 14px;
 }
 
 .modal-tab {
-  flex: 1;
-  padding: 10px 14px;
+  flex: 1 1 135px;
+  padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--border-warm);
   background: rgba(255, 255, 255, 0.65);
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--wood-medium);
   cursor: pointer;
@@ -2629,11 +2633,942 @@ kbd {
   min-height: 20px;
 }
 
-@media (max-width: 768px) {
-  .zone-switcher-bar { top: 144px; padding: 4px 6px; }
-  .zone-pill { font-size: 11px; padding: 5px 8px; }
-  .visit-banner { top: 186px; flex-direction: column; align-items: stretch; }
-  .quest-panel { width: 230px; margin-left: 10px; }
-  .farm-dock { width: 215px; right: 10px; bottom: 16px; }
-  .bottom-hint { display: none; }
+/* Story Chapters & Save Export/Import (Tab 4 in Leaderboard Modal) */
+.story-summary-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.9), rgba(253, 230, 138, 0.72));
+  border: 1.5px solid rgba(217, 155, 38, 0.5);
+  margin-bottom: 12px;
+}
+
+.story-summary-banner strong {
+  font-size: 14px;
+  color: var(--wood-dark);
+}
+
+.story-summary-sub {
+  font-size: 12px;
+  color: var(--wood-medium);
+  margin-top: 2px;
+}
+
+.story-progress-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--wood-dark);
+  color: #fde68a;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.story-chapters-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.story-card {
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1.5px solid var(--border-warm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.story-card.story-ready {
+  background: linear-gradient(135deg, rgba(255, 248, 220, 0.96), rgba(254, 235, 178, 0.88));
+  border-color: #d97706;
+  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.16);
+}
+
+.story-card.story-claimed {
+  background: rgba(215, 242, 228, 0.62);
+  border-color: rgba(59, 140, 102, 0.48);
+}
+
+.story-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.story-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.story-emoji {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.story-chapter-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--saffron-deep);
+}
+
+.story-title {
+  font-family: 'Noto Serif', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--wood-dark);
+}
+
+.story-perk-badge {
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(217, 155, 38, 0.18);
+  color: #8c4a08;
+  white-space: nowrap;
+}
+
+.story-card.story-claimed .story-perk-badge {
+  background: rgba(59, 140, 102, 0.2);
+  color: #166534;
+}
+
+.story-lore {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--wood-medium);
+  font-style: italic;
+}
+
+.story-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(180, 134, 86, 0.3);
+}
+
+.story-req-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--wood-dark);
+}
+
+.story-claim-btn {
+  width: auto;
+  min-width: 190px;
+  padding: 8px 14px;
+}
+
+.save-backup-box {
+  padding: 15px 16px;
+  border-radius: 16px;
+  background: rgba(255, 251, 242, 0.92);
+  border: 1.5px solid rgba(180, 134, 86, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.save-backup-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.save-backup-icon {
+  font-size: 28px;
+}
+
+.save-backup-title {
+  font-family: 'Noto Serif', serif;
+  font-size: 15.5px;
+  color: var(--wood-dark);
+}
+
+.save-backup-desc {
+  font-size: 12px;
+  color: var(--wood-medium);
+  margin-top: 2px;
+}
+
+.save-backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.save-act-btn {
+  width: auto;
+  flex: 1 1 160px;
+  padding: 9px 14px;
+  font-size: 12.5px;
+}
+
+.save-paste-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.save-paste-area textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-warm);
+  background: #fffdf9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: var(--wood-dark);
+  resize: vertical;
+  outline: none;
+}
+
+.save-paste-area textarea:focus {
+  border-color: var(--saffron);
+  box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.16);
+}
+
+/* Mobile & Touch Controls (Virtual Thumb Joystick + Touch Action Cluster) */
+.mobile-controls {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 28;
+}
+
+body.mobile-ui-forced-on .mobile-controls {
+  display: block;
+}
+
+.mobile-joystick-zone {
+  position: fixed;
+  left: 20px;
+  bottom: 22px;
+  width: 124px;
+  height: 124px;
+  pointer-events: auto;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-joystick-base {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(253, 246, 230, 0.52) 0%, rgba(61, 39, 29, 0.42) 100%);
+  border: 2px solid rgba(249, 224, 155, 0.72);
+  box-shadow: 0 8px 24px rgba(32, 16, 6, 0.28), inset 0 0 14px rgba(255, 236, 179, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.joy-dir {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 800;
+  color: rgba(255, 245, 214, 0.78);
+  pointer-events: none;
+}
+.joy-up { top: 6px; left: 50%; transform: translateX(-50%); }
+.joy-down { bottom: 6px; left: 50%; transform: translateX(-50%); }
+.joy-left { left: 7px; top: 50%; transform: translateY(-50%); }
+.joy-right { right: 7px; top: 50%; transform: translateY(-50%); }
+
+.mobile-joystick-stick {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe699, #eb8524 68%, #b45309 100%);
+  border: 2px solid #fff8e7;
+  box-shadow: 0 5px 14px rgba(61, 28, 8, 0.45);
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.04s linear;
+}
+
+.mobile-action-cluster {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  grid-template-areas:
+    "broom interact"
+    ". chant";
+  gap: 9px;
+  align-items: end;
+  justify-items: end;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.mobile-act-btn {
+  border-radius: 50%;
+  border: 2px solid rgba(255, 238, 194, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-family: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  box-shadow: 0 8px 20px rgba(36, 18, 8, 0.34);
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.mobile-act-btn:active {
+  transform: scale(0.91);
+}
+
+.mobile-act-secondary {
+  grid-area: broom;
+  width: 56px;
+  height: 56px;
+  background: rgba(252, 246, 235, 0.92);
+  color: var(--wood-dark);
+  border-color: rgba(217, 155, 38, 0.7);
+}
+
+.mobile-act-secondary.active-tool {
+  background: linear-gradient(135deg, #fde68a, #f59e0b);
+  color: #451a03;
+  border-color: #fffbeb;
+}
+
+.mobile-act-interact {
+  grid-area: interact;
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(135deg, #2f855a, #1f6b47);
+  color: #f0fdf4;
+}
+
+.mobile-act-primary {
+  grid-area: chant;
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(135deg, #f59e0b, #c95b0c);
+  color: #fffaf0;
+  border-width: 2.5px;
+}
+
+.mobile-act-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.mobile-act-primary .mobile-act-icon {
+  font-size: 24px;
+}
+
+.mobile-act-label {
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* Desktop override when Mobile Controls toggled ON via 📱 button */
+body.mobile-ui-forced-on .farm-dock {
+  bottom: 178px;
+}
+
+body.mobile-ui-forced-on .bottom-hint {
+  display: none;
+}
+
+/* Auto-enable Mobile Controls & Zero-Overlap HUD on touch / <= 900px viewports */
+@media (max-width: 900px), (pointer: coarse) {
+  body:not(.mobile-ui-forced-off) .mobile-controls {
+    display: block;
+  }
+
+  .bottom-hint {
+    display: none;
+  }
+
+  .temple-ticker-bar {
+    height: 28px;
+    padding: 0 10px;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+
+  .top-bar {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .profile-card {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+
+  .avatar-medallion {
+    width: 40px;
+    height: 40px;
+  }
+
+  .profile-stats {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .dharma-name {
+    font-size: 13.5px;
+  }
+
+  .merit-value {
+    font-size: 17px;
+  }
+
+  .top-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    gap: 5px;
+  }
+
+  .top-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .action-chip {
+    padding: 6px 9px;
+    font-size: 11.5px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 13.5px;
+    flex-shrink: 0;
+  }
+
+  .hud-subbar-stack {
+    padding: 2px 8px 0;
+    gap: 5px;
+  }
+
+  .zone-switcher-bar {
+    padding: 4px 6px;
+    gap: 4px;
+  }
+
+  .zone-pill {
+    font-size: 11px;
+    padding: 4px 9px;
+  }
+
+  /* Place Quest Panel (top-left) and Farm Mini-Dock (top-right) cleanly above center & bottom touch controls */
+  .quest-panel {
+    width: min(215px, 50vw);
+    margin-left: 8px;
+    padding: 8px 10px;
+    max-height: 168px;
+    overflow-y: auto;
+  }
+
+  .panel-title {
+    font-size: 12.5px;
+  }
+
+  .farm-dock {
+    top: 150px;
+    right: 8px;
+    bottom: auto;
+    width: min(192px, 46vw);
+    padding: 8px 9px;
+    gap: 6px;
+  }
+
+  body.mobile-ui-forced-on .farm-dock {
+    top: 150px;
+    bottom: auto;
+  }
+
+  body:not(.mobile-ui-forced-off) .farm-dock .btn-farm-chant {
+    display: none;
+  }
+
+  .farm-dock-actions {
+    gap: 4px;
+  }
+
+  .btn-challenge-30s,
+  .btn-deadline-15s,
+  .btn-boss-summon,
+  .btn-cloud-dock,
+  .btn-share-rival {
+    padding: 5px 4px;
+    font-size: 10.5px;
+  }
+
+  .interaction-prompt {
+    bottom: 162px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    max-width: min(92vw, 360px);
+    text-align: center;
+  }
+
+  .floating-verse {
+    bottom: 206px;
+    font-size: 13.5px;
+    padding: 9px 15px;
+  }
+
+  .mobile-joystick-zone {
+    left: 12px;
+    bottom: 14px;
+    width: 114px;
+    height: 114px;
+  }
+
+  .mobile-joystick-base {
+    width: 104px;
+    height: 104px;
+  }
+
+  .mobile-joystick-stick {
+    width: 44px;
+    height: 44px;
+  }
+
+  .mobile-action-cluster {
+    right: 12px;
+    bottom: 14px;
+    gap: 7px;
+  }
+
+  .visit-banner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 7px 12px;
+    gap: 6px;
+  }
+
+  .minigame-overlay {
+    justify-content: center;
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .minigame-card {
+    width: min(400px, 95vw);
+    padding: 16px;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal-dialog {
+    padding: 16px 15px;
+    max-height: 91vh;
+  }
+}
+
+@media (max-width: 560px) {
+  .ticker-badge {
+    display: none;
+  }
+
+  .profile-card {
+    width: 100%;
+  }
+
+  .story-claim-btn {
+    width: 100%;
+  }
+}
+
+/* =====================================================================
+   NEW EXPANSION MODALS: QUIZ, SPIRITUAL STOCKS, DEADLINE CAFE, HERB GARDEN & CLOUD SYNC
+   ===================================================================== */
+
+.modal-backdrop,
+.modal-backdrop button,
+.modal-backdrop input,
+.modal-dialog {
+  pointer-events: auto;
+}
+
+/* Cloud Save & Online Sync Strip inside Leaderboard Modal */
+.cloud-sync-strip {
+  margin-bottom: 12px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(240, 249, 255, 0.9), rgba(254, 243, 199, 0.85));
+  border: 1.5px solid rgba(2, 132, 199, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cloud-sync-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cloud-sync-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--wood-dark);
+}
+
+.cloud-sync-code-pill {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 2px 9px;
+  border-radius: 8px;
+  background: var(--wood-dark);
+  color: #fde68a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.12em;
+  font-size: 13px;
+}
+
+.cloud-sync-row input {
+  flex: 1 1 170px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(180, 134, 86, 0.45);
+  background: #fffdf9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--wood-dark);
+  outline: none;
+}
+
+.cloud-sync-row input:focus {
+  border-color: var(--saffron);
+}
+
+.cloud-sync-status {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--wood-medium);
+}
+
+/* 1. Quiz Modal */
+.quiz-dialog {
+  max-width: 600px;
+}
+
+.quiz-question-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quiz-question-text {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 252, 245, 0.92);
+  border: 1.5px solid var(--border-warm);
+  font-family: 'Noto Serif', Georgia, serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--wood-dark);
+}
+
+.quiz-options-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.quiz-option-btn {
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(180, 134, 86, 0.42);
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--wood-dark);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.quiz-option-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #fff7e6;
+  border-color: var(--saffron);
+}
+
+.quiz-option-btn.is-correct {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #14532d;
+}
+
+.quiz-option-btn.is-wrong {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #7f1d1d;
+}
+
+.quiz-explain-box {
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(254, 243, 199, 0.85);
+  border: 1.5px solid rgba(217, 155, 38, 0.55);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--wood-dark);
+}
+
+.quiz-footer-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 2. Spiritual Stock Exchange Modal */
+.stock-board-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1.5px solid var(--border-warm);
+}
+
+.stock-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 190px;
+}
+
+.stock-emoji {
+  font-size: 28px;
+}
+
+.stock-ticker-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stock-ticker-badge {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--wood-dark);
+  color: #fde68a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.stock-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--wood-dark);
+}
+
+.stock-owned-sub {
+  font-size: 12px;
+  color: var(--wood-medium);
+  margin-top: 2px;
+}
+
+.stock-price-col {
+  text-align: right;
+  min-width: 108px;
+}
+
+.stock-price-val {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--wood-dark);
+}
+
+.stock-delta-pill {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.stock-delta-pill.price-up {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.stock-delta-pill.price-down {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.stock-delta-pill.price-flat {
+  background: rgba(138, 104, 85, 0.16);
+  color: var(--wood-medium);
+}
+
+.stock-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-stock-buy,
+.btn-stock-sell {
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.btn-stock-buy {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #fff;
+}
+
+.btn-stock-sell {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  color: #fff;
+}
+
+.btn-stock-buy:disabled,
+.btn-stock-sell:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* 4. Self-Grown Herb Garden Modal */
+.garden-seed-section {
+  margin-bottom: 12px;
+}
+
+.garden-seed-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.garden-seed-chip {
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-warm);
+  background: rgba(255, 255, 255, 0.84);
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--wood-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.garden-seed-chip.active {
+  background: linear-gradient(135deg, #dcfce7, #fef9c3);
+  border-color: #16a34a;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.18);
+}
+
+.garden-seed-chip strong {
+  font-size: 13px;
+}
+
+.garden-seed-chip small {
+  font-size: 11px;
+  color: var(--wood-medium);
+}
+
+.garden-plots-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.garden-plot-card {
+  padding: 13px;
+  border-radius: 14px;
+  background: rgba(255, 252, 245, 0.9);
+  border: 1.5px solid var(--border-warm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.garden-plot-card.plot-ready {
+  background: linear-gradient(135deg, rgba(220, 252, 231, 0.95), rgba(254, 240, 138, 0.82));
+  border-color: #16a34a;
+}
+
+.garden-plot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.garden-plot-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--wood-dark);
+}
+
+.garden-plot-status {
+  font-size: 12px;
+  color: var(--wood-medium);
+}
+
+@media (max-width: 600px) {
+  .garden-plots-grid {
+    grid-template-columns: 1fr;
+  }
 }

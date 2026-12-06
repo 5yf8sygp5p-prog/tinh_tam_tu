@@ -106,6 +106,9 @@
         <button id="btn-cycle-time" class="action-chip glass-panel" title="Đổi thời gian: Hoàng Hôn / Đêm Trăng / Bình Minh / Tự Động">
           <span id="time-btn-label">🌇 Hoàng Hôn</span>
         </button>
+        <button id="btn-toggle-mobile" class="icon-btn glass-panel" title="Bật / Tắt phím ảo Cảm ứng Mobile">
+          <span id="mobile-btn-label">📱</span>
+        </button>
         <button id="btn-toggle-music" class="icon-btn glass-panel active-tool" title="Bật / Tắt Nhạc Thiền nền">
           <span id="music-btn-label">🎵</span>
         </button>
@@ -291,6 +294,34 @@
       </div>
     </div>
 
+    <!-- Mobile & Touch Controls (Virtual Thumb Joystick + Action Cluster) -->
+    <div id="mobile-controls" class="mobile-controls" aria-label="Điều khiển cảm ứng di động">
+      <div id="mobile-joystick-zone" class="mobile-joystick-zone">
+        <div id="mobile-joystick-base" class="mobile-joystick-base">
+          <span class="joy-dir joy-up">▲</span>
+          <span class="joy-dir joy-down">▼</span>
+          <span class="joy-dir joy-left">◀</span>
+          <span class="joy-dir joy-right">▶</span>
+          <div id="mobile-joystick-knob" class="mobile-joystick-stick mobile-joystick-knob"></div>
+        </div>
+      </div>
+
+      <div id="mobile-action-cluster" class="mobile-action-cluster">
+        <button id="btn-mobile-broom" type="button" class="mobile-act-btn mobile-act-secondary" title="Rút / Cất chổi tre (B)">
+          <span class="mobile-act-icon">🧹</span>
+          <span id="mobile-broom-label" class="mobile-act-label">Chổi</span>
+        </button>
+        <button id="btn-mobile-interact" type="button" class="mobile-act-btn mobile-act-interact" title="Tương tác / Quét lá (Space)">
+          <span class="mobile-act-icon">✨</span>
+          <span class="mobile-act-label">Tương tác</span>
+        </button>
+        <button id="btn-mobile-bow" type="button" class="mobile-act-btn mobile-act-primary" title="Vái Lạy Farm Công Đức (F)">
+          <span class="mobile-act-icon">🙏</span>
+          <span class="mobile-act-label">Vái F</span>
+        </button>
+      </div>
+    </div>
+
     <!-- Bottom Controls Hint Bar -->
     <footer class="bottom-hint glass-panel">
       <span><kbd>WASD</kbd> Di chuyển</span>
@@ -465,6 +496,7 @@
         <button id="tab-btn-board" class="modal-tab active">🏆 Bảng Vàng</button>
         <button id="tab-btn-farm" class="modal-tab">⚡ Nâng Cấp Farm</button>
         <button id="tab-btn-prestige" class="modal-tab">☸️ Bế Quan Độ Kiếp</button>
+        <button id="tab-btn-story" class="modal-tab">📜 Cốt Truyện &amp; Lưu Game</button>
       </div>
 
       <!-- Tab 1: Live Leaderboard -->
@@ -492,6 +524,19 @@
           <div class="stat-pill"><span>🧹 Lá đã quét</span><strong id="stat-leaves">0</strong></div>
           <div class="stat-pill"><span>🍳 Món chay nấu</span><strong id="stat-dishes">0</strong></div>
           <div class="stat-pill"><span>📋 Vượt kiểm toán</span><strong id="stat-audits">0</strong></div>
+        </div>
+
+        <!-- Cloud Save & Online Sync Strip (Cloudflare KV) -->
+        <div class="cloud-sync-strip" aria-label="Đồng bộ Cloud Save">
+          <div class="cloud-sync-row">
+            <span class="cloud-sync-label">☁️ Mã Đồng Bộ Cloud: <strong id="cloud-sync-code" class="cloud-sync-code-pill">------</strong></span>
+            <button id="btn-cloud-save" type="button" class="btn-subtle accent">☁️ Lưu Lên Cloud</button>
+          </div>
+          <div class="cloud-sync-row">
+            <input id="cloud-load-input" type="text" maxlength="10" placeholder="Nhập mã 6 ký tự từ máy khác..." />
+            <button id="btn-cloud-load" type="button" class="btn-subtle">📥 Tải Từ Cloud</button>
+          </div>
+          <div id="cloud-sync-status" class="cloud-sync-status">Sẵn sàng đồng bộ Bảng Vàng Online &amp; Cloud Save</div>
         </div>
 
         <div id="leaderboard-list" class="leaderboard-list"></div>
@@ -530,6 +575,40 @@
           </div>
           <p id="prestige-req-note" class="prestige-req-note">Cần đạt Pháp vị Thiền Sư Viên Minh (2,800 Tâm Tĩnh) để Độ Kiếp.</p>
           <button id="btn-do-prestige" class="btn-primary-zen" disabled>☸️ Bế Quan Độ Kiếp (+1 Xá Lợi)</button>
+        </div>
+      </div>
+
+      <!-- Tab 4: Story Chapters & Save Export/Import -->
+      <div id="tab-panel-story" class="hidden">
+        <div class="story-summary-banner">
+          <div>
+            <strong>📜 Cốt Truyện Sinh Viên Kinh Tế Tu Tập (5 Chương)</strong>
+            <p class="story-summary-sub">Chinh phục hành trình từ Nhập Môn Vi Mô đến Thủ Khoa Kinh Tế Viên Mãn để nhận Công Đức, Tâm Tĩnh &amp; Hệ Số Vĩnh Viễn!</p>
+          </div>
+          <span id="story-progress-pill" class="story-progress-pill">Đã nhận: 0 / 5</span>
+        </div>
+
+        <div id="story-chapters-grid" class="story-chapters-list"></div>
+
+        <div class="save-backup-box">
+          <div class="save-backup-header">
+            <span class="save-backup-icon">💾</span>
+            <div>
+              <h3 class="save-backup-title">Sao Lưu &amp; Khôi Phục Dữ Liệu</h3>
+              <p class="save-backup-desc">Copy mã JSON hoặc tải file <code>.json</code> để sao lưu tiến trình và chuyển sang điện thoại / máy tính khác bất cứ lúc nào.</p>
+            </div>
+          </div>
+
+          <div class="save-backup-actions">
+            <button id="btn-copy-save" type="button" class="btn-primary-zen small-zen-btn">📋 Copy Mã Save</button>
+            <button id="btn-download-save" type="button" class="btn-secondary-zen save-act-btn">⬇️ Tải File Save (.json)</button>
+            <input id="input-file-save" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+
+          <div class="save-paste-area">
+            <textarea id="textarea-save-json" rows="3" placeholder="Dán mã Save JSON vào đây (hoặc bấm nút bên dưới để chọn file .json từ máy)..."></textarea>
+            <button id="btn-import-save" type="button" class="btn-buy-upgrade">📂 Nhập File / Dán Mã Save</button>
+          </div>
         </div>
       </div>
     </div>
@@ -757,6 +836,89 @@
     </div>
   </div>
 
+  <!-- 1. Economics Library Quiz Modal (Thư Viện Quiz Kinh Tế) -->
+  <div id="quiz-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog glass-panel quiz-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">📚 Thư Viện Quiz Kinh Tế</h2>
+          <p class="modal-subtitle">Trả lời chuẩn Vi Mô, Vĩ Mô, Kinh Tế Lượng &amp; Tài Chính Doanh Nghiệp để nhận Công Đức + Tâm Tĩnh!</p>
+        </div>
+        <button id="btn-close-quiz" type="button" class="mini-icon-btn" title="Đóng">✕</button>
+      </div>
+      <div class="modal-balance-bar">
+        <span>Số câu đúng: <strong id="quiz-score-count">0</strong></span>
+        <span>Chuỗi đúng: <strong id="quiz-streak-count">🔥 0</strong></span>
+      </div>
+      <div id="quiz-question-box" class="quiz-question-box">
+        <div id="quiz-question-text" class="quiz-question-text">Đang tải câu hỏi Kinh Tế...</div>
+        <div id="quiz-options-grid" class="quiz-options-grid"></div>
+        <div id="quiz-explain-box" class="quiz-explain-box hidden"></div>
+        <div class="quiz-footer-row">
+          <button id="btn-quiz-next" type="button" class="btn-primary-zen small-zen-btn hidden">📖 Câu Hỏi Tiếp Theo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Spiritual Stock Exchange Modal (Sàn Chứng Khoán Tâm Linh) -->
+  <div id="stock-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog leaderboard-dialog glass-panel">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">📈 Sàn Chứng Khoán Tâm Linh</h2>
+          <p class="modal-subtitle">Mua thấp bán cao 4 mã cổ phiếu thiền môn — bảng điện tự nhảy giá mỗi 4 giây!</p>
+        </div>
+        <button id="btn-close-stock" type="button" class="mini-icon-btn" title="Đóng">✕</button>
+      </div>
+      <div class="modal-balance-bar">
+        <span>Công Đức khả dụng: <strong id="stock-merit-balance">🪷 65</strong></span>
+        <span>Giá trị Danh Mục: <strong id="stock-portfolio-value">🪷 0</strong></span>
+      </div>
+      <div id="stock-board-list" class="stock-board-list"></div>
+    </div>
+  </div>
+
+  <!-- 3. Deadline Cafe Modal (Quán Cà Phê Deadline) -->
+  <div id="cafe-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog glass-panel">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">☕ Quán Cà Phê Deadline</h2>
+          <p class="modal-subtitle">Gọi một ly cà phê tỉnh táo chạy đồ án — nhận ngay Buff mạnh tăng tốc Công Đức!</p>
+        </div>
+        <button id="btn-close-cafe" type="button" class="mini-icon-btn" title="Đóng">✕</button>
+      </div>
+      <div class="modal-balance-bar">
+        <span>Công Đức hiện có: <strong id="cafe-merit-balance">🪷 65</strong></span>
+        <span>Đã thưởng thức: <strong id="cafe-orders-count">0 ly</strong></span>
+      </div>
+      <div id="cafe-drinks-grid" class="shop-items-grid"></div>
+    </div>
+  </div>
+
+  <!-- 4. Self-Grown Herb Garden Modal (Vườn Thảo Dược Tự Trồng) -->
+  <div id="garden-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog leaderboard-dialog glass-panel">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">🌿 Vườn Thảo Dược Tự Trồng</h2>
+          <p class="modal-subtitle">Chọn hạt giống bên dưới rồi bấm gieo vào 4 luống đất — thảo dược mọc trực tiếp trong sân chùa 3D!</p>
+        </div>
+        <button id="btn-close-garden" type="button" class="mini-icon-btn" title="Đóng">✕</button>
+      </div>
+      <div class="modal-balance-bar">
+        <span>Công Đức: <strong id="garden-merit-balance">🪷 65</strong></span>
+        <span>Thảo Dược trong túi: <strong id="garden-herb-balance">🌿 0</strong></span>
+      </div>
+      <div class="garden-seed-section">
+        <div class="summary-small">🌱 Chọn hạt giống để gieo:</div>
+        <div id="garden-seed-picker" class="garden-seed-picker"></div>
+      </div>
+      <div id="garden-plots-grid" class="garden-plots-grid"></div>
+    </div>
+  </div>
+
   <!-- Help Modal -->
   <div id="help-modal" class="modal-backdrop hidden">
     <div class="modal-dialog help-dialog glass-panel">
@@ -794,6 +956,13 @@
           <div>
             <h4>4. Đoàn Kiểm Toán Công Đức &amp; Thời Tiết Mưa Nhẹ</h4>
             <p>Khi <strong>Đoàn Kiểm Toán Công Đức</strong> bất ngờ kiểm tra sổ sách (20s), hãy spam <kbd>F</kbd> 15 lần, quét 5 lá hoặc bấm <em>Cúng Dường Giải Trình (-30 🪷)</em> để nhận Buff <strong>+25% MPS</strong>! Đừng quên bấm nút thời tiết chuyển sang <strong>🌧️ Mưa Nhẹ &amp; Trăng Sao</strong> cực chill nhé.</p>
+          </div>
+        </div>
+        <div class="help-item">
+          <span class="help-emoji">📚</span>
+          <div>
+            <h4>5. Tứ Đại Công Trình Mới, Cốt Truyện, Cloud Save &amp; Cảm Ứng Mobile (📱)</h4>
+            <p>Khám phá 4 công trình mới ngay trong sân chùa: <strong>📚 Thư Viện Quiz Kinh Tế</strong> (15 câu hỏi Vi Mô/Vĩ Mô/OLS), <strong>📈 Sàn Chứng Khoán Tâm Linh</strong> (mua bán 4 mã cổ phiếu nhảy giá 4s/lần), <strong>☕ Quán Cà Phê Deadline</strong> (uống cà phê nhận Buff mạnh) và <strong>🌿 Vườn Thảo Dược Tự Trồng</strong> (gieo trồng 4 luống mọc 3D trực tiếp)! Mở <strong>🏆 Bảng Vàng</strong> để dùng <strong>☁️ Cloud Save</strong>, nhận thưởng 5 chương Cốt Truyện &amp; xuất/nhập file Save <code>.json</code>. Bấm <strong>📱</strong> để bật/tắt Joystick cảm ứng bất cứ lúc nào.</p>
           </div>
         </div>
       </div>

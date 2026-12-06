@@ -207,13 +207,74 @@ export function createPlaqueTexture(text) {
   ctx.lineWidth = 3;
   ctx.strokeRect(22, 22, 468, 116);
 
+  const len = (text || '').length;
+  const fontSize = len > 16 ? 38 : len > 13 ? 44 : len > 10 ? 50 : 58;
   ctx.fillStyle = '#ffe082';
-  ctx.font = 'bold 58px "Noto Serif", Georgia, serif';
+  ctx.font = `bold ${fontSize}px "Noto Serif", Georgia, serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.shadowColor = 'rgba(0,0,0,0.55)';
   ctx.shadowBlur = 6;
-  ctx.fillText(text, 256, 84);
+  ctx.fillText(text, 256, 84, 448);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function createEconFormulaScrollTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 384;
+  const ctx = canvas.getContext('2d');
+
+  const bg = ctx.createLinearGradient(0, 0, 0, 384);
+  bg.addColorStop(0, '#fff4c2');
+  bg.addColorStop(0.5, '#fde68a');
+  bg.addColorStop(1, '#f59e0b');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 256, 384);
+
+  ctx.strokeStyle = '#b45309';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(10, 10, 236, 364);
+
+  ctx.fillStyle = '#78350f';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 24px "Noto Serif", Georgia, serif';
+  ctx.fillText('BÍ KÍP KINH TẾ LƯỢNG', 128, 56, 212);
+
+  ctx.font = 'bold 26px "Be Vietnam Pro", monospace';
+  ctx.fillStyle = '#991b1b';
+  ctx.fillText('Ŷ = β₀ + β₁X + u', 128, 118, 216);
+
+  ctx.strokeStyle = 'rgba(120, 53, 15, 0.35)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(42, 260);
+  ctx.lineTo(214, 260);
+  ctx.moveTo(42, 260);
+  ctx.lineTo(42, 154);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#15803d';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(52, 246);
+  ctx.lineTo(204, 166);
+  ctx.stroke();
+
+  ctx.fillStyle = '#d97706';
+  [[68, 234], [98, 224], [126, 202], [158, 194], [188, 172]].forEach(([px, py]) => {
+    ctx.beginPath();
+    ctx.arc(px, py, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.fillStyle = '#78350f';
+  ctx.font = 'bold 22px "Be Vietnam Pro", sans-serif';
+  ctx.fillText('R² = 0.99 • p < 0.01', 128, 308, 212);
+  ctx.fillText('QUA MÔN ĐẠI CÁT', 128, 344, 212);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

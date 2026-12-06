@@ -84,6 +84,22 @@ export const SHOP_ITEMS = [
     desc: '8 viên ngọc bích phát sáng xoay quanh chú tiểu — tăng +35% Công Đức mỗi cú spam Vái Lạy!'
   },
   {
+    id: 'golden_abacus',
+    category: 'accessory',
+    name: 'Bàn Tính Vàng Kinh Tế (3D)',
+    emoji: '🧮',
+    cost: 560,
+    desc: 'Pháp bảo kế toán - tài chính lơ lửng bên người: +25 Công Đức/giây & +25% Công Đức!'
+  },
+  {
+    id: 'sutra_scroll_aura',
+    category: 'accessory',
+    name: 'Cuộn Chân Kinh Học Thần (3D)',
+    emoji: '📜',
+    cost: 680,
+    desc: '3 cuộn chân kinh vàng xoay quanh chú tiểu: +30% toàn bộ Công Đức & +20% Tâm Tĩnh XP!'
+  },
+  {
     id: 'koi_fish',
     category: 'temple',
     name: 'Đàn Cá Koi Ngũ Sắc Hoàng Gia',
@@ -146,6 +162,87 @@ export const SHOP_ITEMS = [
     emoji: '💎',
     cost: 950,
     desc: 'Kết tụ đại vòng hào quang xoay rực rỡ trên nóc Chánh Điện: +80 Công Đức/giây & +20% hệ số!'
+  },
+  {
+    id: 'dragon_gate',
+    category: 'temple',
+    name: 'Cổng Vũ Môn Hóa Rồng (3D)',
+    emoji: '⛩️',
+    cost: 1200,
+    desc: 'Dựng đại cổng Vũ Môn vàng son trên trục thần đạo sân chùa: +110 Công Đức/giây & +25% hệ số!'
+  }
+];
+
+export const STORY_CHAPTERS = [
+  {
+    id: 'ch1_micro',
+    chapter: 'Chương 1',
+    title: 'Nhập Môn Kinh Tế Vi Mô',
+    emoji: '📘',
+    story:
+      'Ngày đầu khoác áo lam bước vào giảng đường Kinh tế kiêm sân chùa Tịnh Tâm Tự: thấu hiểu Chi phí cơ hội, tập gõ mõ đều tay và quét sạch phiền não đầu kỳ.',
+    reqDesc: 'Đạt 350 Tổng Công Đức & Vái lạy / Niệm Phật ít nhất 15 lần',
+    check: (state) => state.totalMerit >= 350 && (state.stats?.totalChants || 0) >= 15,
+    rewardMerit: 180,
+    rewardXp: 85,
+    permMultPct: 10
+  },
+  {
+    id: 'ch2_econometrics',
+    chapter: 'Chương 2',
+    title: 'Vượt Kiếp Kinh Tế Lượng',
+    emoji: '📊',
+    story:
+      'Đêm khuya nơi Thư Viện Kinh Tế, chú tiểu bình tâm loại bỏ biến Đa Cộng Tuyến (VIF < 2), bật Robust SE dập tắt phương sai sai số thay đổi và đưa mô hình OLS chạm chuẩn A+!',
+    reqDesc: 'Chiến thắng ít nhất 1 Mini-game Kinh Tế & Đạt 1,200 Tổng Công Đức',
+    check: (state) => (state.stats?.econMinigamesWon || 0) >= 1 && state.totalMerit >= 1200,
+    rewardMerit: 380,
+    rewardXp: 160,
+    permMultPct: 12
+  },
+  {
+    id: 'ch3_zen_market',
+    chapter: 'Chương 3',
+    title: 'Chiến Thần Sàn Tâm Linh',
+    emoji: '📈',
+    story:
+      'Giữa bảng điện xanh đỏ vạn biến, hành giả giữ tâm bất biến né bẫy FOMO cổ phiếu rác, nương theo Bàn Tay Vô Hình và tích sản giá trị nội tại bền vững.',
+    reqDesc: 'Thắng 3 Mini-game Kinh Tế, mở khóa ít nhất 2 Vật Phẩm Cửa Hàng & Đạt 3,200 Tổng Công Đức',
+    check: (state) =>
+      (state.stats?.econMinigamesWon || 0) >= 3 &&
+      (state.unlockedItems?.size || 0) >= 2 &&
+      state.totalMerit >= 3200,
+    rewardMerit: 720,
+    rewardXp: 280,
+    permMultPct: 15
+  },
+  {
+    id: 'ch4_thesis_defense',
+    chapter: 'Chương 4',
+    title: 'Bảo Vệ Khóa Luận Xuất Sắc',
+    emoji: '🎓',
+    story:
+      'Đối diện Hội Đồng Bảo Vệ cùng những Tâm Ma Deadline 23:59 hung hãn nhất mùa thi, chú tiểu kết hợp chánh niệm và số liệu chuẩn xác để bảo vệ khóa luận xuất sắc!',
+    reqDesc: 'Cảm hóa ít nhất 1 Tâm Ma Mùa Thi & Đạt từ 600 Tâm Tĩnh XP trở lên (hoặc đã Độ Kiếp)',
+    check: (state) => state.bossesDefeated >= 1 && (state.zenXp >= 600 || state.xaLoiCount >= 1),
+    rewardMerit: 1250,
+    rewardXp: 450,
+    permMultPct: 18
+  },
+  {
+    id: 'ch5_valedictorian',
+    chapter: 'Chương 5',
+    title: 'Thủ Khoa Kinh Tế Viên Mãn',
+    emoji: '🐉',
+    story:
+      'GPA 4.0 tỏa sáng rực rỡ dưới Cổng Vũ Môn Hóa Rồng! Lãi kép của tri thức, kỷ luật và từ bi đã kết tinh thành quả ngọt Thủ Khoa Kinh Tế viên mãn vô lượng.',
+    reqDesc: 'Đạt 9,000 Tổng Công Đức & Thắng ít nhất 5 Mini-game Kinh Tế (hoặc đã Độ Kiếp Xá Lợi)',
+    check: (state) =>
+      state.xaLoiCount >= 1 ||
+      (state.totalMerit >= 9000 && (state.stats?.econMinigamesWon || 0) >= 5),
+    rewardMerit: 2400,
+    rewardXp: 800,
+    permMultPct: 25
   }
 ];
 
@@ -170,9 +267,16 @@ export const COLLECTION_SETS = [
     mpsBonus: 15,
     check: (st) =>
       st.isUnlocked('companion_dragon') &&
-      ['cool_sunglasses', 'golden_broom', 'monk_halo', 'tang_crown', 'zen_staff', 'jade_rosary_aura'].some((id) =>
-        st.isUnlocked(id)
-      )
+      [
+        'cool_sunglasses',
+        'golden_broom',
+        'monk_halo',
+        'tang_crown',
+        'zen_staff',
+        'jade_rosary_aura',
+        'golden_abacus',
+        'sutra_scroll_aura'
+      ].some((id) => st.isUnlocked(id))
   },
   {
     id: 'set_dai_co_tu',
@@ -192,7 +296,8 @@ export const COLLECTION_SETS = [
         'stone_lions',
         'golden_lotus_fountain',
         'cherry_blossoms',
-        'jade_bell_tower'
+        'jade_bell_tower',
+        'dragon_gate'
       ].filter((id) => st.isUnlocked(id)).length >= 4
   },
   {
@@ -1007,3 +1112,264 @@ export function createDailyQuests() {
     }
   ];
 }
+
+// === THƯ VIỆN KINH TẾ: 15 CÂU HỎI QUIZ KINH TẾ HỌC ===
+export const ECON_QUIZ_QUESTIONS = [
+  {
+    q: 'Trong Kinh tế Vi mô, "Chi phí cơ hội" (Opportunity Cost) của việc thức khuya lướt TikTok thay vì đi ngủ sớm là gì?',
+    options: [
+      'Tiền điện sạc điện thoại trong đêm',
+      'Giá trị của phương án tốt nhất bị bỏ lỡ (giấc ngủ & sự tỉnh táo hôm sau)',
+      'Tổng số tiền đã chi cho gói cước 4G tháng này',
+      'Không có chi phí gì vì xem TikTok miễn phí'
+    ],
+    answer: 1,
+    explain: 'Chi phí cơ hội là giá trị của lựa chọn thay thế tốt nhất mà bạn phải từ bỏ khi đưa ra quyết định.'
+  },
+  {
+    q: 'Theo quy luật Lợi ích cận biên giảm dần (Diminishing Marginal Utility), điều gì xảy ra khi bạn uống ly trà sữa thứ 5 liên tiếp trong một buổi tối?',
+    options: [
+      'Tổng lợi ích chắc chắn tăng gấp 5 lần',
+      'Lợi ích tăng thêm từ mỗi ly trà sữa sau nhỏ hơn ly trước đó',
+      'Giá trà sữa trên thị trường tự động giảm một nửa',
+      'Đường cầu trà sữa của cả thị trường dịch sang phải'
+    ],
+    answer: 1,
+    explain: 'Khi tiêu dùng thêm từng đơn vị hàng hóa trong thời gian ngắn, mức độ thỏa mãn tăng thêm (MU) sẽ giảm dần.'
+  },
+  {
+    q: 'Trong cạnh tranh hoàn hảo, doanh nghiệp tối đa hóa lợi nhuận tại mức sản lượng thỏa mãn điều kiện nào?',
+    options: [
+      'Tổng doanh thu bằng Tổng chi phí (TR = TC)',
+      'Chi phí cố định bằng Chi phí biến đổi (FC = VC)',
+      'Doanh thu cận biên bằng Chi phí cận biên (MR = MC = P)',
+      'Giá bán luôn lớn hơn chi phí cận biên (P > MC)'
+    ],
+    answer: 2,
+    explain: 'Tại MR = MC (và P = MR trong cạnh tranh hoàn hảo), doanh nghiệp không thể tăng thêm lợi nhuận bằng cách thay đổi sản lượng.'
+  },
+  {
+    q: 'Trong Kinh tế Vĩ mô, khi Ngân hàng Trung ương tăng cung tiền (chính sách tiền tệ mở rộng), đường nào trong mô hình IS-LM dịch chuyển sang phải?',
+    options: [
+      'Đường IS dịch chuyển sang phải',
+      'Đường LM dịch chuyển sang phải',
+      'Cả hai đường IS và LM đều dịch chuyển sang trái',
+      'Không đường nào dịch chuyển, chỉ trượt dọc trên đường IS'
+    ],
+    answer: 1,
+    explain: 'Chính sách tiền tệ tác động trực tiếp đến thị trường tiền tệ nên làm dịch chuyển đường LM (tăng cung tiền → LM dịch phải, lãi suất giảm).'
+  },
+  {
+    q: 'Chỉ số GDP danh nghĩa (Nominal GDP) khác GDP thực tế (Real GDP) ở điểm cốt lõi nào?',
+    options: [
+      'GDP thực tế chỉ tính khu vực nông nghiệp',
+      'GDP danh nghĩa tính theo giá hiện hành, còn GDP thực tế đã loại trừ yếu tố lạm phát (giá năm gốc)',
+      'GDP thực tế luôn lớn hơn GDP danh nghĩa ở mọi năm',
+      'GDP danh nghĩa không bao gồm chi tiêu Chính phủ'
+    ],
+    answer: 1,
+    explain: 'Real GDP cố định mức giá theo năm cơ sở để phản ánh đúng sự thay đổi về sản lượng thực, không bị nhiễu bởi lạm phát.'
+  },
+  {
+    q: 'Trong mô hình hồi quy OLS (Kinh tế lượng), hiện tượng "Đa cộng tuyến" (Multicollinearity) xảy ra khi nào?',
+    options: [
+      'Sai số ngẫu nhiên có phương sai không đổi',
+      'Các biến độc lập (X) có mối tương quan tuyến tính rất cao với nhau',
+      'Biến phụ thuộc (Y) nhận toàn giá trị dương',
+      'Cỡ mẫu quá lớn khiến phần mềm Stata chạy chậm'
+    ],
+    answer: 1,
+    explain: 'Đa cộng tuyến xảy ra khi các biến giải thích tương quan mạnh với nhau (VIF cao), làm sai số chuẩn lớn và khó tách bạch tác động riêng lẻ.'
+  },
+  {
+    q: 'Khi kiểm định giả thuyết trong Kinh tế lượng với mức ý nghĩa α = 5%, nếu p-value = 0.012 thì kết luận đúng là gì?',
+    options: [
+      'Chấp nhận giả thuyết H0 vì p-value quá nhỏ',
+      'Bác bỏ giả thuyết H0 — hệ số có ý nghĩa thống kê ở mức 5%',
+      'Mô hình chắc chắn có R² = 99%',
+      'Cần xóa toàn bộ dữ liệu và khảo sát lại từ đầu'
+    ],
+    answer: 1,
+    explain: 'Vì p-value = 0.012 < α = 0.05, ta đủ bằng chứng thống kê để bác bỏ H0.'
+  },
+  {
+    q: 'Trong hồi quy OLS, kiểm định White hoặc Breusch-Pagan thường dùng để phát hiện khuyết tật nào của mô hình?',
+    options: [
+      'Phương sai sai số thay đổi (Heteroskedasticity)',
+      'Thiếu biến phụ thuộc trong dữ liệu bảng',
+      'Lạm phát chi phí đẩy trong dài hạn',
+      'Sai lệch bảng cân đối kế toán'
+    ],
+    answer: 0,
+    explain: 'Kiểm định White và Breusch-Pagan kiểm tra xem phương sai sai số có thay đổi theo các biến giải thích hay không; có thể khắc phục bằng Robust Standard Errors.'
+  },
+  {
+    q: 'Trong Tài chính Doanh nghiệp, một dự án đầu tư độc lập nên được chấp nhận theo tiêu chuẩn NPV khi nào?',
+    options: [
+      'NPV < 0 vì chi phí ban đầu nhỏ',
+      'NPV > 0 (giá trị hiện tại dòng tiền thu lớn hơn chi phí đầu tư)',
+      'Thời gian hoàn vốn lớn hơn 10 năm',
+      'Lãi suất chiết khấu WACC bằng 0%'
+    ],
+    answer: 1,
+    explain: 'NPV > 0 cho thấy dự án tạo ra giá trị gia tăng ròng cho doanh nghiệp sau khi đã bù đắp chi phí sử dụng vốn (WACC).'
+  },
+  {
+    q: 'Mối quan hệ giữa tỷ suất sinh lời nội bộ (IRR) và chi phí vốn (WACC) của một dự án thông thường có NPV > 0 là gì?',
+    options: [
+      'IRR < WACC',
+      'IRR = 0',
+      'IRR > WACC',
+      'IRR luôn bằng đúng lạm phát'
+    ],
+    answer: 2,
+    explain: 'IRR là mức lãi suất chiết khấu làm NPV = 0. Với dòng tiền thông thường, dự án có NPV > 0 khi và chỉ khi IRR > WACC.'
+  },
+  {
+    q: 'Phương trình Kế toán cơ bản trên Bảng Cân Đối Kế Toán (Balance Sheet) luôn phải cân bằng như thế nào?',
+    options: [
+      'Tài sản = Doanh thu + Chi phí',
+      'Tài sản = Nợ phải trả + Vốn chủ sở hữu',
+      'Tiền mặt = Lợi nhuận sau thuế - Cổ tức',
+      'Vốn chủ sở hữu = Tài sản + Nợ phải trả'
+    ],
+    answer: 1,
+    explain: 'Tổng Tài sản luôn bằng Tổng Nguồn vốn (Nợ phải trả + Vốn chủ sở hữu) tại mọi thời điểm lập báo cáo.'
+  },
+  {
+    q: 'Trong Kế toán & Quản trị, "Chi phí chìm" (Sunk Cost) nên được xử lý ra sao khi ra quyết định cho tương lai?',
+    options: [
+      'Bỏ qua chi phí chìm vì nó đã phát sinh và không thể thu hồi dù chọn phương án nào',
+      'Luôn cố đầu tư thêm tiền bằng mọi giá để gỡ lại chi phí chìm',
+      'Ghi nhận chi phí chìm thành Tài sản dài hạn trên Bảng Cân Đối',
+      'Nhân đôi chi phí chìm để tính giá bán sản phẩm'
+    ],
+    answer: 0,
+    explain: 'Quyết định kinh tế hợp lý chỉ dựa trên chi phí và lợi ích cận biên trong tương lai, không để chi phí chìm chi phối.'
+  },
+  {
+    q: 'Trong Lý thuyết Trò chơi (Game Theory), "Cân bằng Nash" (Nash Equilibrium) là trạng thái mà tại đó:',
+    options: [
+      'Tất cả người chơi đều chia đôi tiền thưởng bằng nhau',
+      'Không người chơi nào có thể cải thiện kết quả của mình bằng cách đơn phương thay đổi chiến lược',
+      'Người chơi đi sau luôn chắc chắn thắng tuyệt đối',
+      'Chỉ có duy nhất một người chơi tham gia thị trường'
+    ],
+    answer: 1,
+    explain: 'Tại Cân bằng Nash, chiến lược của mỗi người chơi là phản ứng tốt nhất trước chiến lược của những người còn lại.'
+  },
+  {
+    q: 'Trong trò chơi "Thế lưỡng nan của tù nhân" (Prisoner’s Dilemma) chơi một lần, kết cục Cân bằng Nash thường dẫn đến điều gì?',
+    options: [
+      'Cả hai cùng hợp tác tuyệt đối để đạt phúc lợi xã hội cao nhất',
+      'Cả hai đều có động cơ phản bội, dẫn đến kết quả kém tối ưu hơn so với cùng hợp tác',
+      'Trò chơi không có bất kỳ chiến lược trội nào',
+      'Cả hai đều được thả tự do ngay lập tức'
+    ],
+    answer: 1,
+    explain: 'Mỗi cá nhân theo đuổi lợi ích riêng (chiến lược trội là phản bội) tạo ra Cân bằng Nash nhưng không đạt tối ưu Pareto.'
+  },
+  {
+    q: 'Nếu độ co giãn của cầu theo giá |Ed| = 2.5 (cầu co giãn nhiều), doanh nghiệp muốn TĂNG tổng doanh thu thì nên làm gì?',
+    options: [
+      'Tăng giá bán lên thật cao',
+      'Giảm giá bán vì lượng cầu sẽ tăng mạnh hơn tỷ lệ giảm giá',
+      'Giữ nguyên giá và ngừng sản xuất',
+      'Tăng chi phí cố định để đẩy đường cung sang trái'
+    ],
+    answer: 1,
+    explain: 'Khi |Ed| > 1, giảm giá 1% sẽ làm sản lượng cầu tăng hơn 1% (ở đây là 2.5%), nhờ đó Tổng doanh thu (P × Q) tăng lên.'
+  }
+];
+
+// === SÀN CHỨNG KHOÁN TÂM LINH ===
+export const SPIRITUAL_STOCKS = [
+  { id: 'KTL', name: 'Kinh Tế Lượng Corp', emoji: '📊', basePrice: 40, volatility: 0.14 },
+  { id: 'SEN', name: 'Hoa Sen Holdings', emoji: '🪷', basePrice: 65, volatility: 0.1 },
+  { id: 'MOX', name: 'Gõ Mõ Capital', emoji: '🪵', basePrice: 95, volatility: 0.18 },
+  { id: 'TRA', name: 'Trà Sữa 0 Đường JSC', emoji: '🧋', basePrice: 50, volatility: 0.15 }
+];
+
+// === QUÁN CÀ PHÊ DEADLINE ===
+export const CAFE_DRINKS = [
+  {
+    id: 'cafe_sua_da',
+    name: 'Cà Phê Sữa Đá Tỉnh Táo',
+    emoji: '☕',
+    cost: 45,
+    desc: 'Đánh thức tinh thần chạy deadline: x2 Công Đức mỗi cú Vái Lạy / Gõ Mõ trong 35 giây!',
+    buff: {
+      id: 'cafe_sua_da_buff',
+      label: 'Cà Phê Sữa Đá (x2 Vái Lạy)',
+      icon: '☕',
+      duration: 35,
+      chantMult: 2
+    }
+  },
+  {
+    id: 'cold_brew_deadline',
+    name: 'Cold Brew Xuyên Đêm 23:59',
+    emoji: '🧊',
+    cost: 85,
+    desc: 'Tập trung cực đại: kích hoạt Buff x2 toàn bộ Công Đức & Hào Quang Vàng trong 35 giây!',
+    buff: {
+      id: 'cafe_cold_brew_buff',
+      label: 'Cold Brew Deadline (x2 Công Đức)',
+      icon: '🧊',
+      duration: 35,
+      meritMult: 2,
+      goldenAura: true
+    }
+  },
+  {
+    id: 'matcha_sen_latte',
+    name: 'Matcha Sen Tịnh Tâm Latte',
+    emoji: '🍵',
+    cost: 120,
+    desc: 'Vừa tỉnh táo vừa thanh tịnh: +50% Công Đức, +50% Tâm Tĩnh XP & +30% MPS trong 40 giây!',
+    buff: {
+      id: 'cafe_matcha_sen_buff',
+      label: 'Matcha Sen (+50% Công Đức & XP)',
+      icon: '🍵',
+      duration: 40,
+      meritMult: 1.5,
+      xpMult: 1.5,
+      mpsBonusPct: 0.3,
+      goldenAura: true
+    }
+  }
+];
+
+// === VƯỜN THẢO DƯỢC TỰ TRỒNG ===
+export const HERB_SEEDS = [
+  {
+    id: 'seed_lotus_tea',
+    name: 'Hạt Trà Sen Tịnh Tâm',
+    emoji: '🌱',
+    cost: 25,
+    growSec: 20,
+    yieldHerbs: 2,
+    meritReward: 50,
+    desc: 'Nảy mầm nhanh sau 20 giây — thu hoạch 2 🌿 Thảo Dược & +50 Công Đức.'
+  },
+  {
+    id: 'seed_red_lingzhi',
+    name: 'Bào Tử Nấm Linh Chi Đỏ',
+    emoji: '🍄',
+    cost: 60,
+    growSec: 40,
+    yieldHerbs: 4,
+    meritReward: 115,
+    desc: 'Nuôi dưỡng trong 40 giây — thu hoạch 4 🌿 Thảo Dược & +115 Công Đức.'
+  },
+  {
+    id: 'seed_golden_ginseng',
+    name: 'Hạt Nhân Sâm Cổ Tự',
+    emoji: '🌿',
+    cost: 110,
+    growSec: 65,
+    yieldHerbs: 7,
+    meritReward: 230,
+    desc: 'Dược liệu thượng hạng (65 giây) — thu hoạch 7 🌿 Thảo Dược & +230 Công Đức!'
+  }
+];

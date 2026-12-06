@@ -6,6 +6,7 @@
 import {
   ZEN_RANKS,
   SHOP_ITEMS,
+  STORY_CHAPTERS,
   COLLECTION_SETS,
   FARM_UPGRADES,
   MARKET_ITEMS,
@@ -14,10 +15,42 @@ import {
   ACHIEVEMENTS,
   NPC_ACTIVITIES,
   DEFAULT_RIVALS,
+  SPIRITUAL_STOCKS,
+  CAFE_DRINKS,
+  HERB_SEEDS,
   createDailyQuests
 } from '../config/gameData.js';
 
 const STORAGE_KEY = 'tinh_tam_tu_save_v6';
+
+function generateCloudSyncCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
+function createDefaultHerbPlots() {
+  return Array.from({ length: 4 }, () => ({ seedId: null, plantedAt: 0, growSec: 0 }));
+}
+
+function createDefaultStockPrices() {
+  const prices = {};
+  SPIRITUAL_STOCKS.forEach((s) => {
+    prices[s.id] = s.basePrice;
+  });
+  return prices;
+}
+
+function createDefaultPortfolio() {
+  const portfolio = {};
+  SPIRITUAL_STOCKS.forEach((s) => {
+    portfolio[s.id] = 0;
+  });
+  return portfolio;
+}
 
 export class GameState {
   constructor() {
@@ -62,10 +95,24 @@ export class GameState {
       fortunesDrawn: 0,
       photosTaken: 0,
       econWorships: 0,
-      herbsCollected: 0
+      herbsCollected: 0,
+      econMinigamesWon: 0,
+      quizzesPassed: 0,
+      cafesOrdered: 0,
+      herbsHarvested: 0,
+      stockTrades: 0
     };
+
+    // Vườn Thảo Dược, Sàn Chứng Khoán Tâm Linh & Cloud Sync
+    this.herbPlots = createDefaultHerbPlots();
+    this.stockPrices = createDefaultStockPrices();
+    this.stockPrevPrices = createDefaultStockPrices();
+    this.spiritualPortfolio = createDefaultPortfolio();
+    this.onlineRivals = [];
+    this.cloudSyncCode = generateCloudSyncCode();
     this.collectedMarketItems = new Set();
     this.cookedRecipes = new Set();
+    this.claimedStoryChapters = new Set();
     this.unlockedAchievements = new Set();
     this.placedDecorations = [];
 
@@ -76,7 +123,9 @@ export class GameState {
       golden_broom: false,
       tang_crown: false,
       zen_staff: false,
-      jade_rosary_aura: false
+      jade_rosary_aura: false,
+      golden_abacus: false,
+      sutra_scroll_aura: false
     };
     this.equippedCompanions = {
       companion_junior: false,
@@ -108,6 +157,7 @@ export class GameState {
     this.friendChallenger = null;
     this.passiveAccum = 0;
     this.rivalTickAccum = 0;
+    this.stockTickAccum = 0;
     this.uiTickAccum = 0;
     this.lastRankPosition = null;
 
@@ -144,6 +194,7 @@ export class GameState {
       stats: { ...this.stats },
       collectedMarketItems: Array.from(this.collectedMarketItems),
       cookedRecipes: Array.from(this.cookedRecipes),
+      claimedStoryChapters: Array.from(this.claimedStoryChapters),
       unlockedAchievements: Array.from(this.unlockedAchievements),
       placedDecorations: [...this.placedDecorations],
       triggeredBossMilestones: Array.from(this.triggeredBossMilestones),
@@ -152,6 +203,11 @@ export class GameState {
       equippedCompanions: { ...this.equippedCompanions },
       farmLevels: { ...this.farmLevels },
       quests: this.quests,
+      herbPlots: this.herbPlots.map((slot) => ({ ...slot })),
+      stockPrices: { ...this.stockPrices },
+      stockPrevPrices: { ...this.stockPrevPrices },
+      spiritualPortfolio: { ...this.spiritualPortfolio },
+      cloudSyncCode: this.cloudSyncCode,
       updatedAt: new Date().toISOString()
     };
   }
@@ -161,6 +217,45 @@ export class GameState {
     this.applySavedPayload(snapshot);
     this.save(false);
     this.emit({ type: 'cloud_sync' });
+  }
+
+  exportSaveJSON() {
+    const payload = {
+      saveVersion: 6,
+      ...this.exportCloudSnapshot(),
+      claimedStoryChapters: Array.from(this.claimedStoryChapters),
+      collectedMarketItems: Array.from(this.collectedMarketItems),
+      cookedRecipes: Array.from(this.cookedRecipes),
+      rivals: this.rivals
+    };
+    return JSON.stringify(payload, null, 2);
+  }
+
+  importSaveJSON(rawJson) {
+    try {
+      const parsed = typeof rawJson === 'string' ? JSON.parse(rawJson.trim()) : rawJson;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return { ok: false, message: 'Dữ liệu save không hợp lệ (cần đối tượng JSON).' };
+      }
+      const hasValidKey =
+        typeof parsed.merit === 'number' ||
+        typeof parsed.totalMerit === 'number' ||
+        typeof parsed.zenXp === 'number' ||
+        typeof parsed.playerName === 'string';
+      if (!hasValidKey) {
+        return { ok: false, message: 'Không tìm thấy thông tin tu tập hợp lệ trong file/mã save!' };
+      }
+      this.applySavedPayload(parsed);
+      this.lastRankPosition = this.getPlayerLeaderboardRank();
+      this.save(false);
+      this.emit({ type: 'save_imported' });
+      return {
+        ok: true,
+        message: `Đã khôi phục thành công dữ liệu của "${this.playerName}" (${Math.floor(this.totalMerit).toLocaleString('vi-VN')} 🪷)!`
+      };
+    } catch (_) {
+      return { ok: false, message: 'Mã JSON không đúng định dạng! Vui lòng kiểm tra lại.' };
+    }
   }
 
   parseChallengerFromURL() {
@@ -208,6 +303,7 @@ export class GameState {
     if (p.stats && typeof p.stats === 'object') this.stats = { ...this.stats, ...p.stats };
     if (Array.isArray(p.collectedMarketItems)) this.collectedMarketItems = new Set(p.collectedMarketItems);
     if (Array.isArray(p.cookedRecipes)) this.cookedRecipes = new Set(p.cookedRecipes);
+    if (Array.isArray(p.claimedStoryChapters)) this.claimedStoryChapters = new Set(p.claimedStoryChapters);
     if (Array.isArray(p.unlockedAchievements)) this.unlockedAchievements = new Set(p.unlockedAchievements);
     if (Array.isArray(p.placedDecorations)) this.placedDecorations = p.placedDecorations;
     if (Array.isArray(p.triggeredBossMilestones)) {
@@ -234,6 +330,43 @@ export class GameState {
       this.quests = p.quests;
     } else {
       this.quests = createDailyQuests();
+    }
+    if (Array.isArray(p.herbPlots)) {
+      this.herbPlots = Array.from({ length: 4 }, (_, idx) => {
+        const slot = p.herbPlots[idx];
+        if (!slot || typeof slot !== 'object' || !slot.seedId) {
+          return { seedId: null, plantedAt: 0, growSec: 0 };
+        }
+        return {
+          seedId: String(slot.seedId),
+          plantedAt: Number(slot.plantedAt) || 0,
+          growSec: Number(slot.growSec) || 0
+        };
+      });
+    }
+    if (p.stockPrices && typeof p.stockPrices === 'object') {
+      SPIRITUAL_STOCKS.forEach((s) => {
+        const val = Number(p.stockPrices[s.id]);
+        if (Number.isFinite(val) && val > 0) this.stockPrices[s.id] = Math.round(val);
+      });
+    }
+    if (p.stockPrevPrices && typeof p.stockPrevPrices === 'object') {
+      SPIRITUAL_STOCKS.forEach((s) => {
+        const val = Number(p.stockPrevPrices[s.id]);
+        if (Number.isFinite(val) && val > 0) this.stockPrevPrices[s.id] = Math.round(val);
+      });
+    }
+    if (p.spiritualPortfolio && typeof p.spiritualPortfolio === 'object') {
+      SPIRITUAL_STOCKS.forEach((s) => {
+        const qty = Number(p.spiritualPortfolio[s.id]);
+        if (Number.isFinite(qty) && qty >= 0) this.spiritualPortfolio[s.id] = Math.floor(qty);
+      });
+    }
+    if (typeof p.cloudSyncCode === 'string' && p.cloudSyncCode.trim().length >= 4) {
+      this.cloudSyncCode = p.cloudSyncCode.trim().toUpperCase().slice(0, 12);
+    }
+    if (Array.isArray(p.onlineRivals)) {
+      this.onlineRivals = p.onlineRivals;
     }
     if (Array.isArray(p.rivals) && p.rivals.length > 0) {
       const savedById = new Map(p.rivals.map((r) => [r.id, r]));
@@ -272,7 +405,7 @@ export class GameState {
   }
 
   emit(event = { type: 'update' }) {
-    if (event.type !== 'tick') this.save();
+    if (event.type !== 'tick' && event.type !== 'stock_tick') this.save();
     for (const fn of this.listeners) fn(this, event);
   }
 
@@ -422,6 +555,179 @@ export class GameState {
     return gain;
   }
 
+  // === VƯỜN THẢO DƯỢC TỰ TRỒNG ===
+  getHerbPlotInfo(slotIdx) {
+    if (slotIdx < 0 || slotIdx >= this.herbPlots.length) {
+      return { state: 'empty', remainingSec: 0, seed: null };
+    }
+    const plot = this.herbPlots[slotIdx];
+    if (!plot || !plot.seedId) {
+      return { state: 'empty', remainingSec: 0, seed: null };
+    }
+    const seed = HERB_SEEDS.find((s) => s.id === plot.seedId) || null;
+    if (!seed) {
+      return { state: 'empty', remainingSec: 0, seed: null };
+    }
+    const growSec = plot.growSec || seed.growSec;
+    const elapsedSec = Math.max(0, (Date.now() - (plot.plantedAt || 0)) / 1000);
+    const remainingSec = Math.max(0, Math.ceil(growSec - elapsedSec));
+    return {
+      state: remainingSec <= 0 ? 'ready' : 'growing',
+      remainingSec,
+      seed
+    };
+  }
+
+  plantHerbSeed(slotIdx, seedId) {
+    if (slotIdx < 0 || slotIdx >= this.herbPlots.length) return false;
+    const plot = this.herbPlots[slotIdx];
+    if (!plot || plot.seedId) return false;
+    const seed = HERB_SEEDS.find((s) => s.id === seedId);
+    if (!seed || this.merit < seed.cost) return false;
+
+    this.merit -= seed.cost;
+    this.herbPlots[slotIdx] = {
+      seedId: seed.id,
+      plantedAt: Date.now(),
+      growSec: seed.growSec
+    };
+    this.emit({ type: 'garden_change', action: 'plant', slotIdx, seed });
+    return true;
+  }
+
+  harvestHerbPlot(slotIdx) {
+    const info = this.getHerbPlotInfo(slotIdx);
+    if (info.state !== 'ready' || !info.seed) {
+      return { ok: false, herbs: 0, merit: 0, seed: info.seed };
+    }
+    const seed = info.seed;
+    this.herbPlots[slotIdx] = { seedId: null, plantedAt: 0, growSec: 0 };
+
+    const herbs = seed.yieldHerbs;
+    this.herbs += herbs;
+    const merit = Math.round(seed.meritReward * this.getTotalMultiplier());
+    this.addReward(merit, Math.round(herbs * 10), `Thu hoạch ${seed.name}`);
+    this.recordStat('herbsHarvested', 1);
+    this.recordStat('herbsCollected', herbs);
+    this.advanceQuest('mountain_zen', 1);
+    this.emit({ type: 'garden_change', action: 'harvest', slotIdx, herbs, merit, seed });
+    return { ok: true, herbs, merit, seed };
+  }
+
+  // === SÀN CHỨNG KHOÁN TÂM LINH ===
+  buySpiritualStock(ticker, qty = 1) {
+    const stock = SPIRITUAL_STOCKS.find((s) => s.id === ticker);
+    const amount = Math.max(1, Math.floor(Number(qty) || 1));
+    if (!stock) return false;
+
+    const price = this.stockPrices[ticker] ?? stock.basePrice;
+    const totalCost = Math.round(price * amount);
+    if (this.merit < totalCost) return false;
+
+    this.merit -= totalCost;
+    this.spiritualPortfolio[ticker] = (this.spiritualPortfolio[ticker] || 0) + amount;
+    this.recordStat('stockTrades', 1);
+    this.emit({ type: 'stock_trade', action: 'buy', ticker, qty: amount, price, totalCost });
+    return true;
+  }
+
+  sellSpiritualStock(ticker, qty = 1) {
+    const stock = SPIRITUAL_STOCKS.find((s) => s.id === ticker);
+    const amount = Math.max(1, Math.floor(Number(qty) || 1));
+    if (!stock) return false;
+
+    const held = this.spiritualPortfolio[ticker] || 0;
+    if (held < amount) return false;
+
+    const price = this.stockPrices[ticker] ?? stock.basePrice;
+    const totalProceeds = Math.round(price * amount);
+    this.spiritualPortfolio[ticker] = held - amount;
+    this.merit += totalProceeds;
+    if (this.merit > this.totalMerit) {
+      this.totalMerit = this.merit;
+    }
+    this.recordStat('stockTrades', 1);
+    this.emit({ type: 'stock_trade', action: 'sell', ticker, qty: amount, price, totalProceeds });
+    this.checkLeaderboardOvertake();
+    return true;
+  }
+
+  getPortfolioValue() {
+    let total = 0;
+    SPIRITUAL_STOCKS.forEach((s) => {
+      const qty = this.spiritualPortfolio[s.id] || 0;
+      const price = this.stockPrices[s.id] ?? s.basePrice;
+      total += qty * price;
+    });
+    return Math.round(total);
+  }
+
+  // === QUÁN CÀ PHÊ DEADLINE ===
+  orderCafeDrink(drinkId) {
+    const drink = CAFE_DRINKS.find((d) => d.id === drinkId);
+    if (!drink || this.merit < drink.cost) return null;
+
+    this.merit -= drink.cost;
+    if (drink.buff) this.addTempBuff(drink.buff);
+    this.recordStat('cafesOrdered', 1);
+    this.advanceQuest('offering_or_cook', 1);
+    this.emit({ type: 'cafe_order', drink });
+    return drink;
+  }
+
+  // === THƯ VIỆN QUIZ KINH TẾ ===
+  recordQuizAnswer(isCorrect) {
+    if (isCorrect) {
+      const merit = Math.round(65 * this.getTotalMultiplier());
+      const xp = 30;
+      this.addReward(merit, xp, 'Trả lời đúng Quiz Kinh Tế');
+      this.recordStat('quizzesPassed', 1);
+      this.recordStat('econMinigamesWon', 1);
+      this.emit({ type: 'quiz_answer', isCorrect: true, merit, xp });
+      return { merit, xp };
+    }
+    const merit = 5;
+    const xp = 5;
+    this.addReward(merit, xp, 'Ôn tập Quiz Kinh Tế');
+    this.emit({ type: 'quiz_answer', isCorrect: false, merit, xp });
+    return { merit, xp };
+  }
+
+  // === ONLINE LEADERBOARD SYNC ===
+  setOnlineLeaderboard(entries) {
+    if (!Array.isArray(entries)) return;
+    const myCode = (this.cloudSyncCode || '').toUpperCase();
+    const seen = new Set();
+    const normalized = [];
+
+    entries.forEach((raw) => {
+      if (!raw || typeof raw !== 'object') return;
+      const code = String(raw.code || raw.id || '').trim().toUpperCase();
+      if (!code || code === myCode || seen.has(code)) return;
+      seen.add(code);
+      const xaLoiCount = Math.max(0, Math.floor(Number(raw.xaLoiCount) || 0));
+      const baseRank = String(raw.rankTitle || 'Tiểu Sa Di').slice(0, 32);
+      const rankTitle =
+        xaLoiCount > 0 && !baseRank.includes('💎') ? `${baseRank} • 💎${xaLoiCount}` : baseRank;
+      normalized.push({
+        id: `online_${code}`,
+        code,
+        name: String(raw.name || 'Hành Giả').trim().slice(0, 22) || 'Hành Giả',
+        score: Math.max(0, Math.floor(Number(raw.score) || 0)),
+        rankTitle,
+        xaLoiCount,
+        status: '🌐 Online',
+        isOnline: true,
+        isPlayer: false,
+        decor: ['koi_fish', 'lanterns', 'incense_burner', 'sacred_tree']
+      });
+    });
+
+    this.onlineRivals = normalized;
+    this.lastRankPosition = this.getPlayerLeaderboardRank();
+    this.emit({ type: 'leaderboard_online_sync', count: normalized.length });
+  }
+
   // === FRIEND TEMPLE VISIT ("THĂM CHÙA BẠN BÈ") ===
   getFriendTempleByCode(rawCode) {
     const clean = (rawCode || '').trim();
@@ -547,6 +853,7 @@ export class GameState {
 
   getXpBuffMultiplier() {
     let m = 1;
+    if (this.isAccessoryEquipped('sutra_scroll_aura')) m *= 1.2;
     this.activeBuffs.forEach((b) => {
       if (b.remaining > 0 && typeof b.xpMult === 'number' && b.xpMult !== 1) m *= b.xpMult;
     });
@@ -609,14 +916,60 @@ export class GameState {
     return { meritPct, mpsPct, mpsBonus };
   }
 
+  getStoryChapterBonusPct() {
+    let pct = 0;
+    STORY_CHAPTERS.forEach((ch) => {
+      if (this.claimedStoryChapters.has(ch.id)) {
+        pct += ch.permMultPct || 0;
+      }
+    });
+    return pct;
+  }
+
+  getStoryChapterMultiplier() {
+    return 1 + this.getStoryChapterBonusPct() / 100;
+  }
+
+  getStoryChaptersStatus() {
+    return STORY_CHAPTERS.map((ch) => ({
+      ...ch,
+      unlocked: Boolean(ch.check(this)),
+      claimed: this.claimedStoryChapters.has(ch.id)
+    }));
+  }
+
+  claimStoryChapter(chapterId) {
+    const chapter = STORY_CHAPTERS.find((ch) => ch.id === chapterId);
+    if (!chapter) return false;
+    if (this.claimedStoryChapters.has(chapter.id)) return false;
+    if (!chapter.check(this)) return false;
+
+    this.claimedStoryChapters.add(chapter.id);
+    this.addReward(
+      chapter.rewardMerit || 0,
+      chapter.rewardXp || 0,
+      `Hoàn thành ${chapter.chapter}: ${chapter.title}`,
+      true
+    );
+    this.emit({ type: 'story_claim', chapter });
+    return true;
+  }
+
   getTotalMultiplier() {
     const colBonus = this.getCollectionBonuses();
-    let mult = this.getPrestigeMultiplier() * this.getAchievementBonusMultiplier() * (1 + colBonus.meritPct);
+    let mult =
+      this.getPrestigeMultiplier() *
+      this.getAchievementBonusMultiplier() *
+      this.getStoryChapterMultiplier() *
+      (1 + colBonus.meritPct);
     if (this.isAccessoryEquipped('cool_sunglasses')) mult *= 1.1;
     if (this.isAccessoryEquipped('monk_halo')) mult *= 1.15;
     if (this.isAccessoryEquipped('tang_crown')) mult *= 1.25;
     if (this.isAccessoryEquipped('zen_staff')) mult *= 1.2;
+    if (this.isAccessoryEquipped('golden_abacus')) mult *= 1.25;
+    if (this.isAccessoryEquipped('sutra_scroll_aura')) mult *= 1.3;
     if (this.isUnlocked('jade_bell_tower')) mult *= 1.2;
+    if (this.isUnlocked('dragon_gate')) mult *= 1.25;
     if (this.feverTimer > 0) mult *= 3;
     if (this.challengeActive) mult *= 2;
     if (this.deadlineBurstActive) mult *= 2;
@@ -638,6 +991,7 @@ export class GameState {
     let baseRate = this.bodhiLevel * 3 + this.koiGrowthLevel * 1.5 + this.relicMpsBonus + colBonus.mpsBonus;
     if (this.isCompanionEquipped('companion_dragon')) baseRate += 20;
     if (this.isAccessoryEquipped('zen_staff')) baseRate += 15;
+    if (this.isAccessoryEquipped('golden_abacus')) baseRate += 25;
     if (this.isUnlocked('koi_fish')) baseRate += 5;
     if (this.isUnlocked('lanterns')) baseRate += 8;
     if (this.isUnlocked('incense_burner')) baseRate += 12;
@@ -646,6 +1000,7 @@ export class GameState {
     if (this.isUnlocked('golden_lotus_fountain')) baseRate += 40;
     if (this.isUnlocked('cherry_blossoms')) baseRate += 50;
     if (this.isUnlocked('jade_bell_tower')) baseRate += 80;
+    if (this.isUnlocked('dragon_gate')) baseRate += 110;
     FARM_UPGRADES.forEach((u) => {
       baseRate += (this.farmLevels[u.id] || 0) * u.perSecBonus;
     });
@@ -697,9 +1052,18 @@ export class GameState {
     const entries = this.rivals.map((r) => ({ ...r, score: Math.floor(r.score), isPlayer: false }));
     if (this.friendChallenger) entries.push({ ...this.friendChallenger, isPlayer: false });
 
+    const myCode = (this.cloudSyncCode || '').toUpperCase();
+    if (Array.isArray(this.onlineRivals) && this.onlineRivals.length > 0) {
+      this.onlineRivals.forEach((or) => {
+        if (!or || (or.code && or.code.toUpperCase() === myCode)) return;
+        entries.push({ ...or, score: Math.floor(or.score || 0), isPlayer: false, isOnline: true });
+      });
+    }
+
     const xaLoiSuffix = this.xaLoiCount > 0 ? ` • 💎${this.xaLoiCount}` : '';
     entries.push({
       id: 'player',
+      code: myCode,
       name: this.playerName,
       score: Math.floor(this.totalMerit),
       rankTitle: `${this.getCurrentRankInfo().title}${xaLoiSuffix}`,
@@ -912,6 +1276,26 @@ export class GameState {
       this.lastRankPosition = this.getPlayerLeaderboardRank();
       dataChanged = true;
       this.save(false);
+    }
+
+    this.stockTickAccum += dt;
+    if (this.stockTickAccum >= 4.0) {
+      this.stockTickAccum = 0;
+      SPIRITUAL_STOCKS.forEach((s) => {
+        const current = this.stockPrices[s.id] ?? s.basePrice;
+        this.stockPrevPrices[s.id] = current;
+        const meanReversion = ((s.basePrice - current) / s.basePrice) * 0.12;
+        const shock = (Math.random() * 2 - 1) * s.volatility;
+        const nextRaw = current * (1 + shock + meanReversion);
+        const minPrice = Math.max(5, Math.round(s.basePrice * 0.45));
+        const maxPrice = Math.round(s.basePrice * 2.4);
+        this.stockPrices[s.id] = Math.max(minPrice, Math.min(maxPrice, Math.round(nextRaw)));
+      });
+      this.emit({
+        type: 'stock_tick',
+        prices: { ...this.stockPrices },
+        prevPrices: { ...this.stockPrevPrices }
+      });
     }
 
     if (dataChanged) {

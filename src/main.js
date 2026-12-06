@@ -21,6 +21,7 @@ import {
   TempleEvents
 } from './minigames/minigames.js';
 import { PhotoMode, UIManager } from './ui/hudController.js';
+import { CloudSyncService } from './services/cloudSync.js';
 
 function lerpAngle(a, b, t) {
   const twoPi = Math.PI * 2;
@@ -40,6 +41,9 @@ class TempleGameApp {
     this.isFirstPerson = false;
 
     this.keys = new Set();
+    this.mobileMove = { x: 0, z: 0 };
+    this.joystickPointerId = null;
+    this.cameraPointerId = null;
     this.isDraggingCamera = false;
     this.lastPointer = { x: 0, y: 0 };
 
@@ -48,6 +52,8 @@ class TempleGameApp {
     this.camDistance = 6.6;
     this.camLookCurrent = new THREE.Vector3(0, 1.15, 5.5);
     this.steleRefreshTimer = 0;
+    this.gardenVisualTimer = 0;
+    this.cloudSyncTimer = 0;
 
     this.bodhiCooldown = 0;
     this.koiFeedCooldown = 0;
@@ -73,6 +79,7 @@ class TempleGameApp {
 
   initSystems() {
     this.gameState = new GameState();
+    this.cloudSync = new CloudSyncService({ gameState: this.gameState });
     this.audio = new AudioSystem();
     this.world = new TempleWorld(this.scene);
 
@@ -97,6 +104,7 @@ class TempleGameApp {
       gameState: this.gameState,
       audio: this.audio,
       camera: this.camera,
+      cloudSync: this.cloudSync,
       onToggleBroom: () => this.toggleBroom(),
       onSpawnLeaves: () => this.sweepingGame.spawnFreshLeaves(true),
       onNewDay: () => this.sweepingGame.spawnFreshLeaves(true),
@@ -285,10 +293,12 @@ class TempleGameApp {
 
     this.syncWorldUnlocks();
     this.world.updateLeaderboardStele(this.gameState.getLeaderboard());
+    this.cloudSync.fetchOnlineLeaderboard();
 
     this.ui.onEnterTemple(() => {
       this.hasEnteredTemple = true;
-      this.ui.showToast('🙏 A Di Đà Phật! Nhấn V đổi góc nhìn thứ nhất, khám phá Cưỡi Mây & Bảng Vàng!');
+      this.cloudSync.submitScore();
+      this.ui.showToast('🙏 A Di Đà Phật! Khám phá Thư Viện Kinh Tế, Sàn Tâm Linh, Cà Phê Deadline & Vườn Thảo Dược!');
     });
 
     this.audio.onMusicError = () => {
@@ -377,6 +387,9 @@ class TempleGameApp {
     this.world.updateFellowMonks(this.gameState.getFarmLevel('fellow_monks'));
     this.world.updateBodhiVisual(this.gameState.bodhiLevel);
     this.world.updateKoiSize(this.gameState.koiGrowthLevel);
+    if (this.world.updateHerbGardenVisual) {
+      this.world.updateHerbGardenVisual(this.gameState.herbPlots);
+    }
 
     this.monk.setHaloUnlocked(this.gameState.isAccessoryEquipped('monk_halo'));
     this.monk.setCoolSunglasses(this.gameState.isAccessoryEquipped('cool_sunglasses'));
@@ -384,6 +397,8 @@ class TempleGameApp {
     this.monk.setTangCrown(this.gameState.isAccessoryEquipped('tang_crown'));
     this.monk.setZenStaff(this.gameState.isAccessoryEquipped('zen_staff'));
     this.monk.setJadeOrbAura(this.gameState.isAccessoryEquipped('jade_rosary_aura'));
+    this.monk.setGoldenAbacus(this.gameState.isAccessoryEquipped('golden_abacus'));
+    this.monk.setSutraScrollAura(this.gameState.isAccessoryEquipped('sutra_scroll_aura'));
     this.monk.setTempGoldenAura(this.gameState.hasGoldenAuraBuff());
     this.syncPovVisibility();
     this.companions.syncEquipped();
@@ -730,16 +745,18 @@ class TempleGameApp {
     dom.addEventListener('pointerdown', (e) => {
       this.audio.init();
       if (this.sandboxDecor.active && e.button === 0) return;
+      if (this.joystickPointerId !== null && e.pointerId === this.joystickPointerId) return;
       if (this.gameState.deadlineBurstActive && e.button === 0 && !this.ui.isModalOpen()) {
         this.handleQuickChant();
       }
       this.isDraggingCamera = true;
+      this.cameraPointerId = e.pointerId;
       this.lastPointer.x = e.clientX;
       this.lastPointer.y = e.clientY;
     });
 
     window.addEventListener('pointermove', (e) => {
-      if (!this.isDraggingCamera) return;
+      if (!this.isDraggingCamera || e.pointerId !== this.cameraPointerId) return;
       const dx = e.clientX - this.lastPointer.x;
       const dy = e.clientY - this.lastPointer.y;
       this.lastPointer.x = e.clientX;
@@ -751,9 +768,14 @@ class TempleGameApp {
       this.camPitch = Math.max(minPitch, Math.min(maxPitch, this.camPitch + dy * 0.0055));
     });
 
-    window.addEventListener('pointerup', () => {
-      this.isDraggingCamera = false;
-    });
+    const stopCameraDrag = (e) => {
+      if (this.cameraPointerId === null || e.pointerId === this.cameraPointerId) {
+        this.isDraggingCamera = false;
+        this.cameraPointerId = null;
+      }
+    };
+    window.addEventListener('pointerup', stopCameraDrag);
+    window.addEventListener('pointercancel', stopCameraDrag);
 
     dom.addEventListener(
       'wheel',
@@ -765,6 +787,92 @@ class TempleGameApp {
       },
       { passive: false }
     );
+
+    this.bindMobileControls();
+  }
+
+  bindMobileControls() {
+    const joyBase = document.getElementById('mobile-joystick-base');
+    const joyKnob = document.getElementById('mobile-joystick-knob');
+    const btnBow = document.getElementById('btn-mobile-bow');
+    const btnInteract = document.getElementById('btn-mobile-interact');
+    const btnBroom = document.getElementById('btn-mobile-broom');
+
+    if (joyBase && joyKnob) {
+      const maxRadius = 36;
+      const updateStick = (clientX, clientY) => {
+        const rect = joyBase.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxRadius) {
+          dx = (dx / dist) * maxRadius;
+          dy = (dy / dist) * maxRadius;
+        }
+        joyKnob.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        const deadzone = 5;
+        this.mobileMove.x = Math.abs(dx) < deadzone ? 0 : dx / maxRadius;
+        this.mobileMove.z = Math.abs(dy) < deadzone ? 0 : dy / maxRadius;
+      };
+
+      const resetStick = () => {
+        this.joystickPointerId = null;
+        this.mobileMove.x = 0;
+        this.mobileMove.z = 0;
+        joyKnob.style.transform = 'translate3d(0, 0, 0)';
+      };
+
+      joyBase.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.audio.init();
+        this.joystickPointerId = e.pointerId;
+        if (joyBase.setPointerCapture) {
+          try {
+            joyBase.setPointerCapture(e.pointerId);
+          } catch (_) {}
+        }
+        updateStick(e.clientX, e.clientY);
+      });
+
+      joyBase.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== this.joystickPointerId) return;
+        e.preventDefault();
+        updateStick(e.clientX, e.clientY);
+      });
+
+      joyBase.addEventListener('pointerup', (e) => {
+        if (e.pointerId === this.joystickPointerId) resetStick();
+      });
+      joyBase.addEventListener('pointercancel', (e) => {
+        if (e.pointerId === this.joystickPointerId) resetStick();
+      });
+    }
+
+    if (btnBow) {
+      btnBow.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.handleQuickChant();
+      });
+    }
+    if (btnInteract) {
+      btnInteract.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (this.promptNeedsBroomEquip) {
+          this.toggleBroom();
+        } else {
+          this.handlePrimaryAction();
+        }
+      });
+    }
+    if (btnBroom) {
+      btnBroom.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleBroom();
+      });
+    }
   }
 
   handlePrimaryAction() {
@@ -842,6 +950,10 @@ class TempleGameApp {
       if (station.type === 'offering') { this.ui.openOfferingModal(); return; }
       if (station.type === 'calligraphy') { this.ui.openCalligraphyModal(); return; }
       if (station.type === 'cloud_flight') { this.startCloudFlight(); return; }
+      if (station.type === 'econ_quiz') { this.ui.openQuizModal(); return; }
+      if (station.type === 'cafe_boost') { this.ui.openCafeModal(); return; }
+      if (station.type === 'stock_market') { this.ui.openStockModal(); return; }
+      if (station.type === 'herb_garden') { this.ui.openGardenModal(); return; }
 
       if (station.type === 'bodhi') {
         if (this.bodhiCooldown > 0) {
@@ -931,19 +1043,20 @@ class TempleGameApp {
       return;
     }
 
-    let moveX = 0;
-    let moveZ = 0;
+    let moveX = this.mobileMove.x;
+    let moveZ = this.mobileMove.z;
     if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) moveZ -= 1;
     if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) moveZ += 1;
     if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) moveX -= 1;
     if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) moveX += 1;
 
-    const isMoving = moveX !== 0 || moveZ !== 0;
+    const moveMag = Math.hypot(moveX, moveZ);
+    const isMoving = moveMag > 0.08;
 
     if (isMoving) {
       const inputAngle = Math.atan2(moveX, moveZ);
       const worldMoveAngle = this.camYaw + inputAngle;
-      const speed = 4.35;
+      const speed = 4.35 * Math.min(1, moveMag);
 
       this.playerPos.x += Math.sin(worldMoveAngle) * speed * dt;
       this.playerPos.z += Math.cos(worldMoveAngle) * speed * dt;
@@ -1060,7 +1173,8 @@ class TempleGameApp {
     } else if (this.isFirstPerson && !this.photoMode.active) {
       const isMoving =
         this.keys.has('KeyW') || this.keys.has('KeyS') || this.keys.has('KeyA') ||
-        this.keys.has('KeyD') || this.keys.has('ArrowUp') || this.keys.has('ArrowDown');
+        this.keys.has('KeyD') || this.keys.has('ArrowUp') || this.keys.has('ArrowDown') ||
+        Math.hypot(this.mobileMove.x, this.mobileMove.z) > 0.08;
       const headBob = isMoving ? Math.sin(this.world.time * 10.5) * 0.04 : 0;
       const eyeY = this.playerPos.y + 1.56 + headBob;
       desiredPos.set(this.playerPos.x, eyeY, this.playerPos.z);
@@ -1120,6 +1234,21 @@ class TempleGameApp {
       if (this.steleRefreshTimer >= 2.0) {
         this.steleRefreshTimer = 0;
         this.world.updateLeaderboardStele(this.gameState.getLeaderboard());
+      }
+
+      if (inCourtyard && this.world.updateHerbGardenVisual) {
+        this.gardenVisualTimer += dt;
+        if (this.gardenVisualTimer >= 1.0) {
+          this.gardenVisualTimer = 0;
+          this.world.updateHerbGardenVisual(this.gameState.herbPlots);
+        }
+      }
+
+      this.cloudSyncTimer += dt;
+      if (this.cloudSyncTimer >= 45.0) {
+        this.cloudSyncTimer = 0;
+        this.cloudSync.submitScore();
+        this.cloudSync.fetchOnlineLeaderboard();
       }
     }
 

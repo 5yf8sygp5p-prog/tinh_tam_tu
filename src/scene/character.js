@@ -59,6 +59,8 @@ export class ChibiMonk {
     this.hasHaloUnlocked = false;
     this.hasGoldenBroom = false;
     this.hasCoolSunglasses = false;
+    this.hasGoldenAbacus = false;
+    this.hasSutraScrollAura = false;
     this.hasTempGoldenAura = false;
     this.purifyPulseTimer = 0;
     this.squashTimer = 0;
@@ -1100,6 +1102,180 @@ export class ChibiMonk {
       this.jadeOrbGroup.add(orb);
     }
     this.bodyRoot.add(this.jadeOrbGroup);
+
+    // 9. Bàn Tính Vàng Kinh Tế (3D Shop Accessory — lơ lửng bên vai chú tiểu)
+    this.goldenAbacusGroup = new THREE.Group();
+    this.goldenAbacusGroup.position.set(0.56, 1.18, 0.08);
+    this.goldenAbacusGroup.rotation.set(0.06, -0.28, -0.08);
+    this.goldenAbacusGroup.visible = false;
+
+    const abacusFrameMat = new THREE.MeshStandardMaterial({
+      color: 0xffcf40,
+      emissive: 0xb45309,
+      emissiveIntensity: 0.3,
+      roughness: 0.2,
+      metalness: 0.86
+    });
+    const abacusRodMat = new THREE.MeshStandardMaterial({
+      color: 0xfff0b3,
+      roughness: 0.22,
+      metalness: 0.9
+    });
+    const abacusBeadMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffe066,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.42,
+      roughness: 0.16,
+      metalness: 0.78,
+      clearcoat: 0.65
+    });
+    const abacusJadeBeadMat = new THREE.MeshPhysicalMaterial({
+      color: 0x34d399,
+      emissive: 0x059669,
+      emissiveIntensity: 0.45,
+      roughness: 0.18,
+      metalness: 0.35,
+      clearcoat: 0.6
+    });
+
+    const abW = 0.34;
+    const abH = 0.24;
+    const barThick = 0.024;
+    const topBar = new THREE.Mesh(new THREE.BoxGeometry(abW, barThick, 0.032), abacusFrameMat);
+    topBar.position.y = abH / 2;
+    const botBar = new THREE.Mesh(new THREE.BoxGeometry(abW, barThick, 0.032), abacusFrameMat);
+    botBar.position.y = -abH / 2;
+    const leftBar = new THREE.Mesh(new THREE.BoxGeometry(barThick, abH + barThick, 0.032), abacusFrameMat);
+    leftBar.position.x = -abW / 2;
+    const rightBar = new THREE.Mesh(new THREE.BoxGeometry(barThick, abH + barThick, 0.032), abacusFrameMat);
+    rightBar.position.x = abW / 2;
+    const dividerBeam = new THREE.Mesh(new THREE.BoxGeometry(abW - barThick, 0.016, 0.034), abacusFrameMat);
+    dividerBeam.position.y = 0.044;
+    this.goldenAbacusGroup.add(topBar, botBar, leftBar, rightBar, dividerBeam);
+
+    this.abacusFloatingBeads = [];
+    const rodCount = 5;
+    const beadGeo = new THREE.SphereGeometry(0.021, 10, 8);
+    beadGeo.scale(1.12, 0.64, 1.12);
+    const rodGeo = new THREE.CylinderGeometry(0.0055, 0.0055, abH - barThick * 0.6, 8);
+
+    for (let r = 0; r < rodCount; r++) {
+      const rx = ((r - (rodCount - 1) / 2) / (rodCount - 1)) * (abW - 0.09);
+      const rod = new THREE.Mesh(rodGeo, abacusRodMat);
+      rod.position.x = rx;
+      this.goldenAbacusGroup.add(rod);
+
+      // Hạt Thiên Châu phía trên thanh ngang
+      const heavenBead = new THREE.Mesh(beadGeo, r === 2 ? abacusJadeBeadMat : abacusBeadMat);
+      const baseHeavenY = r % 2 === 0 ? 0.072 : 0.092;
+      heavenBead.position.set(rx, baseHeavenY, 0);
+      this.goldenAbacusGroup.add(heavenBead);
+      this.abacusFloatingBeads.push({ mesh: heavenBead, baseY: baseHeavenY, phase: r * 1.1, amp: 0.009 });
+
+      // 3 Hạt Địa Châu phía dưới thanh ngang
+      for (let b = 0; b < 3; b++) {
+        const pushedUp = (r + b) % 2 === 0;
+        const by = -0.082 + b * 0.032 + (pushedUp ? 0.018 : 0);
+        const earthBead = new THREE.Mesh(beadGeo, abacusBeadMat);
+        earthBead.position.set(rx, by, 0);
+        this.goldenAbacusGroup.add(earthBead);
+      }
+    }
+
+    const abacusHalo = new THREE.Mesh(
+      new THREE.RingGeometry(0.19, 0.24, 28),
+      new THREE.MeshBasicMaterial({
+        color: 0xffe082,
+        transparent: true,
+        opacity: 0.34,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      })
+    );
+    abacusHalo.position.z = -0.018;
+    this.goldenAbacusGroup.add(abacusHalo);
+    this.bodyRoot.add(this.goldenAbacusGroup);
+
+    // 10. Cuộn Chân Kinh Học Thần (3D Shop Accessory — 3 cuộn kinh vàng buộc nơ lụa đỏ xoay quanh người)
+    this.sutraScrollAuraGroup = new THREE.Group();
+    this.sutraScrollAuraGroup.position.set(0, 1.15, 0);
+    this.sutraScrollAuraGroup.visible = false;
+    this.sutraScrollItems = [];
+
+    const scrollPaperMat = new THREE.MeshStandardMaterial({
+      color: 0xffe082,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.52,
+      roughness: 0.26,
+      metalness: 0.42
+    });
+    const scrollCapMat = new THREE.MeshStandardMaterial({
+      color: 0x991b1b,
+      roughness: 0.35,
+      metalness: 0.25
+    });
+    const scrollRibbonMat = new THREE.MeshStandardMaterial({
+      color: 0xef4444,
+      emissive: 0x991b1b,
+      emissiveIntensity: 0.35,
+      roughness: 0.38
+    });
+
+    const scrollBodyGeo = new THREE.CylinderGeometry(0.046, 0.046, 0.34, 14);
+    const scrollEndCapGeo = new THREE.CylinderGeometry(0.056, 0.056, 0.03, 14);
+    const scrollSpindleGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.075, 10);
+    const ribbonBandGeo = new THREE.TorusGeometry(0.05, 0.012, 8, 18);
+    const ribbonTailGeo = new THREE.BoxGeometry(0.024, 0.14, 0.008);
+
+    for (let s = 0; s < 3; s++) {
+      const ang = (s / 3) * Math.PI * 2;
+      const scrollUnit = new THREE.Group();
+      scrollUnit.position.set(Math.cos(ang) * 0.92, 0, Math.sin(ang) * 0.92);
+      scrollUnit.rotation.y = -ang + Math.PI / 2;
+
+      const tiltWrap = new THREE.Group();
+      tiltWrap.rotation.z = 0.22;
+
+      const body = new THREE.Mesh(scrollBodyGeo, scrollPaperMat);
+      tiltWrap.add(body);
+
+      [-1, 1].forEach((dir) => {
+        const cap = new THREE.Mesh(scrollEndCapGeo, scrollCapMat);
+        cap.position.y = dir * 0.175;
+        const spindle = new THREE.Mesh(scrollSpindleGeo, crownGoldMat);
+        spindle.position.y = dir * 0.205;
+        tiltWrap.add(cap, spindle);
+      });
+
+      const ribbonBand = new THREE.Mesh(ribbonBandGeo, scrollRibbonMat);
+      ribbonBand.rotation.x = Math.PI / 2;
+      tiltWrap.add(ribbonBand);
+
+      [-1, 1].forEach((side) => {
+        const tail = new THREE.Mesh(ribbonTailGeo, scrollRibbonMat);
+        tail.position.set(side * 0.032, -0.068, 0.052);
+        tail.rotation.z = side * -0.32;
+        tail.rotation.x = 0.18;
+        tiltWrap.add(tail);
+      });
+
+      const scrollGlow = new THREE.Mesh(
+        new THREE.RingGeometry(0.075, 0.135, 18),
+        new THREE.MeshBasicMaterial({
+          color: 0xffe47a,
+          transparent: true,
+          opacity: 0.36,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      );
+      tiltWrap.add(scrollGlow);
+
+      scrollUnit.add(tiltWrap);
+      this.sutraScrollAuraGroup.add(scrollUnit);
+      this.sutraScrollItems.push({ group: scrollUnit, tiltWrap, phase: ang });
+    }
+    this.bodyRoot.add(this.sutraScrollAuraGroup);
   }
 
   buildContactShadow() {
@@ -1172,7 +1348,21 @@ export class ChibiMonk {
   }
 
   setJadeOrbAura(equipped) {
-    if (this.jadeOrbGroup) this.jadeOrbGroup.visible = equipped;
+    if (this.jadeOrbGroup) this.jadeOrbGroup.visible = Boolean(equipped);
+  }
+
+  setGoldenAbacus(equipped) {
+    this.hasGoldenAbacus = Boolean(equipped);
+    if (this.goldenAbacusGroup) {
+      this.goldenAbacusGroup.visible = this.hasGoldenAbacus && !this.isFirstPersonHidden;
+    }
+  }
+
+  setSutraScrollAura(equipped) {
+    this.hasSutraScrollAura = Boolean(equipped);
+    if (this.sutraScrollAuraGroup) {
+      this.sutraScrollAuraGroup.visible = this.hasSutraScrollAura && !this.isFirstPersonHidden;
+    }
   }
 
   setGoldenBroom(equipped) {
@@ -1238,6 +1428,8 @@ export class ChibiMonk {
     if (this.headGroup) this.headGroup.visible = !hidden;
     if (this.haloGroup) this.haloGroup.visible = !hidden && (this.hasHaloUnlocked || this.hasTempGoldenAura);
     if (this.nameplate) this.nameplate.visible = !hidden;
+    if (this.goldenAbacusGroup) this.goldenAbacusGroup.visible = !hidden && this.hasGoldenAbacus;
+    if (this.sutraScrollAuraGroup) this.sutraScrollAuraGroup.visible = !hidden && this.hasSutraScrollAura;
   }
 
   setState(newState) {
@@ -1299,6 +1491,26 @@ export class ChibiMonk {
     if (this.zenStaffGroup && this.zenStaffGroup.visible) {
       this.zenStaffGroup.position.y = 1.05 + Math.sin(this.animTime * 2.4) * 0.05;
       this.zenStaffGroup.rotation.z = Math.sin(this.animTime * 1.6) * 0.04;
+    }
+    if (this.goldenAbacusGroup && this.goldenAbacusGroup.visible) {
+      this.goldenAbacusGroup.position.y = 1.18 + Math.sin(this.animTime * 2.7) * 0.055;
+      this.goldenAbacusGroup.rotation.y = -0.28 + Math.sin(this.animTime * 1.8) * 0.16;
+      this.goldenAbacusGroup.rotation.z = -0.08 + Math.cos(this.animTime * 2.1) * 0.045;
+      if (this.abacusFloatingBeads) {
+        this.abacusFloatingBeads.forEach((b) => {
+          b.mesh.position.y = b.baseY + Math.sin(this.animTime * 4.2 + b.phase) * b.amp;
+        });
+      }
+    }
+    if (this.sutraScrollAuraGroup && this.sutraScrollAuraGroup.visible) {
+      this.sutraScrollAuraGroup.rotation.y += dt * 1.15;
+      this.sutraScrollAuraGroup.position.y = 1.15 + Math.sin(this.animTime * 2.2) * 0.05;
+      if (this.sutraScrollItems) {
+        this.sutraScrollItems.forEach((item) => {
+          item.group.position.y = Math.sin(this.animTime * 3.1 + item.phase) * 0.065;
+          item.tiltWrap.rotation.y += dt * 1.4;
+        });
+      }
     }
 
     if (this.tempAuraRing && this.tempAuraRing.visible) {
