@@ -35,6 +35,15 @@ export class SweepingGame {
 
     this.leafGeo = createBodhiLeafGeometry();
     this.leafColors = [0xf2b728, 0xe89c1e, 0xf7cf46, 0xdc7f18, 0xeec138];
+    this.leafMats = this.leafColors.map(
+      (color) =>
+        new THREE.MeshStandardMaterial({
+          color,
+          roughness: 0.65,
+          side: THREE.DoubleSide
+        })
+    );
+    this.sparkleGeo = new THREE.OctahedronGeometry(0.055, 0);
 
     this.leaves = [];
     this.swirlingLeaves = [];
@@ -66,13 +75,10 @@ export class SweepingGame {
         const lx = center.x + Math.cos(angle) * dist;
         const lz = center.z + Math.sin(angle) * dist;
 
-        const mat = new THREE.MeshStandardMaterial({
-          color: this.leafColors[(cIdx + i) % this.leafColors.length],
-          roughness: 0.65,
-          side: THREE.DoubleSide
-        });
+        const mat = this.leafMats[(cIdx + i) % this.leafMats.length];
 
         const mesh = new THREE.Mesh(this.leafGeo, mat);
+        mesh.castShadow = false;
         const startY = playNotice ? 2.6 + Math.random() * 1.8 : 0.022 + (i % 3) * 0.003;
         mesh.position.set(lx, startY, lz);
         mesh.rotation.y = Math.random() * Math.PI * 2;
@@ -186,7 +192,7 @@ export class SweepingGame {
   spawnSparkleBurst(x, y, z, count = 10) {
     for (let i = 0; i < count; i++) {
       const sp = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.055, 0),
+        this.sparkleGeo,
         new THREE.MeshBasicMaterial({
           color: i % 2 === 0 ? 0xffe066 : 0xffb703,
           transparent: true,
@@ -255,7 +261,6 @@ export class SweepingGame {
 
       if (t >= 1) {
         this.group.remove(sw.mesh);
-        sw.mesh.material.dispose();
         this.swirlingLeaves.splice(i, 1);
       }
     }
@@ -267,7 +272,6 @@ export class SweepingGame {
       const p = sp.age / sp.life;
       if (p >= 1) {
         this.group.remove(sp.mesh);
-        sp.mesh.geometry.dispose();
         sp.mesh.material.dispose();
         this.sparkles.splice(i, 1);
       } else {

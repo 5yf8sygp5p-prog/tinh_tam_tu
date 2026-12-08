@@ -34,7 +34,8 @@ export function createScenePipeline(container) {
     powerPreference: 'high-performance'
   });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Giới hạn pixelRatio <= 1.5 giúp tăng mạnh FPS trên màn Retina / Mobile mà vẫn sắc nét
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -49,8 +50,9 @@ export function createScenePipeline(container) {
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
+  // Hạ độ phân giải UnrealBloomPass xuống nửa màn hình để giảm ~75% tải GPU
   const bloomPass = new UnrealBloomPass(
-    new THREE.Vector2(window.innerWidth, window.innerHeight),
+    new THREE.Vector2(Math.max(1, Math.floor(window.innerWidth * 0.5)), Math.max(1, Math.floor(window.innerHeight * 0.5))),
     0.24,
     0.44,
     0.92
@@ -65,7 +67,7 @@ export function createScenePipeline(container) {
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
     composer.setSize(w, h);
-    bloomPass.setSize(w, h);
+    bloomPass.setSize(Math.max(1, Math.floor(w * 0.5)), Math.max(1, Math.floor(h * 0.5)));
   });
 
   return { scene, camera, renderer, composer, bloomPass };
@@ -358,6 +360,43 @@ export class TempleWorld {
     this.buildMountainZone();
     this.buildMarketZone();
     this.buildAmbientParticles();
+    this.optimizeSmallPropShadows();
+
+    // Biến tái sử dụng tránh cấp phát bộ nhớ (GC) mỗi khung hình trong update(dt)
+    this._unitVec3 = new THREE.Vector3(1, 1, 1);
+    this._tmpColorTop = new THREE.Color();
+    this._tmpColorMid = new THREE.Color();
+    this._tmpColorHor = new THREE.Color();
+    this._tmpColorFog = new THREE.Color();
+    this._tmpColorSun = new THREE.Color();
+    this._tmpColorHemiSky = new THREE.Color();
+    this._tmpColorHemiGnd = new THREE.Color();
+    this._tmpVecSunPos = new THREE.Vector3();
+    this._cloudNightCol = new THREE.Color(0x566c96);
+    this._cloudDayCol = new THREE.Color(0xfff4e0);
+  }
+
+  // Tắt castShadow cho các vật thể nhỏ (hoa, đèn nhỏ, thảo dược, lá, phụ kiện) để giữ 60fps ổn định
+  optimizeSmallPropShadows() {
+    const groups = [this.courtyardGroup, this.mountainGroup, this.marketGroup];
+    groups.forEach((grp) => {
+      if (!grp) return;
+      grp.traverse((obj) => {
+        if (!obj.isMesh || !obj.castShadow) return;
+        if (obj.isInstancedMesh) {
+          obj.castShadow = false;
+          return;
+        }
+        if (obj.geometry) {
+          if (!obj.geometry.boundingSphere) obj.geometry.computeBoundingSphere();
+          const r = obj.geometry.boundingSphere ? obj.geometry.boundingSphere.radius : 1;
+          const maxScale = Math.max(obj.scale.x, obj.scale.y, obj.scale.z);
+          if (r * maxScale < 0.72) {
+            obj.castShadow = false;
+          }
+        }
+      });
+    });
   }
 
   initSharedMaterials() {
@@ -512,8 +551,8 @@ export class TempleWorld {
     this.sunLight = new THREE.DirectionalLight(0xffcf87, 1.85);
     this.sunLight.position.set(-16, 22, 14);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.width = 2048;
-    this.sunLight.shadow.mapSize.height = 2048;
+    this.sunLight.shadow.mapSize.width = 1024;
+    this.sunLight.shadow.mapSize.height = 1024;
     this.sunLight.shadow.camera.near = 2;
     this.sunLight.shadow.camera.far = 65;
     const d = 21;
@@ -589,37 +628,36 @@ export class TempleWorld {
     courtyard.receiveShadow = true;
     this.group.add(courtyard);
 
-    // Đường lát đá xanh dẫn từ Cổng Tam Quan (z=25) thẳng tới Chánh Điện
+    // Đường lát đá xanh dẫn từ Cổng Tam Quan (z=25) thẳng tới Chánh Điện (dùng chung 1 Geometry)
+    const mainSlabGeo = new THREE.BoxGeometry(2.5, 0.03, 1.15);
     for (let i = 0; i < 16; i++) {
-      const slab = new THREE.Mesh(
-        new THREE.BoxGeometry(2.5, 0.03, 1.15),
-        this.stoneMat
-      );
+      const slab = new THREE.Mesh(mainSlabGeo, this.stoneMat);
       slab.position.set(0, 0.012, 24.4 - i * 1.75);
       slab.receiveShadow = true;
       this.group.add(slab);
     }
 
     // Hai nhánh lối đá mở sang Cánh Tây (lên Đường Leo Núi) và Cánh Đông (xuống Chợ Chay)
+    const sideSlabGeo = new THREE.BoxGeometry(1.3, 0.028, 1.7);
     for (let i = 0; i < 6; i++) {
-      const wSlab = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.028, 1.7), this.stoneMat);
+      const wSlab = new THREE.Mesh(sideSlabGeo, this.stoneMat);
       wSlab.position.set(-12.2 - i * 1.65, 0.011, -4.6);
       wSlab.receiveShadow = true;
       this.group.add(wSlab);
 
-      const eSlab = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.028, 1.7), this.stoneMat);
+      const eSlab = new THREE.Mesh(sideSlabGeo, this.stoneMat);
       eSlab.position.set(12.2 + i * 1.65, 0.011, 4.6);
       eSlab.receiveShadow = true;
       this.group.add(eSlab);
     }
 
-    // Tường vôi vàng bao quanh Đại Khuôn Viên Sân Chùa (48 x 44) sẵn sàng mở rộng thêm công trình!
+    // Tường vôi vàng bao quanh Đại Khuôn Viên Sân Chùa (48 x 44) nối khít trụ ngoài Cổng Tam Quan (±4.50)
     const wallSegments = [
       { x: 0, z: -16.2, w: 47.6, d: 0.5 },
       { x: -23.6, z: 5.3, w: 0.5, d: 43.2 },
       { x: 23.6, z: 5.3, w: 0.5, d: 43.2 },
-      { x: -13.7, z: 26.8, w: 20.0, d: 0.5 },
-      { x: 13.7, z: 26.8, w: 20.0, d: 0.5 }
+      { x: -14.1, z: 26.8, w: 19.2, d: 0.5 },
+      { x: 14.1, z: 26.8, w: 19.2, d: 0.5 }
     ];
 
     wallSegments.forEach((seg) => {
@@ -3266,31 +3304,90 @@ export class TempleWorld {
   }
 
   buildTamQuanGate() {
+    // === CỔNG TAM QUAN CHÍNH (RỘNG RÃI, KHÔNG XUNG ĐỘT MÁI, KHÔNG Z-FIGHTING, CÓ HOÀNH PHI "TỊNH TÂM TỰ") ===
     const gate = new THREE.Group();
     gate.position.set(0, 0, 26.8);
     this.group.add(gate);
 
-    const pillarXs = [-3.6, -1.65, 1.65, 3.6];
+    const plinthGeo = new THREE.BoxGeometry(0.72, 0.34, 0.72);
+    const mainPillarGeo = new THREE.BoxGeometry(0.5, 4.35, 0.5);
+    const sidePillarGeo = new THREE.BoxGeometry(0.48, 3.15, 0.48);
+    const pillarXs = [-4.25, -2.15, 2.15, 4.25];
+
     pillarXs.forEach((px, idx) => {
-      const h = idx === 1 || idx === 2 ? 4.1 : 3.1;
-      const p = new THREE.Mesh(
-        new THREE.BoxGeometry(0.52, h, 0.52),
-        this.wallCreamMat
-      );
-      p.position.set(px, h * 0.5, 0);
+      const isMain = idx === 1 || idx === 2;
+      const h = isMain ? 4.35 : 3.15;
+
+      const plinth = new THREE.Mesh(plinthGeo, this.stoneDarkMat);
+      plinth.position.set(px, 0.17, 0);
+      plinth.receiveShadow = true;
+
+      const p = new THREE.Mesh(isMain ? mainPillarGeo : sidePillarGeo, this.wallCreamMat);
+      p.position.set(px, h * 0.5 + 0.04, 0);
       p.castShadow = true;
-      gate.add(p);
-      this.circleColliders.push({ x: px, z: 26.8, r: 0.52 });
+      p.receiveShadow = true;
+
+      const cap = new THREE.Mesh(
+        new THREE.BoxGeometry(0.62, 0.16, 0.62),
+        this.woodDarkMat
+      );
+      cap.position.set(px, h + 0.06, 0);
+
+      gate.add(plinth, p, cap);
+      // Collider gọn chặt đúng chân cột (lối giữa rộng 4.3m đi qua cực thoáng không bao giờ kẹt!)
+      this.circleColliders.push({ x: px, z: 26.8, r: 0.42 });
     });
 
-    const mainRoof = this.createCurvedPagodaRoof(4.5, 2.1, 1.25, 0.78);
-    mainRoof.position.set(0, 4.05, 0);
+    // Xà ngang nối 2 trụ chính & 2 cổng phụ chống mái lơ lửng
+    const mainBeam = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.3, 0.42), this.woodDarkMat);
+    mainBeam.position.set(0, 4.28, 0);
+    gate.add(mainBeam);
+
+    const sideBeamGeo = new THREE.BoxGeometry(1.72, 0.24, 0.36);
+    [-3.2, 3.2].forEach((sx) => {
+      const sb = new THREE.Mesh(sideBeamGeo, this.woodDarkMat);
+      sb.position.set(sx, 3.12, 0);
+      gate.add(sb);
+    });
+
+    // Mái chính (y=4.44) & 2 mái phụ (x=±3.28, y=3.26) tách biệt hoàn toàn, tuyệt đối không đâm xuyên cột!
+    const mainRoof = this.createCurvedPagodaRoof(5.1, 2.2, 1.32, 0.8);
+    mainRoof.position.set(0, 4.44, 0);
     gate.add(mainRoof);
 
-    [-2.65, 2.65].forEach((sx) => {
-      const sideRoof = this.createCurvedPagodaRoof(2.35, 1.6, 0.9, 0.58);
-      sideRoof.position.set(sx, 3.05, 0);
+    [-3.28, 3.28].forEach((sx) => {
+      const sideRoof = this.createCurvedPagodaRoof(2.05, 1.62, 0.84, 0.5);
+      sideRoof.position.set(sx, 3.26, 0);
       gate.add(sideRoof);
+    });
+
+    // Hoành phi "TỊNH TÂM TỰ" sắc nét cả mặt trong & mặt ngoài cổng (tách hẳn khỏi xà ngang tránh z-fighting)
+    const gatePlaqueTex = createPlaqueTexture('TỊNH TÂM TỰ');
+    const gatePlaqueMat = new THREE.MeshStandardMaterial({
+      map: gatePlaqueTex,
+      roughness: 0.35
+    });
+    const plaqueGeo = new THREE.BoxGeometry(2.85, 0.72, 0.1);
+    const frontPlaque = new THREE.Mesh(plaqueGeo, gatePlaqueMat);
+    frontPlaque.position.set(0, 3.74, -0.28);
+    frontPlaque.rotation.y = Math.PI;
+    const outerPlaque = new THREE.Mesh(plaqueGeo, gatePlaqueMat);
+    outerPlaque.position.set(0, 3.74, 0.28);
+    gate.add(frontPlaque, outerPlaque);
+
+    // 3 bậc đá phát sáng ấm dẫn thẳng từ Cổng Tam Quan hòa vào trục đường lát đá sân chùa
+    const stepStoneGeo = new THREE.BoxGeometry(2.6, 0.036, 1.05);
+    const stepGlowMat = new THREE.MeshStandardMaterial({
+      color: 0xd6cfc2,
+      emissive: 0xd99b26,
+      emissiveIntensity: 0.18,
+      roughness: 0.72
+    });
+    [-1.4, 0, 1.4].forEach((sz) => {
+      const st = new THREE.Mesh(stepStoneGeo, stepGlowMat);
+      st.position.set(0, 0.018, sz);
+      st.receiveShadow = true;
+      gate.add(st);
     });
   }
 
@@ -3919,45 +4016,63 @@ export class TempleWorld {
     this.dragonGateUpgradeGroup.add(gateGlowLight);
   }
 
-  // === CỔNG DỊCH CHUYỂN KHU VỰC & BẢNG CHỈ DẪN TẠI SÂN CHÙA CHÍNH ===
+  // === CỔNG DỊCH CHUYỂN KHU VỰC & BẢNG CHỈ DẪN (RỘNG 3.3M, KHÔNG ĐÈ MÁI, CÓ BẬC ĐÁ PHÁT SÁNG) ===
   createZonePortalGate(title, subtitle, accentColor, ringHex) {
     const gate = new THREE.Group();
 
-    const pillarGeo = new THREE.CylinderGeometry(0.14, 0.17, 3.1, 12);
-    [-1.25, 1.25].forEach((px) => {
+    const plinthGeo = new THREE.BoxGeometry(0.46, 0.24, 0.46);
+    const pillarGeo = new THREE.CylinderGeometry(0.14, 0.17, 3.35, 12);
+    [-1.65, 1.65].forEach((px) => {
+      const plinth = new THREE.Mesh(plinthGeo, this.stoneDarkMat);
+      plinth.position.set(px, 0.12, 0);
+      plinth.receiveShadow = true;
       const p = new THREE.Mesh(pillarGeo, this.woodDarkMat);
-      p.position.set(px, 1.55, 0);
+      p.position.set(px, 1.78, 0);
       p.castShadow = true;
-      gate.add(p);
+      gate.add(plinth, p);
     });
 
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.24, 0.28), this.woodDarkMat);
-    beam.position.set(0, 3.02, 0);
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(3.85, 0.24, 0.3), this.woodDarkMat);
+    beam.position.set(0, 3.34, 0);
     gate.add(beam);
 
-    const roof = this.createCurvedPagodaRoof(3.6, 1.5, 0.9, 0.55);
-    roof.position.set(0, 3.1, 0);
+    const roof = this.createCurvedPagodaRoof(4.35, 1.65, 0.92, 0.55);
+    roof.position.set(0, 3.48, 0);
     gate.add(roof);
 
     const signTex = createZoneSignTexture(title, subtitle, accentColor);
     const sign = new THREE.Mesh(
-      new THREE.BoxGeometry(2.3, 0.78, 0.1),
+      new THREE.BoxGeometry(2.6, 0.82, 0.1),
       new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.35 })
     );
-    sign.position.set(0, 2.52, 0.14);
+    sign.position.set(0, 2.76, 0.22);
     gate.add(sign);
 
+    // Đá bước chân phát sáng dịu dẫn vào cổng chuyển khu vực
+    const pad = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.18, 1.28, 0.04, 24),
+      new THREE.MeshStandardMaterial({
+        color: 0xd9d2c5,
+        emissive: ringHex,
+        emissiveIntensity: 0.22,
+        roughness: 0.72
+      })
+    );
+    pad.position.set(0, 0.02, 0.65);
+    pad.receiveShadow = true;
+    gate.add(pad);
+
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.95, 1.22, 32),
+      new THREE.RingGeometry(1.02, 1.28, 32),
       new THREE.MeshBasicMaterial({
         color: ringHex,
         transparent: true,
-        opacity: 0.72,
+        opacity: 0.78,
         side: THREE.DoubleSide
       })
     );
     ring.rotation.x = -Math.PI / 2;
-    ring.position.set(0, 0.05, 0.65);
+    ring.position.set(0, 0.055, 0.65);
     gate.add(ring);
     this.portalRings.push(ring);
 
@@ -5111,14 +5226,14 @@ export class TempleWorld {
         b = TIME_PRESETS.dawn;
         t = (c - 0.666) / 0.334;
       }
-      targetTop = a.top.clone().lerp(b.top, t);
-      targetMid = a.mid.clone().lerp(b.mid, t);
-      targetHor = a.horizon.clone().lerp(b.horizon, t);
-      targetFog = a.fog.clone().lerp(b.fog, t);
-      targetSunCol = a.sunColor.clone().lerp(b.sunColor, t);
-      targetSunPos = a.sunPos.clone().lerp(b.sunPos, t);
-      targetHemiSky = a.hemiSky.clone().lerp(b.hemiSky, t);
-      targetHemiGnd = a.hemiGround.clone().lerp(b.hemiGround, t);
+      targetTop = this._tmpColorTop.copy(a.top).lerp(b.top, t);
+      targetMid = this._tmpColorMid.copy(a.mid).lerp(b.mid, t);
+      targetHor = this._tmpColorHor.copy(a.horizon).lerp(b.horizon, t);
+      targetFog = this._tmpColorFog.copy(a.fog).lerp(b.fog, t);
+      targetSunCol = this._tmpColorSun.copy(a.sunColor).lerp(b.sunColor, t);
+      targetSunPos = this._tmpVecSunPos.copy(a.sunPos).lerp(b.sunPos, t);
+      targetHemiSky = this._tmpColorHemiSky.copy(a.hemiSky).lerp(b.hemiSky, t);
+      targetHemiGnd = this._tmpColorHemiGnd.copy(a.hemiGround).lerp(b.hemiGround, t);
       targetSunInt = a.sunIntensity + (b.sunIntensity - a.sunIntensity) * t;
       targetHemiInt = a.hemiIntensity + (b.hemiIntensity - a.hemiIntensity) * t;
       targetFillInt = a.fillIntensity + (b.fillIntensity - a.fillIntensity) * t;
@@ -5191,9 +5306,9 @@ export class TempleWorld {
       this.nightFirefliesMat.opacity = Math.max(0, (nf - 0.3) / 0.7) * (0.72 + Math.sin(this.time * 3.6) * 0.25);
     }
 
-    // Đám mây 3D trôi nhẹ & đổi màu theo buổi (đã bỏ cột tia nắng để cảnh chùa trong trẻo sắc nét)
+    // Đám mây 3D trôi nhẹ & đổi màu theo buổi (tái sử dụng Color không tạo rác bộ nhớ)
     if (this.cloudMat) {
-      const cloudCol = nf > 0.55 ? new THREE.Color(0x566c96) : new THREE.Color(0xfff4e0);
+      const cloudCol = nf > 0.55 ? this._cloudNightCol : this._cloudDayCol;
       this.cloudMat.color.lerp(cloudCol, s);
     }
     this.cloudGroups.forEach((cg) => {
@@ -5444,33 +5559,42 @@ export class TempleWorld {
   update(dt) {
     this.time += dt;
     this.windTimeUniform.value = this.time;
-    if (this.pondWaterTex) {
-      this.pondWaterTex.offset.x = (this.time * 0.025) % 1;
-      this.pondWaterTex.offset.y = (this.time * 0.018) % 1;
-    }
-    if (this.cloudGateNimbus) {
-      this.cloudGateNimbus.position.y = 0.65 + Math.sin(this.time * 2.4) * 0.12;
-      this.cloudGateNimbus.rotation.y += dt * 0.75;
-    }
     this.updateDayNightCycle(dt);
 
-    // Tán cây Bồ Đề đung đưa nhẹ trong gió chiều
-    this.swayingTrees.forEach((tree, idx) => {
-      if (tree.userData.canopy) {
-        tree.userData.canopy.rotation.z = Math.sin(this.time * 1.1 + idx) * 0.025;
-        tree.userData.canopy.rotation.x = Math.cos(this.time * 0.85 + idx) * 0.02;
-      }
-    });
-
-    // Hoa sen dập dềnh nhẹ trên mặt nước
-    this.lotusFlowers.forEach((fl, idx) => {
-      fl.position.y = 0.09 + Math.sin(this.time * 1.8 + idx * 0.9) * 0.012;
-    });
-
-    // Hồi phục độ nảy quả Mõ
-    if (this.woodenFishMesh) {
-      this.woodenFishMesh.scale.lerp(new THREE.Vector3(1, 1, 1), Math.min(1, dt * 12));
+    // Bụi nắng lơ lửng chậm rãi (global skyGroup)
+    if (this.dustPoints) {
+      this.dustPoints.rotation.y = this.time * 0.03;
+      this.dustPoints.position.y = Math.sin(this.time * 0.6) * 0.15;
     }
+
+    // Zone Culling: Chỉ chạy animation Sân Chùa Chính khi đang ở khu vực 'courtyard'
+    if (this.activeZone === 'courtyard') {
+      if (this.pondWaterTex) {
+        this.pondWaterTex.offset.x = (this.time * 0.025) % 1;
+        this.pondWaterTex.offset.y = (this.time * 0.018) % 1;
+      }
+      if (this.cloudGateNimbus) {
+        this.cloudGateNimbus.position.y = 0.65 + Math.sin(this.time * 2.4) * 0.12;
+        this.cloudGateNimbus.rotation.y += dt * 0.75;
+      }
+
+      // Tán cây Bồ Đề đung đưa nhẹ trong gió chiều
+      this.swayingTrees.forEach((tree, idx) => {
+        if (tree.userData.canopy) {
+          tree.userData.canopy.rotation.z = Math.sin(this.time * 1.1 + idx) * 0.025;
+          tree.userData.canopy.rotation.x = Math.cos(this.time * 0.85 + idx) * 0.02;
+        }
+      });
+
+      // Hoa sen dập dềnh nhẹ trên mặt nước
+      this.lotusFlowers.forEach((fl, idx) => {
+        fl.position.y = 0.09 + Math.sin(this.time * 1.8 + idx * 0.9) * 0.012;
+      });
+
+      // Hồi phục độ nảy quả Mõ (tái sử dụng _unitVec3 không cấp phát Vector3 mới)
+      if (this.woodenFishMesh) {
+        this.woodenFishMesh.scale.lerp(this._unitVec3, Math.min(1, dt * 12));
+      }
 
     // Chuyển động Chày Kình & Đại Hồng Chung khi ngân vang
     if (this.bellSwingTimer > 0) {
@@ -5623,38 +5747,33 @@ export class TempleWorld {
       this.firefliesPoints.material.opacity = 0.65 + Math.sin(this.time * 3.2) * 0.28;
     }
 
-    // Đồng tu 3D cúi lạy / tụng kinh nhịp nhàng
-    this.fellowMonks.forEach((fm) => {
-      if (fm.mesh.visible && fm.mesh.userData.bodyWrap) {
-        const wave = Math.sin(this.time * 2.4 + fm.phase);
-        fm.mesh.userData.bodyWrap.rotation.x = Math.max(0, wave) * 0.16;
-        fm.mesh.userData.bodyWrap.position.y = 0.12 + Math.abs(wave) * 0.02;
+      // Đồng tu 3D cúi lạy / tụng kinh nhịp nhàng
+      this.fellowMonks.forEach((fm) => {
+        if (fm.mesh.visible && fm.mesh.userData.bodyWrap) {
+          const wave = Math.sin(this.time * 2.4 + fm.phase);
+          fm.mesh.userData.bodyWrap.rotation.x = Math.max(0, wave) * 0.16;
+          fm.mesh.userData.bodyWrap.position.y = 0.12 + Math.abs(wave) * 0.02;
+        }
+      });
+
+      // Vòng hào quang xoay & khói nhang bàn thờ Siêu Nhân Kinh Tế
+      if (this.econHaloGroup) {
+        this.econHaloGroup.rotation.z += dt * 0.45;
+        const hs = 1 + Math.sin(this.time * 2.4) * 0.04;
+        this.econHaloGroup.scale.setScalar(hs);
       }
-    });
-
-    // Bụi nắng lơ lửng chậm rãi
-    if (this.dustPoints) {
-      this.dustPoints.rotation.y = this.time * 0.03;
-      this.dustPoints.position.y = Math.sin(this.time * 0.6) * 0.15;
-    }
-
-    // Vòng hào quang xoay & khói nhang bàn thờ Siêu Nhân Kinh Tế
-    if (this.econHaloGroup) {
-      this.econHaloGroup.rotation.z += dt * 0.45;
-      const hs = 1 + Math.sin(this.time * 2.4) * 0.04;
-      this.econHaloGroup.scale.setScalar(hs);
-    }
-    if (this.roofHaloUpgradeGroup && this.roofHaloUpgradeGroup.visible) {
-      this.roofHaloUpgradeGroup.rotation.z -= dt * 0.38;
-    }
-    this.altarSmokeParticles.forEach((sp) => {
-      const cycle = (this.time * 0.62 + sp.offset) % 2.1;
-      const norm = cycle / 2.1;
-      sp.mesh.position.y = 1.18 + norm * 1.45;
-      sp.mesh.position.x = Math.sin(this.time * 2.2 + sp.offset * 2) * (0.04 + norm * 0.14);
-      sp.mesh.scale.setScalar(0.55 + norm * 1.65);
-      sp.mesh.material.opacity = Math.sin(norm * Math.PI) * 0.34;
-    });
+      if (this.roofHaloUpgradeGroup && this.roofHaloUpgradeGroup.visible) {
+        this.roofHaloUpgradeGroup.rotation.z -= dt * 0.38;
+      }
+      this.altarSmokeParticles.forEach((sp) => {
+        const cycle = (this.time * 0.62 + sp.offset) % 2.1;
+        const norm = cycle / 2.1;
+        sp.mesh.position.y = 1.18 + norm * 1.45;
+        sp.mesh.position.x = Math.sin(this.time * 2.2 + sp.offset * 2) * (0.04 + norm * 0.14);
+        sp.mesh.scale.setScalar(0.55 + norm * 1.65);
+        sp.mesh.material.opacity = Math.sin(norm * Math.PI) * 0.34;
+      });
+    } // end courtyard culling block
 
     // Vòng sóng cầu độ từ bàn thờ Siêu Nhân Kinh Tế
     for (let i = this.altarBlessingRings.length - 1; i >= 0; i--) {

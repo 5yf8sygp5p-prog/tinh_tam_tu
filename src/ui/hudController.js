@@ -341,6 +341,7 @@ export class UIManager {
     this.quizStreak = 0;
     this.selectedSeedId = HERB_SEEDS[0] ? HERB_SEEDS[0].id : null;
     this.gardenPrevStates = ['', '', '', ''];
+    this._uiCache = new Map();
 
     this.cacheElements();
     this.bindEvents();
@@ -1373,52 +1374,89 @@ export class UIManager {
     }
   }
 
+  setText(el, key, value) {
+    if (!el) return;
+    const str = String(value);
+    if (this._uiCache.get(key) === str) return;
+    this._uiCache.set(key, str);
+    el.textContent = str;
+  }
+
+  setWidth(el, key, value) {
+    if (!el) return;
+    if (this._uiCache.get(key) === value) return;
+    this._uiCache.set(key, value);
+    el.style.width = value;
+  }
+
+  setToggleClass(el, key, className, force) {
+    if (!el) return;
+    const boolVal = Boolean(force);
+    if (this._uiCache.get(key) === boolVal) return;
+    this._uiCache.set(key, boolVal);
+    el.classList.toggle(className, boolVal);
+  }
+
   renderLiveTimers() {
     if (this.gameState.feverTimer > 0) {
       const pct = Math.min(100, (this.gameState.feverTimer / 15) * 100);
-      this.feverLabelEl.textContent = '🔥 NHẤT TÂM x3 CÔNG ĐỨC!';
-      this.feverStatusEl.textContent = `${this.gameState.feverTimer.toFixed(1)}s`;
-      this.feverFillEl.style.width = `${pct}%`;
-      this.feverFillEl.classList.add('fever-active');
+      this.setText(this.feverLabelEl, 'feverLabel', '🔥 NHẤT TÂM x3 CÔNG ĐỨC!');
+      this.setText(this.feverStatusEl, 'feverStatus', `${this.gameState.feverTimer.toFixed(1)}s`);
+      this.setWidth(this.feverFillEl, 'feverWidth', `${pct.toFixed(1)}%`);
+      this.setToggleClass(this.feverFillEl, 'feverActive', 'fever-active', true);
     } else {
-      this.feverLabelEl.textContent = '🔥 Thanh Nhất Tâm (x3)';
-      this.feverStatusEl.textContent = `${Math.round(this.gameState.feverCharge)}%`;
-      this.feverFillEl.style.width = `${this.gameState.feverCharge}%`;
-      this.feverFillEl.classList.remove('fever-active');
+      this.setText(this.feverLabelEl, 'feverLabel', '🔥 Thanh Nhất Tâm (x3)');
+      this.setText(this.feverStatusEl, 'feverStatus', `${Math.round(this.gameState.feverCharge)}%`);
+      this.setWidth(this.feverFillEl, 'feverWidth', `${Math.round(this.gameState.feverCharge)}%`);
+      this.setToggleClass(this.feverFillEl, 'feverActive', 'fever-active', false);
     }
 
     const perTap = Math.round((2 + this.gameState.getFarmBonusPerAction()) * this.gameState.getTotalMultiplier());
-    this.chantGainHintEl.textContent = `+${perTap} Công Đức • Spam phím F`;
+    this.setText(this.chantGainHintEl, 'chantGainHint', `+${perTap} Công Đức • Spam phím F`);
 
-    this.challengeBannerEl.classList.toggle('hidden', !this.gameState.challengeActive);
+    this.setToggleClass(this.challengeBannerEl, 'challengeHidden', 'hidden', !this.gameState.challengeActive);
     if (this.gameState.challengeActive) {
-      this.challengeTimeEl.textContent = `${Math.max(0, this.gameState.challengeTimer).toFixed(1)}s`;
-      this.challengeScoreEl.textContent = `${Math.floor(this.gameState.challengeScore).toLocaleString('vi-VN')}`;
+      this.setText(this.challengeTimeEl, 'challengeTime', `${Math.max(0, this.gameState.challengeTimer).toFixed(1)}s`);
+      this.setText(
+        this.challengeScoreEl,
+        'challengeScore',
+        `${Math.floor(this.gameState.challengeScore).toLocaleString('vi-VN')}`
+      );
     }
 
     if (this.deadlineBannerEl) {
-      this.deadlineBannerEl.classList.toggle('hidden', !this.gameState.deadlineBurstActive);
+      this.setToggleClass(this.deadlineBannerEl, 'deadlineHidden', 'hidden', !this.gameState.deadlineBurstActive);
       if (this.gameState.deadlineBurstActive) {
-        this.deadlineTimeEl.textContent = `${Math.max(0, this.gameState.deadlineBurstTimer).toFixed(1)}s`;
-        this.deadlineHitsEl.textContent = `${this.gameState.deadlineBurstHits}`;
+        this.setText(
+          this.deadlineTimeEl,
+          'deadlineTime',
+          `${Math.max(0, this.gameState.deadlineBurstTimer).toFixed(1)}s`
+        );
+        this.setText(this.deadlineHitsEl, 'deadlineHits', `${this.gameState.deadlineBurstHits}`);
         const estBonus = Math.round((45 + this.gameState.deadlineBurstHits * 4) * this.gameState.getTotalMultiplier());
-        this.deadlineMeritEl.textContent = `+${estBonus}`;
+        this.setText(this.deadlineMeritEl, 'deadlineMerit', `+${estBonus}`);
       }
     }
 
-    // Hiển thị các Buff tạm thời đang kích hoạt từ Quẻ Xăm & Kiếp Nạn
+    // Hiển thị các Buff tạm thời đang kích hoạt từ Quẻ Xăm & Kiếp Nạn (chỉ ghi DOM khi danh sách hoặc giây thực sự đổi)
     if (this.activeBuffsBarEl) {
       const buffs = this.gameState.activeBuffs;
-      this.activeBuffsBarEl.classList.toggle('hidden', buffs.length === 0);
+      this.setToggleClass(this.activeBuffsBarEl, 'buffsHidden', 'hidden', buffs.length === 0);
       if (buffs.length > 0) {
-        this.activeBuffsBarEl.innerHTML = buffs
-          .map(
-            (b) =>
-              `<div class="buff-pill"><span>${b.icon} ${b.label}</span><strong>${Math.ceil(
-                b.remaining
-              )}s</strong></div>`
-          )
-          .join('');
+        const buffsKey = buffs.map((b) => `${b.id}:${Math.ceil(b.remaining)}`).join('|');
+        if (this._uiCache.get('buffsHtmlKey') !== buffsKey) {
+          this._uiCache.set('buffsHtmlKey', buffsKey);
+          this.activeBuffsBarEl.innerHTML = buffs
+            .map(
+              (b) =>
+                `<div class="buff-pill"><span>${b.icon} ${b.label}</span><strong>${Math.ceil(
+                  b.remaining
+                )}s</strong></div>`
+            )
+            .join('');
+        }
+      } else {
+        this._uiCache.set('buffsHtmlKey', '');
       }
     }
 
@@ -1446,17 +1484,21 @@ export class UIManager {
     const meritStr = `${Math.floor(this.gameState.merit).toLocaleString('vi-VN')}`;
     const xpStr = `${Math.floor(this.gameState.zenXp).toLocaleString('vi-VN')}`;
 
-    this.rankTitleEl.textContent = rank.title;
-    this.hudRankPosEl.textContent = `Hạng #${pos}`;
-    this.xpFillEl.style.width = `${rank.progressPct.toFixed(1)}%`;
-    this.xpTextEl.textContent = rank.nextTitle
-      ? `${Math.floor(this.gameState.zenXp)} / ${rank.nextMinXp}`
-      : `${Math.floor(this.gameState.zenXp)} (Viên Mãn)`;
-    this.hudMpsEl.textContent = `+${mps}`;
-    this.meritEl.textContent = meritStr;
+    this.setText(this.rankTitleEl, 'rankTitle', rank.title);
+    this.setText(this.hudRankPosEl, 'hudRankPos', `Hạng #${pos}`);
+    this.setWidth(this.xpFillEl, 'xpWidth', `${rank.progressPct.toFixed(1)}%`);
+    this.setText(
+      this.xpTextEl,
+      'xpText',
+      rank.nextTitle
+        ? `${Math.floor(this.gameState.zenXp)} / ${rank.nextMinXp}`
+        : `${Math.floor(this.gameState.zenXp)} (Viên Mãn)`
+    );
+    this.setText(this.hudMpsEl, 'hudMps', `+${mps}`);
+    this.setText(this.meritEl, 'merit', meritStr);
 
-    this.shopBadgeEl.classList.toggle('hidden', !this.gameState.canAffordAnyShopItem());
-    this.farmBadgeEl.classList.toggle('hidden', !this.gameState.canAffordAnyFarmUpgrade());
+    this.setToggleClass(this.shopBadgeEl, 'shopBadgeHidden', 'hidden', !this.gameState.canAffordAnyShopItem());
+    this.setToggleClass(this.farmBadgeEl, 'farmBadgeHidden', 'hidden', !this.gameState.canAffordAnyFarmUpgrade());
 
     if (this.shopBalanceEl && !this.shopModalEl.classList.contains('hidden')) {
       this.shopBalanceEl.textContent = `🪷 ${meritStr}`;
