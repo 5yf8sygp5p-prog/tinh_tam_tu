@@ -656,8 +656,8 @@ export class TempleWorld {
       { x: 0, z: -16.2, w: 47.6, d: 0.5 },
       { x: -23.6, z: 5.3, w: 0.5, d: 43.2 },
       { x: 23.6, z: 5.3, w: 0.5, d: 43.2 },
-      { x: -14.1, z: 26.8, w: 19.2, d: 0.5 },
-      { x: 14.1, z: 26.8, w: 19.2, d: 0.5 }
+      { x: -14.3, z: 26.8, w: 19.0, d: 0.5 },
+      { x: 14.3, z: 26.8, w: 19.0, d: 0.5 }
     ];
 
     wallSegments.forEach((seg) => {
@@ -3304,64 +3304,62 @@ export class TempleWorld {
   }
 
   buildTamQuanGate() {
-    // === CỔNG TAM QUAN CHÍNH (RỘNG RÃI, KHÔNG XUNG ĐỘT MÁI, KHÔNG Z-FIGHTING, CÓ HOÀNH PHI "TỊNH TÂM TỰ") ===
+    // === CỔNG TAM QUAN CHÍNH (KHỚP KHÍT TỪNG MILIMÉT: KHÔNG HỞ MÁI, KHÔNG ĐÂM CỘT, KHÔNG Z-FIGHTING) ===
     const gate = new THREE.Group();
     gate.position.set(0, 0, 26.8);
     this.group.add(gate);
 
     const plinthGeo = new THREE.BoxGeometry(0.72, 0.34, 0.72);
-    const mainPillarGeo = new THREE.BoxGeometry(0.5, 4.35, 0.5);
-    const sidePillarGeo = new THREE.BoxGeometry(0.48, 3.15, 0.48);
-    const pillarXs = [-4.25, -2.15, 2.15, 4.25];
+    const mainPillarGeo = new THREE.BoxGeometry(0.5, 4.1, 0.5);
+    const sidePillarGeo = new THREE.BoxGeometry(0.48, 2.92, 0.48);
+    const capGeo = new THREE.BoxGeometry(0.64, 0.14, 0.64);
+    const pillarXs = [-4.55, -2.15, 2.15, 4.55];
 
     pillarXs.forEach((px, idx) => {
       const isMain = idx === 1 || idx === 2;
-      const h = isMain ? 4.35 : 3.15;
+      const h = isMain ? 4.1 : 2.92;
 
       const plinth = new THREE.Mesh(plinthGeo, this.stoneDarkMat);
       plinth.position.set(px, 0.17, 0);
       plinth.receiveShadow = true;
 
       const p = new THREE.Mesh(isMain ? mainPillarGeo : sidePillarGeo, this.wallCreamMat);
-      p.position.set(px, h * 0.5 + 0.04, 0);
+      p.position.set(px, 0.34 + h * 0.5, 0);
       p.castShadow = true;
       p.receiveShadow = true;
 
-      const cap = new THREE.Mesh(
-        new THREE.BoxGeometry(0.62, 0.16, 0.62),
-        this.woodDarkMat
-      );
-      cap.position.set(px, h + 0.06, 0);
+      const cap = new THREE.Mesh(capGeo, this.woodDarkMat);
+      cap.position.set(px, 0.34 + h + 0.07, 0);
 
       gate.add(plinth, p, cap);
       // Collider gọn chặt đúng chân cột (lối giữa rộng 4.3m đi qua cực thoáng không bao giờ kẹt!)
       this.circleColliders.push({ x: px, z: 26.8, r: 0.42 });
     });
 
-    // Xà ngang nối 2 trụ chính & 2 cổng phụ chống mái lơ lửng
-    const mainBeam = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.3, 0.42), this.woodDarkMat);
-    mainBeam.position.set(0, 4.28, 0);
+    // Xà ngang đặt khít đỉnh cột (đỉnh mainBeam = 4.58, đỉnh sideBeam = 3.40) đỡ mái tuyệt đối không hở
+    const mainBeam = new THREE.Mesh(new THREE.BoxGeometry(4.92, 0.32, 0.46), this.woodDarkMat);
+    mainBeam.position.set(0, 4.42, 0);
     gate.add(mainBeam);
 
-    const sideBeamGeo = new THREE.BoxGeometry(1.72, 0.24, 0.36);
-    [-3.2, 3.2].forEach((sx) => {
+    const sideBeamGeo = new THREE.BoxGeometry(2.4, 0.26, 0.38);
+    [-3.35, 3.35].forEach((sx) => {
       const sb = new THREE.Mesh(sideBeamGeo, this.woodDarkMat);
-      sb.position.set(sx, 3.12, 0);
+      sb.position.set(sx, 3.27, 0);
       gate.add(sb);
     });
 
-    // Mái chính (y=4.44) & 2 mái phụ (x=±3.28, y=3.26) tách biệt hoàn toàn, tuyệt đối không đâm xuyên cột!
-    const mainRoof = this.createCurvedPagodaRoof(5.1, 2.2, 1.32, 0.8);
-    mainRoof.position.set(0, 4.44, 0);
+    // Mái chính (y=4.58) & 2 mái phụ (x=±3.52, y=3.40) đặt sát mặt xà ngang, tách hẳn cột chính (2.44 > 2.40)
+    const mainRoof = this.createCurvedPagodaRoof(5.4, 2.25, 1.35, 0.78);
+    mainRoof.position.set(0, 4.58, 0);
     gate.add(mainRoof);
 
-    [-3.28, 3.28].forEach((sx) => {
-      const sideRoof = this.createCurvedPagodaRoof(2.05, 1.62, 0.84, 0.5);
-      sideRoof.position.set(sx, 3.26, 0);
+    [-3.52, 3.52].forEach((sx) => {
+      const sideRoof = this.createCurvedPagodaRoof(2.16, 1.68, 0.86, 0.48);
+      sideRoof.position.set(sx, 3.4, 0);
       gate.add(sideRoof);
     });
 
-    // Hoành phi "TỊNH TÂM TỰ" sắc nét cả mặt trong & mặt ngoài cổng (tách hẳn khỏi xà ngang tránh z-fighting)
+    // Hoành phi "TỊNH TÂM TỰ" hai mặt kèm 2 thanh treo nối lên xà ngang (không lơ lửng, không z-fighting)
     const gatePlaqueTex = createPlaqueTexture('TỊNH TÂM TỰ');
     const gatePlaqueMat = new THREE.MeshStandardMaterial({
       map: gatePlaqueTex,
@@ -3369,11 +3367,18 @@ export class TempleWorld {
     });
     const plaqueGeo = new THREE.BoxGeometry(2.85, 0.72, 0.1);
     const frontPlaque = new THREE.Mesh(plaqueGeo, gatePlaqueMat);
-    frontPlaque.position.set(0, 3.74, -0.28);
+    frontPlaque.position.set(0, 3.86, -0.29);
     frontPlaque.rotation.y = Math.PI;
     const outerPlaque = new THREE.Mesh(plaqueGeo, gatePlaqueMat);
-    outerPlaque.position.set(0, 3.74, 0.28);
+    outerPlaque.position.set(0, 3.86, 0.29);
     gate.add(frontPlaque, outerPlaque);
+
+    const hangerGeo = new THREE.BoxGeometry(0.1, 0.36, 0.56);
+    [-1.05, 1.05].forEach((hx) => {
+      const hanger = new THREE.Mesh(hangerGeo, this.woodDarkMat);
+      hanger.position.set(hx, 4.24, 0);
+      gate.add(hanger);
+    });
 
     // 3 bậc đá phát sáng ấm dẫn thẳng từ Cổng Tam Quan hòa vào trục đường lát đá sân chùa
     const stepStoneGeo = new THREE.BoxGeometry(2.6, 0.036, 1.05);
@@ -3903,12 +3908,12 @@ export class TempleWorld {
       metalness: 0.85
     });
 
-    // 4 Trụ lớn sơn son thếp vàng chừa rộng lối thần đạo trung tâm (khoảng thông thủy 4.5m ở giữa!)
+    // 4 Trụ lớn sơn son thếp vàng chừa rộng lối thần đạo trung tâm (khớp khít xà ngang & mái, không đâm xuyên mái!)
     const gatePillars = [
-      { x: -4.2, h: 3.45 },
-      { x: -2.45, h: 4.65 },
-      { x: 2.45, h: 4.65 },
-      { x: 4.2, h: 3.45 }
+      { x: -4.45, h: 2.96 },
+      { x: -2.45, h: 4.06 },
+      { x: 2.45, h: 4.06 },
+      { x: 4.45, h: 2.96 }
     ];
     gatePillars.forEach((gp) => {
       const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.44, 0.34, 8), this.stoneDarkMat);
@@ -3920,37 +3925,37 @@ export class TempleWorld {
       lotusRing.position.set(gp.x, 0.36, 0);
 
       const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.24, gp.h, 14), gateCrimsonMat);
-      pillar.position.set(gp.x, gp.h * 0.5 + 0.2, 0);
+      pillar.position.set(gp.x, 0.34 + gp.h * 0.5, 0);
       pillar.castShadow = true;
 
-      const topBand = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.18, 14), gateBrightGoldMat);
-      topBand.position.set(gp.x, gp.h - 0.18, 0);
+      const topBand = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.16, 14), gateBrightGoldMat);
+      topBand.position.set(gp.x, 0.34 + gp.h - 0.08, 0);
 
       this.dragonGateUpgradeGroup.add(ped, lotusRing, pillar, topBand);
     });
 
-    // Xà ngang đại tự sơn son thếp vàng nối 2 trụ chính & 2 cánh bên
-    const mainArchBeam = new THREE.Mesh(new THREE.BoxGeometry(5.55, 0.34, 0.42), gateCrimsonMat);
-    mainArchBeam.position.set(0, 4.15, 0);
-    const upperGoldBeam = new THREE.Mesh(new THREE.BoxGeometry(5.75, 0.12, 0.48), gateBrightGoldMat);
-    upperGoldBeam.position.set(0, 4.38, 0);
+    // Xà ngang đại tự sơn son thếp vàng khớp khít đỉnh cột chính (top = 4.54) & cánh bên (top = 3.30)
+    const mainArchBeam = new THREE.Mesh(new THREE.BoxGeometry(5.55, 0.32, 0.44), gateCrimsonMat);
+    mainArchBeam.position.set(0, 4.24, 0);
+    const upperGoldBeam = new THREE.Mesh(new THREE.BoxGeometry(5.75, 0.14, 0.5), gateBrightGoldMat);
+    upperGoldBeam.position.set(0, 4.47, 0);
     this.dragonGateUpgradeGroup.add(mainArchBeam, upperGoldBeam);
 
-    [-3.32, 3.32].forEach((sx) => {
-      const wingBeam = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.24, 0.34), gateCrimsonMat);
-      wingBeam.position.set(sx, 3.18, 0);
-      const wingRoof = this.createCurvedPagodaRoof(2.55, 1.75, 0.96, 0.64);
-      wingRoof.position.set(sx, 3.48, 0);
+    [-3.45, 3.45].forEach((sx, idx) => {
+      const wingBeam = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.26, 0.36), gateCrimsonMat);
+      wingBeam.position.set(sx, 3.17, 0);
+      const wingRoof = this.createCurvedPagodaRoof(2.22, 1.75, 0.92, 0.54);
+      wingRoof.position.set(idx === 0 ? -3.66 : 3.66, 3.3, 0);
       this.dragonGateUpgradeGroup.add(wingBeam, wingRoof);
     });
 
-    // Mái lầu Vũ Môn 2 tầng cong vút thếp vàng rực rỡ
-    const centerLowerRoof = this.createCurvedPagodaRoof(6.1, 2.35, 1.28, 0.92);
-    centerLowerRoof.position.set(0, 4.58, 0);
-    const centerUpperNeck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.46, 1.25), gateCrimsonMat);
-    centerUpperNeck.position.set(0, 5.52, 0);
-    const centerUpperRoof = this.createCurvedPagodaRoof(4.35, 1.95, 1.08, 0.78);
-    centerUpperRoof.position.set(0, 5.75, 0);
+    // Mái lầu Vũ Môn 2 tầng đặt sát mặt xà ngang (không hở khe, không đâm xuyên cột)
+    const centerLowerRoof = this.createCurvedPagodaRoof(6.1, 2.35, 1.28, 0.85);
+    centerLowerRoof.position.set(0, 4.54, 0);
+    const centerUpperNeck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.56, 1.25), gateCrimsonMat);
+    centerUpperNeck.position.set(0, 5.45, 0);
+    const centerUpperRoof = this.createCurvedPagodaRoof(4.35, 1.95, 1.08, 0.74);
+    centerUpperRoof.position.set(0, 5.73, 0);
     this.dragonGateUpgradeGroup.add(centerLowerRoof, centerUpperNeck, centerUpperRoof);
 
     // Hoành phi "VŨ MÔN HÓA RỒNG" gắn cả mặt Nam (+Z) và mặt Bắc (-Z)
@@ -4021,23 +4026,23 @@ export class TempleWorld {
     const gate = new THREE.Group();
 
     const plinthGeo = new THREE.BoxGeometry(0.46, 0.24, 0.46);
-    const pillarGeo = new THREE.CylinderGeometry(0.14, 0.17, 3.35, 12);
+    const pillarGeo = new THREE.CylinderGeometry(0.14, 0.17, 3.06, 12);
     [-1.65, 1.65].forEach((px) => {
       const plinth = new THREE.Mesh(plinthGeo, this.stoneDarkMat);
       plinth.position.set(px, 0.12, 0);
       plinth.receiveShadow = true;
       const p = new THREE.Mesh(pillarGeo, this.woodDarkMat);
-      p.position.set(px, 1.78, 0);
+      p.position.set(px, 0.24 + 1.53, 0);
       p.castShadow = true;
       gate.add(plinth, p);
     });
 
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(3.85, 0.24, 0.3), this.woodDarkMat);
-    beam.position.set(0, 3.34, 0);
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(3.85, 0.24, 0.34), this.woodDarkMat);
+    beam.position.set(0, 3.3, 0);
     gate.add(beam);
 
     const roof = this.createCurvedPagodaRoof(4.35, 1.65, 0.92, 0.55);
-    roof.position.set(0, 3.48, 0);
+    roof.position.set(0, 3.42, 0);
     gate.add(roof);
 
     const signTex = createZoneSignTexture(title, subtitle, accentColor);
@@ -4045,8 +4050,15 @@ export class TempleWorld {
       new THREE.BoxGeometry(2.6, 0.82, 0.1),
       new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.35 })
     );
-    sign.position.set(0, 2.76, 0.22);
+    sign.position.set(0, 2.74, 0.2);
     gate.add(sign);
+
+    const signHangerGeo = new THREE.BoxGeometry(0.08, 0.32, 0.24);
+    [-0.95, 0.95].forEach((hx) => {
+      const sh = new THREE.Mesh(signHangerGeo, this.woodDarkMat);
+      sh.position.set(hx, 3.12, 0.12);
+      gate.add(sh);
+    });
 
     // Đá bước chân phát sáng dịu dẫn vào cổng chuyển khu vực
     const pad = new THREE.Mesh(

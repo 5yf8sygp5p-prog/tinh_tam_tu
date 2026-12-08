@@ -1113,172 +1113,1207 @@ export function createDailyQuests() {
   ];
 }
 
-// === THƯ VIỆN KINH TẾ: 15 CÂU HỎI QUIZ KINH TẾ HỌC ===
+// === DATA MINING THEORY DRILL: 100 ENGLISH QUESTIONS ===
 export const ECON_QUIZ_QUESTIONS = [
   {
-    q: 'Trong Kinh tế Vi mô, "Chi phí cơ hội" (Opportunity Cost) của việc thức khuya lướt TikTok thay vì đi ngủ sớm là gì?',
-    options: [
-      'Tiền điện sạc điện thoại trong đêm',
-      'Giá trị của phương án tốt nhất bị bỏ lỡ (giấc ngủ & sự tỉnh táo hôm sau)',
-      'Tổng số tiền đã chi cho gói cước 4G tháng này',
-      'Không có chi phí gì vì xem TikTok miễn phí'
+    "topic": "kNN",
+    "q": "kNN is often called a 'lazy learner'. Why?",
+    "options": [
+      "It stores the training data and does the work only when a prediction is needed",
+      "It always predicts the majority class",
+      "It needs very few training observations",
+      "It never uses the training labels"
     ],
-    answer: 1,
-    explain: 'Chi phí cơ hội là giá trị của lựa chọn thay thế tốt nhất mà bạn phải từ bỏ khi đưa ra quyết định.'
+    "answer": 0,
+    "explain": "fit() only stores the data; distances are computed at prediction time, so prediction is slow on big data."
   },
   {
-    q: 'Theo quy luật Lợi ích cận biên giảm dần (Diminishing Marginal Utility), điều gì xảy ra khi bạn uống ly trà sữa thứ 5 liên tiếp trong một buổi tối?',
-    options: [
-      'Tổng lợi ích chắc chắn tăng gấp 5 lần',
-      'Lợi ích tăng thêm từ mỗi ly trà sữa sau nhỏ hơn ly trước đó',
-      'Giá trà sữa trên thị trường tự động giảm một nửa',
-      'Đường cầu trà sữa của cả thị trường dịch sang phải'
+    "topic": "kNN",
+    "q": "How does kNN classify a new observation?",
+    "options": [
+      "By the nearest cluster centroid",
+      "By the class with the highest prior probability",
+      "By fitting a regression line through the k points",
+      "By the majority class among its k closest training points"
     ],
-    answer: 1,
-    explain: 'Khi tiêu dùng thêm từng đơn vị hàng hóa trong thời gian ngắn, mức độ thỏa mãn tăng thêm (MU) sẽ giảm dần.'
+    "answer": 3,
+    "explain": "Find the k nearest neighbours (usually Euclidean distance) and vote."
   },
   {
-    q: 'Trong cạnh tranh hoàn hảo, doanh nghiệp tối đa hóa lợi nhuận tại mức sản lượng thỏa mãn điều kiện nào?',
-    options: [
-      'Tổng doanh thu bằng Tổng chi phí (TR = TC)',
-      'Chi phí cố định bằng Chi phí biến đổi (FC = VC)',
-      'Doanh thu cận biên bằng Chi phí cận biên (MR = MC = P)',
-      'Giá bán luôn lớn hơn chi phí cận biên (P > MC)'
+    "topic": "kNN",
+    "q": "What is the main risk of k = 1?",
+    "options": [
+      "All points get the same class",
+      "Underfitting: the boundary is too smooth",
+      "The model cannot make predictions",
+      "Overfitting: the prediction follows a single, possibly noisy, neighbour"
     ],
-    answer: 2,
-    explain: 'Tại MR = MC (và P = MR trong cạnh tranh hoàn hảo), doanh nghiệp không thể tăng thêm lợi nhuận bằng cách thay đổi sản lượng.'
+    "answer": 3,
+    "explain": "Small k = high variance. Very large k = high bias: the largest class dominates."
   },
   {
-    q: 'Trong Kinh tế Vĩ mô, khi Ngân hàng Trung ương tăng cung tiền (chính sách tiền tệ mở rộng), đường nào trong mô hình IS-LM dịch chuyển sang phải?',
-    options: [
-      'Đường IS dịch chuyển sang phải',
-      'Đường LM dịch chuyển sang phải',
-      'Cả hai đường IS và LM đều dịch chuyển sang trái',
-      'Không đường nào dịch chuyển, chỉ trượt dọc trên đường IS'
+    "topic": "kNN",
+    "q": "What happens when k equals the number of training points?",
+    "options": [
+      "Distances are no longer needed but accuracy improves",
+      "Every new point is assigned the majority class of the whole training set",
+      "The model becomes perfect on test data",
+      "kNN becomes identical to Naïve Bayes"
     ],
-    answer: 1,
-    explain: 'Chính sách tiền tệ tác động trực tiếp đến thị trường tiền tệ nên làm dịch chuyển đường LM (tăng cung tiền → LM dịch phải, lãi suất giảm).'
+    "answer": 1,
+    "explain": "All points vote, so local information is lost: extreme underfitting."
   },
   {
-    q: 'Chỉ số GDP danh nghĩa (Nominal GDP) khác GDP thực tế (Real GDP) ở điểm cốt lõi nào?',
-    options: [
-      'GDP thực tế chỉ tính khu vực nông nghiệp',
-      'GDP danh nghĩa tính theo giá hiện hành, còn GDP thực tế đã loại trừ yếu tố lạm phát (giá năm gốc)',
-      'GDP thực tế luôn lớn hơn GDP danh nghĩa ở mọi năm',
-      'GDP danh nghĩa không bao gồm chi tiêu Chính phủ'
+    "topic": "kNN",
+    "q": "Why is an odd k often recommended in binary classification?",
+    "options": [
+      "It guarantees the best accuracy",
+      "It removes the need for scaling",
+      "It avoids ties in the vote",
+      "It makes the algorithm faster"
     ],
-    answer: 1,
-    explain: 'Real GDP cố định mức giá theo năm cơ sở để phản ánh đúng sự thay đổi về sản lượng thực, không bị nhiễu bởi lạm phát.'
+    "answer": 2,
+    "explain": "With two classes and odd k, one class always has the majority."
   },
   {
-    q: 'Trong mô hình hồi quy OLS (Kinh tế lượng), hiện tượng "Đa cộng tuyến" (Multicollinearity) xảy ra khi nào?',
-    options: [
-      'Sai số ngẫu nhiên có phương sai không đổi',
-      'Các biến độc lập (X) có mối tương quan tuyến tính rất cao với nhau',
-      'Biến phụ thuộc (Y) nhận toàn giá trị dương',
-      'Cỡ mẫu quá lớn khiến phần mềm Stata chạy chậm'
+    "topic": "kNN",
+    "q": "Which is the best way to choose k?",
+    "options": [
+      "Always use k = 5",
+      "Use k equal to the number of features",
+      "Cross-validation: try several k and keep the one with the best validation score",
+      "Choose the k with the highest training accuracy"
     ],
-    answer: 1,
-    explain: 'Đa cộng tuyến xảy ra khi các biến giải thích tương quan mạnh với nhau (VIF cao), làm sai số chuẩn lớn và khó tách bạch tác động riêng lẻ.'
+    "answer": 2,
+    "explain": "Training accuracy is optimistic (k = 1 gives 100%); choose k on validation data."
   },
   {
-    q: 'Khi kiểm định giả thuyết trong Kinh tế lượng với mức ý nghĩa α = 5%, nếu p-value = 0.012 thì kết luận đúng là gì?',
-    options: [
-      'Chấp nhận giả thuyết H0 vì p-value quá nhỏ',
-      'Bác bỏ giả thuyết H0 — hệ số có ý nghĩa thống kê ở mức 5%',
-      'Mô hình chắc chắn có R² = 99%',
-      'Cần xóa toàn bộ dữ liệu và khảo sát lại từ đầu'
+    "topic": "kNN",
+    "q": "Features: GDP per capita (USD, thousands) and inflation (%). Without scaling, kNN distances are…",
+    "options": [
+      "equally influenced by both",
+      "dominated by inflation",
+      "dominated by GDP per capita",
+      "unaffected because kNN rescales automatically"
     ],
-    answer: 1,
-    explain: 'Vì p-value = 0.012 < α = 0.05, ta đủ bằng chứng thống kê để bác bỏ H0.'
+    "answer": 2,
+    "explain": "Differences of hundreds of USD dwarf differences of a few percentage points. Standardise first."
   },
   {
-    q: 'Trong hồi quy OLS, kiểm định White hoặc Breusch-Pagan thường dùng để phát hiện khuyết tật nào của mô hình?',
-    options: [
-      'Phương sai sai số thay đổi (Heteroskedasticity)',
-      'Thiếu biến phụ thuộc trong dữ liệu bảng',
-      'Lạm phát chi phí đẩy trong dài hạn',
-      'Sai lệch bảng cân đối kế toán'
+    "topic": "kNN",
+    "q": "What does weights='distance' do in KNeighborsClassifier?",
+    "options": [
+      "It changes the distance from Euclidean to Manhattan",
+      "It weights classes by their size",
+      "It ignores neighbours that are too far",
+      "Closer neighbours get a larger vote (weight 1/d)"
     ],
-    answer: 0,
-    explain: 'Kiểm định White và Breusch-Pagan kiểm tra xem phương sai sai số có thay đổi theo các biến giải thích hay không; có thể khắc phục bằng Robust Standard Errors.'
+    "answer": 3,
+    "explain": "A very close neighbour can then outvote several distant ones."
   },
   {
-    q: 'Trong Tài chính Doanh nghiệp, một dự án đầu tư độc lập nên được chấp nhận theo tiêu chuẩn NPV khi nào?',
-    options: [
-      'NPV < 0 vì chi phí ban đầu nhỏ',
-      'NPV > 0 (giá trị hiện tại dòng tiền thu lớn hơn chi phí đầu tư)',
-      'Thời gian hoàn vốn lớn hơn 10 năm',
-      'Lãi suất chiết khấu WACC bằng 0%'
+    "topic": "kNN",
+    "q": "Why should a categorical variable like Region (North/Central/South) be one-hot encoded for kNN instead of coded 1/2/3?",
+    "options": [
+      "1/2/3 codes cause missing values",
+      "Codes 1/2/3 create a false order and false distances between regions",
+      "One-hot encoding reduces the number of columns",
+      "kNN cannot read numbers"
     ],
-    answer: 1,
-    explain: 'NPV > 0 cho thấy dự án tạo ra giá trị gia tăng ròng cho doanh nghiệp sau khi đã bù đắp chi phí sử dụng vốn (WACC).'
+    "answer": 1,
+    "explain": "With 1/2/3, North–South would be 'twice as far' as North–Central, which has no meaning."
   },
   {
-    q: 'Mối quan hệ giữa tỷ suất sinh lời nội bộ (IRR) và chi phí vốn (WACC) của một dự án thông thường có NPV > 0 là gì?',
-    options: [
-      'IRR < WACC',
-      'IRR = 0',
-      'IRR > WACC',
-      'IRR luôn bằng đúng lạm phát'
+    "topic": "kNN",
+    "q": "What is 'data leakage' when scaling for kNN?",
+    "options": [
+      "Using more than two features",
+      "Scaling only the training set and not the test set",
+      "Using StandardScaler instead of MinMaxScaler",
+      "Fitting the scaler on all the data, including the test set"
     ],
-    answer: 2,
-    explain: 'IRR là mức lãi suất chiết khấu làm NPV = 0. Với dòng tiền thông thường, dự án có NPV > 0 khi và chỉ khi IRR > WACC.'
+    "answer": 3,
+    "explain": "Fit the scaler on the training data only, then transform the test data with those parameters."
   },
   {
-    q: 'Phương trình Kế toán cơ bản trên Bảng Cân Đối Kế Toán (Balance Sheet) luôn phải cân bằng như thế nào?',
-    options: [
-      'Tài sản = Doanh thu + Chi phí',
-      'Tài sản = Nợ phải trả + Vốn chủ sở hữu',
-      'Tiền mặt = Lợi nhuận sau thuế - Cổ tức',
-      'Vốn chủ sở hữu = Tài sản + Nợ phải trả'
+    "topic": "kNN",
+    "q": "kNN can also be used to predict a numeric target such as GDP growth. How?",
+    "options": [
+      "By averaging the target values of the k nearest neighbours",
+      "By computing a centroid for each class",
+      "By voting on the most frequent value",
+      "It cannot: kNN is only for classification"
     ],
-    answer: 1,
-    explain: 'Tổng Tài sản luôn bằng Tổng Nguồn vốn (Nợ phải trả + Vốn chủ sở hữu) tại mọi thời điểm lập báo cáo.'
+    "answer": 0,
+    "explain": "KNeighborsRegressor averages (or distance-weights) the neighbours' values."
   },
   {
-    q: 'Trong Kế toán & Quản trị, "Chi phí chìm" (Sunk Cost) nên được xử lý ra sao khi ra quyết định cho tương lai?',
-    options: [
-      'Bỏ qua chi phí chìm vì nó đã phát sinh và không thể thu hồi dù chọn phương án nào',
-      'Luôn cố đầu tư thêm tiền bằng mọi giá để gỡ lại chi phí chìm',
-      'Ghi nhận chi phí chìm thành Tài sản dài hạn trên Bảng Cân Đối',
-      'Nhân đôi chi phí chìm để tính giá bán sản phẩm'
+    "topic": "kNN",
+    "q": "Why does kNN perform worse when there are many irrelevant features?",
+    "options": [
+      "kNN cannot store many columns",
+      "Irrelevant features add noise to the distances (curse of dimensionality)",
+      "Many features always cause ties",
+      "Irrelevant features change the labels"
     ],
-    answer: 0,
-    explain: 'Quyết định kinh tế hợp lý chỉ dựa trên chi phí và lợi ích cận biên trong tương lai, không để chi phí chìm chi phối.'
+    "answer": 1,
+    "explain": "Distances become less meaningful in high dimensions; select or reduce features."
   },
   {
-    q: 'Trong Lý thuyết Trò chơi (Game Theory), "Cân bằng Nash" (Nash Equilibrium) là trạng thái mà tại đó:',
-    options: [
-      'Tất cả người chơi đều chia đôi tiền thưởng bằng nhau',
-      'Không người chơi nào có thể cải thiện kết quả của mình bằng cách đơn phương thay đổi chiến lược',
-      'Người chơi đi sau luôn chắc chắn thắng tuyệt đối',
-      'Chỉ có duy nhất một người chơi tham gia thị trường'
+    "topic": "Naïve Bayes",
+    "q": "Bayes' rule used by Naïve Bayes states that P(y | x) is proportional to…",
+    "options": [
+      "P(y) × P(x | y)",
+      "P(y | x) × P(x)",
+      "P(x | y) / P(y)",
+      "P(x) × P(y)"
     ],
-    answer: 1,
-    explain: 'Tại Cân bằng Nash, chiến lược của mỗi người chơi là phản ứng tốt nhất trước chiến lược của những người còn lại.'
+    "answer": 0,
+    "explain": "Posterior ∝ prior × likelihood; dividing by the sum over classes gives a probability."
   },
   {
-    q: 'Trong trò chơi "Thế lưỡng nan của tù nhân" (Prisoner’s Dilemma) chơi một lần, kết cục Cân bằng Nash thường dẫn đến điều gì?',
-    options: [
-      'Cả hai cùng hợp tác tuyệt đối để đạt phúc lợi xã hội cao nhất',
-      'Cả hai đều có động cơ phản bội, dẫn đến kết quả kém tối ưu hơn so với cùng hợp tác',
-      'Trò chơi không có bất kỳ chiến lược trội nào',
-      'Cả hai đều được thả tự do ngay lập tức'
+    "topic": "Naïve Bayes",
+    "q": "Why is Naïve Bayes called 'naïve'?",
+    "options": [
+      "It only works with two classes",
+      "It assumes all features are normally distributed",
+      "It assumes features are conditionally independent given the class",
+      "It ignores class priors"
     ],
-    answer: 1,
-    explain: 'Mỗi cá nhân theo đuổi lợi ích riêng (chiến lược trội là phản bội) tạo ra Cân bằng Nash nhưng không đạt tối ưu Pareto.'
+    "answer": 2,
+    "explain": "P(x | y) is computed as a product of P(xᵢ | y), as if features were independent within each class."
   },
   {
-    q: 'Nếu độ co giãn của cầu theo giá |Ed| = 2.5 (cầu co giãn nhiều), doanh nghiệp muốn TĂNG tổng doanh thu thì nên làm gì?',
-    options: [
-      'Tăng giá bán lên thật cao',
-      'Giảm giá bán vì lượng cầu sẽ tăng mạnh hơn tỷ lệ giảm giá',
-      'Giữ nguyên giá và ngừng sản xuất',
-      'Tăng chi phí cố định để đẩy đường cung sang trái'
+    "topic": "Naïve Bayes",
+    "q": "How is the prior P(y) usually estimated?",
+    "options": [
+      "By the share of training observations in each class",
+      "By cross-validation",
+      "By the mean of each feature",
+      "As 1 divided by the number of classes, always"
     ],
-    answer: 1,
-    explain: 'Khi |Ed| > 1, giảm giá 1% sẽ làm sản lượng cầu tăng hơn 1% (ở đây là 2.5%), nhờ đó Tổng doanh thu (P × Q) tăng lên.'
+    "answer": 0,
+    "explain": "E.g. 4 poor households out of 10 → P(Poor) = 0.4 (it can also be set from official statistics)."
+  },
+  {
+    "topic": "Naïve Bayes",
+    "q": "Which Naïve Bayes variant fits continuous features such as income?",
+    "options": [
+      "CategoricalNB",
+      "MultinomialNB",
+      "BernoulliNB",
+      "GaussianNB"
+    ],
+    "answer": 3,
+    "explain": "GaussianNB uses a normal density per feature and class (mean and variance)."
+  },
+  {
+    "topic": "Naïve Bayes",
+    "q": "Which variant fits word counts in policy documents?",
+    "options": [
+      "KNeighborsClassifier",
+      "MultinomialNB",
+      "GaussianNB",
+      "BernoulliNB"
+    ],
+    "answer": 1,
+    "explain": "MultinomialNB models counts (term frequencies)."
+  },
+  {
+    "topic": "Naïve Bayes",
+    "q": "Which variant fits yes/no features (has a bank account, owns land)?",
+    "options": [
+      "MultinomialNB",
+      "Linear regression",
+      "BernoulliNB",
+      "GaussianNB"
+    ],
+    "answer": 2,
+    "explain": "BernoulliNB models binary 0/1 features; CategoricalNB handles more than two categories."
+  },
+  {
+    "topic": "Naïve Bayes",
+    "q": "Score(Poor) = 0.06 and Score(Not poor) = 0.02. What is P(Poor | x)?",
+    "options": [
+      "0.03",
+      "0.06",
+      "0.25",
+      "0.75"
+    ],
+    "answer": 3,
+    "explain": "0.06 / (0.06 + 0.02) = 0.75."
+  },
+  {
+    "topic": "Naïve Bayes",
+    "q": "What does predict_proba return for a Naïve Bayes model?",
+    "options": [
+      "The likelihood of each feature",
+      "The posterior probability of each class",
+      "The predicted class labels",
+      "The priors only"
+    ],
+    "answer": 1,
+    "explain": "One column per class, in the order of model.classes_."
+  },
+  {
+    "topic": "Naïve Bayes",
+    "q": "Including both 'income' and 'income in USD' (the same information) in Naïve Bayes will…",
+    "options": [
+      "cause an error",
+      "have no effect",
+      "double-count the evidence and make probabilities over-confident",
+      "improve accuracy a lot"
+    ],
+    "answer": 2,
+    "explain": "Strongly correlated features violate the independence assumption."
+  },
+  {
+    "topic": "Naïve Bayes",
+    "q": "Which is a strength of Naïve Bayes?",
+    "options": [
+      "Never needs any assumption",
+      "Captures every interaction between features",
+      "Always gives well-calibrated probabilities",
+      "Fast and works reasonably with small training sets"
+    ],
+    "answer": 3,
+    "explain": "Few parameters to estimate; a good baseline, though probabilities can be extreme."
+  },
+  {
+    "topic": "Naïve Bayes",
+    "q": "GaussianNB estimates, for each class and feature,…",
+    "options": [
+      "a median and an IQR",
+      "a centroid and a radius",
+      "a mean and a variance",
+      "support and confidence"
+    ],
+    "answer": 2,
+    "explain": "Stored in theta_ (means) and var_ (variances)."
+  },
+  {
+    "topic": "Naïve Bayes",
+    "q": "Does Naïve Bayes need feature scaling?",
+    "options": [
+      "Only for categorical features",
+      "Yes: always standardise",
+      "No: it does not use distances",
+      "Only min-max scaling works"
+    ],
+    "answer": 2,
+    "explain": "Probabilities are computed per feature, so units do not matter (unlike kNN or K-means)."
+  },
+  {
+    "topic": "NB + Laplace",
+    "q": "What is the zero-frequency problem in Naïve Bayes?",
+    "options": [
+      "Features with value 0 are ignored",
+      "The prior of the smallest class becomes 0",
+      "Classes with zero observations are removed",
+      "A value never seen with a class gives P = 0 and wipes out the whole product"
+    ],
+    "answer": 3,
+    "explain": "One zero factor makes the class score zero, whatever the other evidence."
+  },
+  {
+    "topic": "NB + Laplace",
+    "q": "Laplace smoothing computes P(value | class) as…",
+    "options": [
+      "count / n",
+      "(count + 1) / (n + 1)",
+      "(count + 1) / (n + k)",
+      "(count + k) / (n + k)"
+    ],
+    "answer": 2,
+    "explain": "k = number of possible values of the feature, so the probabilities still sum to 1."
+  },
+  {
+    "topic": "NB + Laplace",
+    "q": "For a feature Size with values Small/Medium/Large, k in the Laplace formula is…",
+    "options": [
+      "2",
+      "3",
+      "the number of rows",
+      "1"
+    ],
+    "answer": 1,
+    "explain": "k = number of categories of that feature."
+  },
+  {
+    "topic": "NB + Laplace",
+    "q": "Class Default = Yes has 4 firms, none of them Large (Size has 3 values). With Laplace, P(Large | Yes) =",
+    "options": [
+      "1/7 ≈ 0.143",
+      "1/5 = 0.2",
+      "0",
+      "1/4 = 0.25"
+    ],
+    "answer": 0,
+    "explain": "(0 + 1) / (4 + 3) = 1/7."
+  },
+  {
+    "topic": "NB + Laplace",
+    "q": "Policy consequence of NOT smoothing in a poverty-targeting model?",
+    "options": [
+      "The model becomes slower",
+      "No consequence: zeros are rare",
+      "All households become eligible",
+      "Some truly poor households get probability 0 and are excluded (exclusion error)"
+    ],
+    "answer": 3,
+    "explain": "An attribute never seen among the poor in the sample rules them out completely."
+  },
+  {
+    "topic": "NB + Laplace",
+    "q": "In scikit-learn, Laplace smoothing in CategoricalNB is set by…",
+    "options": [
+      "laplace = 1",
+      "smoothing = True",
+      "var_smoothing = 1",
+      "alpha = 1.0"
+    ],
+    "answer": 3,
+    "explain": "alpha is the additive smoothing parameter (1 = Laplace)."
+  },
+  {
+    "topic": "NB + Laplace",
+    "q": "What happens as alpha becomes very large?",
+    "options": [
+      "Probabilities become exactly 0 or 1",
+      "The prior is ignored",
+      "All conditional probabilities move towards equal values",
+      "The model becomes kNN"
+    ],
+    "answer": 2,
+    "explain": "Too much smoothing washes out the information in the data."
+  },
+  {
+    "topic": "NB + Laplace",
+    "q": "In multinomial Naïve Bayes for text, the Laplace denominator is N_c + |V|. What is |V|?",
+    "options": [
+      "The length of the new document",
+      "The number of classes",
+      "The number of documents",
+      "The vocabulary size (number of distinct words)"
+    ],
+    "answer": 3,
+    "explain": "Each word in the vocabulary gets +1, so |V| is added in total."
+  },
+  {
+    "topic": "NB + Laplace",
+    "q": "A good way to spot zero cells before modelling is…",
+    "options": [
+      "df.describe()",
+      "pd.crosstab(feature, target)",
+      "a boxplot",
+      "df.corr()"
+    ],
+    "answer": 1,
+    "explain": "A crosstab shows category × class counts, including zeros."
+  },
+  {
+    "topic": "NB + Laplace",
+    "q": "Does Laplace smoothing change the class priors P(y) in the standard formula?",
+    "options": [
+      "Yes, it adds 1 to every class count",
+      "No, it is applied to the conditional probabilities P(xᵢ | y)",
+      "It removes the priors",
+      "It sets all priors equal"
+    ],
+    "answer": 1,
+    "explain": "Smoothing targets the likelihood counts (priors may be smoothed separately, but not by the standard Laplace step)."
+  },
+  {
+    "topic": "Preprocessing",
+    "q": "Min-max normalisation transforms x into…",
+    "options": [
+      "log(x)",
+      "x / max",
+      "(x − mean) / sd",
+      "(x − min) / (max − min)"
+    ],
+    "answer": 3,
+    "explain": "The result lies in [0, 1] for the training data."
+  },
+  {
+    "topic": "Preprocessing",
+    "q": "Z-score standardisation transforms x into…",
+    "options": [
+      "(x − median) / MAD",
+      "(x − mean) / sd",
+      "(x − min) / (max − min)",
+      "x − mean"
+    ],
+    "answer": 1,
+    "explain": "Mean 0, standard deviation 1 (StandardScaler)."
+  },
+  {
+    "topic": "Preprocessing",
+    "q": "Why is the median often preferred to the mean to fill missing income values?",
+    "options": [
+      "It is always larger",
+      "It uses more data",
+      "It keeps the variance unchanged",
+      "It is not pulled by extreme incomes"
+    ],
+    "answer": 3,
+    "explain": "Income is skewed; one very rich household moves the mean a lot."
+  },
+  {
+    "topic": "Preprocessing",
+    "q": "FDI of provinces: 85, 95, 110, 120, 150, 2,400 (USD m). Before scaling, a useful step is…",
+    "options": [
+      "rounding to integers",
+      "one-hot encoding FDI",
+      "deleting the largest province",
+      "a log transform to reduce skewness"
+    ],
+    "answer": 3,
+    "explain": "Otherwise min-max squeezes the five ordinary provinces close to 0."
+  },
+  {
+    "topic": "Preprocessing",
+    "q": "Which order is correct?",
+    "options": [
+      "Split train/test → fit scaler on train → transform train and test",
+      "Fit scaler on all data → split → train",
+      "Scale test only → split → train",
+      "Train model → scale → split"
+    ],
+    "answer": 0,
+    "explain": "Fitting on all data leaks test information into training."
+  },
+  {
+    "topic": "Preprocessing",
+    "q": "Duplicate rows in the training data mainly…",
+    "options": [
+      "only affect the test set",
+      "give some observations extra weight and can bias the model",
+      "improve accuracy",
+      "are removed automatically by kNN"
+    ],
+    "answer": 1,
+    "explain": "Remove exact duplicates (e.g. drop_duplicates()) before modelling."
+  },
+  {
+    "topic": "Preprocessing",
+    "q": "Equal-width discretisation of GDP per capita from 1,500 to 4,200 into 3 bins gives a bin width of…",
+    "options": [
+      "2,700",
+      "1,400",
+      "1,350",
+      "900"
+    ],
+    "answer": 3,
+    "explain": "(4,200 − 1,500) / 3 = 900."
+  },
+  {
+    "topic": "Preprocessing",
+    "q": "Evaluating a model on the training set gives…",
+    "options": [
+      "an over-optimistic estimate of performance",
+      "the same result as cross-validation",
+      "an unbiased estimate",
+      "a pessimistic estimate"
+    ],
+    "answer": 0,
+    "explain": "Use a test set or cross-validation."
+  },
+  {
+    "topic": "K-means",
+    "q": "K-means minimises…",
+    "options": [
+      "the number of clusters",
+      "the number of noise points",
+      "the distance between centroids",
+      "the within-cluster sum of squared distances to the centroids (inertia)"
+    ],
+    "answer": 3,
+    "explain": "Inertia (SSE) is the objective; it always decreases as K increases."
+  },
+  {
+    "topic": "K-means",
+    "q": "The two alternating steps of K-means are…",
+    "options": [
+      "count neighbours, then label core points",
+      "compute priors, then likelihoods",
+      "split the data, then scale it",
+      "assign each point to the nearest centroid, then move each centroid to the mean of its points"
+    ],
+    "answer": 3,
+    "explain": "Repeat until assignments no longer change."
+  },
+  {
+    "topic": "K-means",
+    "q": "K-means stops when…",
+    "options": [
+      "no point changes cluster (or centroids barely move)",
+      "inertia reaches 0",
+      "all points are core points",
+      "every cluster has the same size"
+    ],
+    "answer": 0,
+    "explain": "Convergence is guaranteed, but only to a local optimum."
+  },
+  {
+    "topic": "K-means",
+    "q": "Which is NOT a weakness of K-means?",
+    "options": [
+      "It is sensitive to the initial centroids",
+      "K must be chosen in advance",
+      "It can only handle categorical variables",
+      "It is sensitive to outliers"
+    ],
+    "answer": 2,
+    "explain": "K-means needs numeric variables (it averages them)."
+  },
+  {
+    "topic": "K-means",
+    "q": "Why does an extreme value (e.g. 900% inflation) distort K-means?",
+    "options": [
+      "It changes the value of K",
+      "K-means uses medians",
+      "Centroids are means, so the outlier pulls a centroid or takes a cluster for itself",
+      "K-means labels it as noise"
+    ],
+    "answer": 2,
+    "explain": "Remedies: transform or cap the variable, K-medoids, or DBSCAN."
+  },
+  {
+    "topic": "K-means",
+    "q": "Why must features be scaled before K-means?",
+    "options": [
+      "Scaling reduces K",
+      "Scaling guarantees a global optimum",
+      "K-means cannot read decimals",
+      "The variable with the largest range dominates the Euclidean distance"
+    ],
+    "answer": 3,
+    "explain": "E.g. debt/GDP (0–250%) would dominate GDP growth (a few %)."
+  },
+  {
+    "topic": "K-means",
+    "q": "In the elbow method you plot…",
+    "options": [
+      "support against confidence",
+      "silhouette against eps",
+      "accuracy against k neighbours",
+      "inertia against K and look for the bend"
+    ],
+    "answer": 3,
+    "explain": "After the elbow, adding clusters reduces inertia only a little."
+  },
+  {
+    "topic": "K-means",
+    "q": "A silhouette value close to 1 for a point means…",
+    "options": [
+      "it is probably in the wrong cluster",
+      "it is noise",
+      "it lies between two clusters",
+      "it is well inside its own cluster and far from others"
+    ],
+    "answer": 3,
+    "explain": "Near 0: on a boundary; negative: probably misassigned."
+  },
+  {
+    "topic": "K-means",
+    "q": "K-means tends to find clusters that are…",
+    "options": [
+      "nested inside each other",
+      "of very different densities",
+      "long and chain-shaped",
+      "compact, roughly spherical and of similar size"
+    ],
+    "answer": 3,
+    "explain": "It struggles with elongated or irregular shapes."
+  },
+  {
+    "topic": "K-means",
+    "q": "What does km.predict(new_point) do for a fitted K-means model?",
+    "options": [
+      "Assigns the new point to the nearest existing centroid",
+      "Returns the inertia",
+      "Re-fits the model with the new point",
+      "Creates a new cluster"
+    ],
+    "answer": 0,
+    "explain": "Centroids do not move."
+  },
+  {
+    "topic": "K-means",
+    "q": "Centroid of points (1, 2), (3, 2), (2, 5) is…",
+    "options": [
+      "(6, 9)",
+      "(3, 5)",
+      "(2, 3)",
+      "(2, 2)"
+    ],
+    "answer": 2,
+    "explain": "Mean of x: 6/3 = 2; mean of y: 9/3 = 3."
+  },
+  {
+    "topic": "K-means",
+    "q": "Two runs of K-means on the same data give different clusters. The most likely reason is…",
+    "options": [
+      "the elbow method failed",
+      "K-means is supervised",
+      "different random initial centroids leading to different local optima",
+      "the data changed"
+    ],
+    "answer": 2,
+    "explain": "Fix random_state, use k-means++ and n_init > 1."
+  },
+  {
+    "topic": "K-means",
+    "q": "After clustering provinces, how do you give clusters an economic meaning?",
+    "options": [
+      "Use the inertia only",
+      "Compute the accuracy",
+      "Look at the cluster numbers 0, 1, 2",
+      "Compare the average of each feature by cluster (groupby mean)"
+    ],
+    "answer": 3,
+    "explain": "E.g. cluster 2 = high industrialisation, high openness."
+  },
+  {
+    "topic": "K-means++",
+    "q": "What does K-means++ change compared with standard K-means?",
+    "options": [
+      "The assignment step",
+      "The update step",
+      "Only how the initial centroids are chosen",
+      "It removes the need to choose K"
+    ],
+    "answer": 2,
+    "explain": "After seeding, ordinary K-means runs."
+  },
+  {
+    "topic": "K-means++",
+    "q": "How is the first centroid chosen in K-means++?",
+    "options": [
+      "The mean of the data",
+      "Uniformly at random among the data points",
+      "The point with the smallest value",
+      "The point farthest from the mean"
+    ],
+    "answer": 1,
+    "explain": "Only the following centroids use the D² rule."
+  },
+  {
+    "topic": "K-means++",
+    "q": "Each next centroid is chosen with probability proportional to…",
+    "options": [
+      "the point's cluster size",
+      "D², the squared distance to the nearest already-chosen centroid",
+      "1/D",
+      "the inertia"
+    ],
+    "answer": 1,
+    "explain": "Far-away points are more likely to be picked."
+  },
+  {
+    "topic": "K-means++",
+    "q": "A point that is already a centroid has selection probability…",
+    "options": [
+      "0",
+      "1/n",
+      "0.5",
+      "1"
+    ],
+    "answer": 0,
+    "explain": "Its D² = 0."
+  },
+  {
+    "topic": "K-means++",
+    "q": "D² values: 0, 1, 1, 41, 61, 128 (sum 232). The probability of the last point is…",
+    "options": [
+      "≈ 0.552",
+      "≈ 0.128",
+      "1/6",
+      "≈ 0.263"
+    ],
+    "answer": 0,
+    "explain": "128 / 232 = 0.552."
+  },
+  {
+    "topic": "K-means++",
+    "q": "Cumulative probabilities: 0, 0.004, 0.009, 0.185, 0.448, 1. With u = 0.40 the chosen point is…",
+    "options": [
+      "the 3rd",
+      "the 4th",
+      "the 5th",
+      "the 6th"
+    ],
+    "answer": 2,
+    "explain": "0.185 < 0.40 ≤ 0.448 → 5th point."
+  },
+  {
+    "topic": "K-means++",
+    "q": "Why does K-means++ usually give lower inertia than random initialisation?",
+    "options": [
+      "It runs more iterations",
+      "Starting centroids are spread out, so each group tends to get one",
+      "It ignores outliers",
+      "It uses medians"
+    ],
+    "answer": 1,
+    "explain": "Random starts may put two centroids in the same group → poor local optimum."
+  },
+  {
+    "topic": "K-means++",
+    "q": "Is K-means++ deterministic?",
+    "options": [
+      "Only for 1-D data",
+      "Yes, always",
+      "Only when K = 2",
+      "No, it is still random; fix random_state for reproducibility"
+    ],
+    "answer": 3,
+    "explain": "The D² rule is a probability, not a fixed choice."
+  },
+  {
+    "topic": "K-means++",
+    "q": "In scikit-learn, n_init = 10 means…",
+    "options": [
+      "K-means runs 10 times and keeps the run with the lowest inertia",
+      "10 clusters",
+      "10 initial centroids",
+      "10 iterations per run"
+    ],
+    "answer": 0,
+    "explain": "Several runs further protect against bad starts."
+  },
+  {
+    "topic": "DBSCAN",
+    "q": "DBSCAN defines clusters as…",
+    "options": [
+      "regions with the same class label",
+      "dense regions separated by sparse regions",
+      "groups around K centroids",
+      "groups of frequent items"
+    ],
+    "answer": 1,
+    "explain": "Density-Based Spatial Clustering of Applications with Noise."
+  },
+  {
+    "topic": "DBSCAN",
+    "q": "The two parameters of DBSCAN are…",
+    "options": [
+      "K and n_init",
+      "support and confidence",
+      "k and weights",
+      "eps (radius) and MinPts (minimum points)"
+    ],
+    "answer": 3,
+    "explain": "In scikit-learn: eps and min_samples."
+  },
+  {
+    "topic": "DBSCAN",
+    "q": "A core point is a point that…",
+    "options": [
+      "has no neighbours",
+      "has at least MinPts points (itself included) within eps",
+      "is the centroid of a cluster",
+      "lies on the edge of a cluster"
+    ],
+    "answer": 1,
+    "explain": "Core points can start and expand clusters."
+  },
+  {
+    "topic": "DBSCAN",
+    "q": "A border point is…",
+    "options": [
+      "a point in two clusters",
+      "a core point at the edge",
+      "a point with no neighbours",
+      "not core, but within eps of a core point"
+    ],
+    "answer": 3,
+    "explain": "It joins the cluster but does not expand it."
+  },
+  {
+    "topic": "DBSCAN",
+    "q": "A noise point is…",
+    "options": [
+      "a point with exactly MinPts neighbours",
+      "any point far from the mean",
+      "neither core nor within eps of any core point",
+      "the first point visited"
+    ],
+    "answer": 2,
+    "explain": "Labelled −1 in scikit-learn."
+  },
+  {
+    "topic": "DBSCAN",
+    "q": "What label does scikit-learn give to noise points?",
+    "options": [
+      "NaN",
+      "−1",
+      "0",
+      "the largest cluster number"
+    ],
+    "answer": 1,
+    "explain": "db.labels_ == -1."
+  },
+  {
+    "topic": "DBSCAN",
+    "q": "Which is an advantage of DBSCAN over K-means?",
+    "options": [
+      "No need to choose the number of clusters, and outliers are flagged",
+      "It is insensitive to its parameters",
+      "It always finds spherical clusters",
+      "It works best when densities differ"
+    ],
+    "answer": 0,
+    "explain": "It can also find clusters of any shape."
+  },
+  {
+    "topic": "DBSCAN",
+    "q": "Which is a weakness of DBSCAN?",
+    "options": [
+      "It only works with categorical data",
+      "Results are sensitive to eps and MinPts, and it struggles with clusters of different density",
+      "It cannot find noise",
+      "It needs K in advance"
+    ],
+    "answer": 1,
+    "explain": "One eps rarely fits both dense and sparse clusters."
+  },
+  {
+    "topic": "DBSCAN",
+    "q": "A common way to choose eps is…",
+    "options": [
+      "the elbow of inertia",
+      "the k-distance plot: sorted distance to the k-th nearest neighbour, look for the knee",
+      "the median of the data",
+      "always eps = 1"
+    ],
+    "answer": 1,
+    "explain": "Use k = MinPts (or MinPts − 1)."
+  },
+  {
+    "topic": "DBSCAN",
+    "q": "If eps is too small…",
+    "options": [
+      "K increases automatically",
+      "nothing changes",
+      "everything merges into one cluster",
+      "most points become noise"
+    ],
+    "answer": 3,
+    "explain": "If eps is too large, separate clusters merge."
+  },
+  {
+    "topic": "DBSCAN",
+    "q": "Why should features be scaled before DBSCAN?",
+    "options": [
+      "Scaling removes noise",
+      "DBSCAN cannot read negative values",
+      "Scaling sets MinPts",
+      "eps is a distance, so it only makes sense when features share a scale"
+    ],
+    "answer": 3,
+    "explain": "Same reason as kNN and K-means."
+  },
+  {
+    "topic": "DBSCAN",
+    "q": "Can a border point change cluster depending on the order of processing?",
+    "options": [
+      "Only noise points can change",
+      "Yes, if it is within eps of core points from two different clusters",
+      "No, never",
+      "Only core points can change"
+    ],
+    "answer": 1,
+    "explain": "Core points and noise are deterministic; ambiguous border points may depend on order."
+  },
+  {
+    "topic": "Apriori",
+    "q": "Support of an itemset is…",
+    "options": [
+      "confidence divided by lift",
+      "the share of rules that use it",
+      "the number of items in it",
+      "the share of transactions that contain all its items"
+    ],
+    "answer": 3,
+    "explain": "support({A, B}) = transactions with A and B / all transactions."
+  },
+  {
+    "topic": "Apriori",
+    "q": "Confidence of the rule A → B is…",
+    "options": [
+      "support(A ∪ B) / support(B)",
+      "support(A) × support(B)",
+      "support(B) / support(A)",
+      "support(A ∪ B) / support(A)"
+    ],
+    "answer": 3,
+    "explain": "The share of transactions with A that also contain B."
+  },
+  {
+    "topic": "Apriori",
+    "q": "Lift of A → B is…",
+    "options": [
+      "confidence × support(A)",
+      "confidence(A → B) / support(B)",
+      "support(A) / support(B)",
+      "support(A ∪ B) − support(B)"
+    ],
+    "answer": 1,
+    "explain": "Lift compares the rule with B's base rate."
+  },
+  {
+    "topic": "Apriori",
+    "q": "Lift = 1 means…",
+    "options": [
+      "the rule is strong",
+      "B never occurs with A",
+      "A always implies B",
+      "A and B occur together as often as expected if independent"
+    ],
+    "answer": 3,
+    "explain": "> 1 positive association, < 1 negative association."
+  },
+  {
+    "topic": "Apriori",
+    "q": "The Apriori principle states that…",
+    "options": [
+      "every subset of a frequent itemset is frequent",
+      "only pairs can be frequent",
+      "every superset of a frequent itemset is frequent",
+      "high support implies high confidence"
+    ],
+    "answer": 0,
+    "explain": "Equivalently: every superset of an infrequent itemset is infrequent."
+  },
+  {
+    "topic": "Apriori",
+    "q": "Min support 30%; {X, Y} has support 20%. Then {X, Y, Z}…",
+    "options": [
+      "has support at least 30%",
+      "is certainly infrequent and is pruned without counting",
+      "has support 20%",
+      "must be counted"
+    ],
+    "answer": 1,
+    "explain": "Adding an item can only keep or lower support."
+  },
+  {
+    "topic": "Apriori",
+    "q": "Candidate {T, C, S} is pruned if…",
+    "options": [
+      "its lift is below 1",
+      "any of its 2-subsets is infrequent",
+      "it appears in fewer than 2 rules",
+      "T is the most frequent item"
+    ],
+    "answer": 1,
+    "explain": "E.g. {T, S} infrequent → prune."
+  },
+  {
+    "topic": "Apriori",
+    "q": "A rule with confidence 0.75 and lift 0.9 is…",
+    "options": [
+      "frequent but negatively associated: B is simply very common",
+      "always causal",
+      "impossible",
+      "strong and positively associated"
+    ],
+    "answer": 0,
+    "explain": "B's base rate (0.75 / 0.9 ≈ 0.83) is higher than the rule's confidence."
+  },
+  {
+    "topic": "Apriori",
+    "q": "The rule {Credit support} → {Infrastructure} has high lift. This proves that…",
+    "options": [
+      "credit support causes infrastructure",
+      "the two policies are effective",
+      "infrastructure causes credit support",
+      "nothing causal: it only shows co-occurrence"
+    ],
+    "answer": 3,
+    "explain": "Association ≠ causation."
+  },
+  {
+    "topic": "Apriori",
+    "q": "Raising the minimum support threshold will…",
+    "options": [
+      "reduce the number of frequent itemsets",
+      "increase the number of rules",
+      "not change anything",
+      "increase the lift of every rule"
+    ],
+    "answer": 0,
+    "explain": "Fewer itemsets pass; rare but interesting patterns may be lost."
+  },
+  {
+    "topic": "Apriori",
+    "q": "Before running apriori() in mlxtend, the transaction lists must be…",
+    "options": [
+      "converted to a one-hot (True/False) table, e.g. with TransactionEncoder",
+      "sorted by support",
+      "standardised",
+      "clustered"
+    ],
+    "answer": 0,
+    "explain": "Each column is one item, each row one transaction."
+  },
+  {
+    "topic": "Apriori",
+    "q": "Apriori is computationally expensive mainly because…",
+    "options": [
+      "it computes distances",
+      "it generates many candidates and scans the data once per itemset size",
+      "it fits a model per item",
+      "it needs labels"
+    ],
+    "answer": 1,
+    "explain": "Pruning reduces, but does not remove, this cost."
+  },
+  {
+    "topic": "Anomaly detection",
+    "q": "The z-score of a value is…",
+    "options": [
+      "(x − median) / MAD",
+      "(x − mean) / sd",
+      "(x − Q1) / IQR",
+      "x / sd"
+    ],
+    "answer": 1,
+    "explain": "Usual flag: |z| > 3."
+  },
+  {
+    "topic": "Anomaly detection",
+    "q": "Why can the z-score miss a large outlier in a small sample?",
+    "options": [
+      "Small samples have no standard deviation",
+      "z-scores need categorical data",
+      "The outlier inflates the mean and especially the sd (masking)",
+      "z-scores ignore large values"
+    ],
+    "answer": 2,
+    "explain": "Use robust statistics (median, MAD, IQR)."
+  },
+  {
+    "topic": "Anomaly detection",
+    "q": "The modified z-score uses…",
+    "options": [
+      "the median and the MAD",
+      "the mean and the sd",
+      "Q1 and Q3",
+      "the nearest neighbours"
+    ],
+    "answer": 0,
+    "explain": "M = 0.6745 (x − median) / MAD; flag |M| > 3.5."
+  },
+  {
+    "topic": "Anomaly detection",
+    "q": "Usual threshold for the modified z-score is…",
+    "options": [
+      "1.96",
+      "3.5",
+      "1.5",
+      "10"
+    ],
+    "answer": 1,
+    "explain": "Recommended by Iglewicz and Hoaglin."
+  },
+  {
+    "topic": "Anomaly detection",
+    "q": "MAD is…",
+    "options": [
+      "max − min",
+      "the mean absolute deviation from the mean",
+      "Q3 − Q1",
+      "the median of the absolute deviations from the median"
+    ],
+    "answer": 3,
+    "explain": "Robust: one extreme value barely changes it."
+  },
+  {
+    "topic": "Anomaly detection",
+    "q": "With the IQR rule, a value is an outlier if it is…",
+    "options": [
+      "outside [Q1, Q3]",
+      "below Q1 − 1.5·IQR or above Q3 + 1.5·IQR",
+      "above the median",
+      "outside mean ± 1.5·sd"
+    ],
+    "answer": 1,
+    "explain": "The boxplot whisker rule."
+  },
+  {
+    "topic": "Anomaly detection",
+    "q": "A value that is normal in general but unusual for its context (e.g. normal revenue in a month that is always high) is a…",
+    "options": [
+      "contextual anomaly",
+      "noise point",
+      "collective anomaly",
+      "point anomaly"
+    ],
+    "answer": 0,
+    "explain": "Context: season, holiday, location."
+  },
+  {
+    "topic": "Anomaly detection",
+    "q": "Revenue 30% below normal for five consecutive months is best described as a…",
+    "options": [
+      "data entry error",
+      "point anomaly",
+      "contextual anomaly",
+      "collective anomaly"
+    ],
+    "answer": 3,
+    "explain": "The sequence, not each value, is abnormal."
+  },
+  {
+    "topic": "Anomaly detection",
+    "q": "Local Outlier Factor (LOF) flags a point when…",
+    "options": [
+      "it is far from the global mean",
+      "it is a border point",
+      "its z-score exceeds 3",
+      "its local density is much lower than that of its neighbours"
+    ],
+    "answer": 3,
+    "explain": "fit_predict returns −1 for anomalies."
+  },
+  {
+    "topic": "Anomaly detection",
+    "q": "In IsolationForest, the parameter contamination is…",
+    "options": [
+      "the expected share of anomalies in the data",
+      "the number of neighbours",
+      "the number of trees",
+      "the distance threshold"
+    ],
+    "answer": 0,
+    "explain": "It sets the cut-off on the anomaly score."
+  },
+  {
+    "topic": "Anomaly detection",
+    "q": "A detected anomaly in tax revenue should first be…",
+    "options": [
+      "deleted from the data",
+      "ignored",
+      "investigated: it may be a data error, a one-off event or real fraud",
+      "replaced by the mean"
+    ],
+    "answer": 2,
+    "explain": "Anomalies are signals to check, not automatic errors."
+  },
+  {
+    "topic": "Anomaly detection",
+    "q": "Which method uses several variables jointly rather than one at a time?",
+    "options": [
+      "The IQR rule on inflation",
+      "Distance to the k-th nearest neighbour",
+      "The z-score of GDP growth",
+      "The modified z-score of exports"
+    ],
+    "answer": 1,
+    "explain": "A combination can be unusual even when each variable looks normal."
   }
 ];
 

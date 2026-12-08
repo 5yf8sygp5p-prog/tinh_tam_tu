@@ -2351,7 +2351,8 @@ export class UIManager {
       this.quizStreakCountEl.textContent = `🔥 ${this.quizStreak}`;
     }
     if (this.quizQuestionTextEl) {
-      this.quizQuestionTextEl.textContent = `Câu #${this.quizIndex + 1}: ${item.q}`;
+      const topicPrefix = item.topic ? `[${item.topic}] ` : '';
+      this.quizQuestionTextEl.textContent = `Q${this.quizIndex + 1}/${ECON_QUIZ_QUESTIONS.length} · ${topicPrefix}${item.q}`;
     }
     if (this.quizExplainBoxEl) {
       this.quizExplainBoxEl.classList.add('hidden');
@@ -2397,7 +2398,11 @@ export class UIManager {
       });
     }
     if (this.quizExplainBoxEl) {
-      this.quizExplainBoxEl.textContent = `${isCorrect ? '✅ Chuẩn bài Kinh Tế!' : '💡 Đáp án đúng:'} ${item.explain}`;
+      const letters = ['A', 'B', 'C', 'D'];
+      const ansLetter = letters[item.answer] || '';
+      this.quizExplainBoxEl.textContent = `${
+        isCorrect ? '✅ Correct!' : `💡 Not quite — Answer: ${ansLetter}.`
+      } ${item.explain}`;
       this.quizExplainBoxEl.classList.remove('hidden');
     }
     if (this.quizNextBtn) {
