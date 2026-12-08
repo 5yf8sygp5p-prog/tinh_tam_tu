@@ -2247,134 +2247,211 @@ export class BossBattle {
       clearcoat: 0.18
     });
 
-    // Vòng xoáy bóng tối dưới mặt sân
+    // Vòng xoáy bóng tối 2 tầng dưới mặt sân (đỏ máu + tím hắc ám)
     this.vortexRing = new THREE.Mesh(
-      new THREE.RingGeometry(1.15, 1.75, 32),
+      new THREE.RingGeometry(1.25, 1.95, 32),
       new THREE.MeshBasicMaterial({
-        color: 0x8b2fc9,
+        color: 0x6a041d,
         transparent: true,
-        opacity: 0.65,
+        opacity: 0.72,
         side: THREE.DoubleSide
       })
     );
     this.vortexRing.rotation.x = -Math.PI / 2;
-    this.vortexRing.position.y = 0.06;
+    this.vortexRing.position.y = 0.055;
     this.bossRoot.add(this.vortexRing);
 
-    // Thân bóng ma Vô Diện tròn bầu rủ gấu áo đen lơ lửng
+    this.vortexInnerRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.55, 1.05, 24),
+      new THREE.MeshBasicMaterial({
+        color: 0x1a0426,
+        transparent: true,
+        opacity: 0.85,
+        side: THREE.DoubleSide
+      })
+    );
+    this.vortexInnerRing.rotation.x = -Math.PI / 2;
+    this.vortexInnerRing.position.y = 0.065;
+    this.bossRoot.add(this.vortexInnerRing);
+
+    // Thân Ma Vô Diện cao gầy rờn rợn, áo choàng đen tuyền rách tả tơi lơ lửng
     this.bossBodyWrap = new THREE.Group();
-    this.bossBodyWrap.position.y = 1.65;
+    this.bossBodyWrap.position.y = 1.82;
     this.bossRoot.add(this.bossBodyWrap);
 
+    this.cloakMat.color.setHex(0x09060d);
+    this.cloakMat.emissive.setHex(0x2a061c);
+    this.cloakMat.roughness = 0.85;
+
     const nfPts = [
-      new THREE.Vector2(0.0, -0.95),
-      new THREE.Vector2(1.02, -0.95),
-      new THREE.Vector2(0.88, -0.55),
-      new THREE.Vector2(0.76, 0.1),
-      new THREE.Vector2(0.72, 0.72),
-      new THREE.Vector2(0.58, 1.18),
-      new THREE.Vector2(0.32, 1.44),
-      new THREE.Vector2(0.0, 1.50)
+      new THREE.Vector2(0.0, -1.25),
+      new THREE.Vector2(1.12, -1.22),
+      new THREE.Vector2(0.84, -0.65),
+      new THREE.Vector2(0.66, 0.15),
+      new THREE.Vector2(0.62, 0.92),
+      new THREE.Vector2(0.48, 1.48),
+      new THREE.Vector2(0.28, 1.72),
+      new THREE.Vector2(0.0, 1.8)
     ];
-    const cloak = new THREE.Mesh(new THREE.LatheGeometry(nfPts, 32), this.cloakMat);
+    const cloak = new THREE.Mesh(new THREE.LatheGeometry(nfPts, 28), this.cloakMat);
     cloak.castShadow = true;
+    this.bossBodyWrap.add(cloak);
 
-    // Mặt nạ Vô Diện trắng ngà tròn bầu + vệt má hồng-đỏ + mắt đen long lanh + mày cong cute-spooky!
-    const maskMat = new THREE.MeshPhysicalMaterial({ color: 0xfefefe, roughness: 0.32, clearcoat: 0.35 });
-    const markMat = new THREE.MeshBasicMaterial({ color: 0xe66a78 });
-    const eyeDarkMat = new THREE.MeshBasicMaterial({ color: 0x141218 });
-
-    const mask = new THREE.Mesh(new THREE.SphereGeometry(0.52, 24, 20), maskMat);
-    mask.scale.set(0.92, 1.15, 0.38);
-    mask.position.set(0, 0.88, 0.56);
-
-    [-1, 1].forEach((side) => {
-      // Mắt tròn đen sâu thẳm
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 12), eyeDarkMat);
-      eye.position.set(side * 0.17, 0.96, 0.75);
-      // Vệt má đỏ-hồng dọc đặc trưng của Vô Diện
-      const cheekMark = new THREE.Mesh(new THREE.CapsuleGeometry(0.044, 0.22, 6, 8), markMat);
-      cheekMark.position.set(side * 0.21, 0.68, 0.73);
-      cheekMark.rotation.z = side * -0.08;
-      // Nét mày cong hồng phía trên trán
-      const browArc = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.022, 8, 14, Math.PI), markMat);
-      browArc.position.set(side * 0.16, 1.20, 0.71);
-      browArc.rotation.z = side * -0.18;
-      this.bossBodyWrap.add(eye, cheekMark, browArc);
+    // 6 Xúc tu bóng tối ngoằn ngoèo vươn ra từ gấu áo
+    this.shadowTendrils = [];
+    const tendrilMat = new THREE.MeshStandardMaterial({
+      color: 0x07040a,
+      emissive: 0x3b071e,
+      emissiveIntensity: 0.45,
+      roughness: 0.8
     });
-
-    const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), eyeDarkMat);
-    mouth.scale.set(1.2, 0.65, 0.4);
-    mouth.position.set(0, 0.48, 0.73);
-
-    // Hàm tạo ly Trà Sữa Full Trân Châu 3D siêu chi tiết!
-    const createBobaCup = (scale = 1.0, hasDomeLid = false) => {
-      const cupG = new THREE.Group();
-      cupG.scale.setScalar(scale);
-      const teaMat = new THREE.MeshStandardMaterial({ color: 0xd9924c, roughness: 0.32 });
-      const foamMat = new THREE.MeshStandardMaterial({ color: 0xfff8eb, roughness: 0.45 });
-      const cupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.17, 0.5, 18), teaMat);
-      const foamTop = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.242, 0.08, 18), foamMat);
-      foamTop.position.y = 0.22;
-      cupG.add(cupBody, foamTop);
-
-      if (hasDomeLid) {
-        const lid = new THREE.Mesh(
-          new THREE.SphereGeometry(0.245, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5),
-          new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.42, roughness: 0.1 })
-        );
-        lid.position.y = 0.25;
-        cupG.add(lid);
-      }
-
-      const straw = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.028, 0.028, 0.32, 8),
-        new THREE.MeshStandardMaterial({ color: 0x7c4a21 })
-      );
-      straw.position.set(0.03, 0.38, 0);
-      straw.rotation.z = -0.18;
-      cupG.add(straw);
-
-      // Các hạt trân châu đen lấp ló dưới đáy ly!
-      for (let b = 0; b < 8; b++) {
-        const a = (b / 8) * Math.PI * 2;
-        const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), eyeDarkMat);
-        pearl.position.set(Math.cos(a) * 0.145, -0.17 + (b % 2) * 0.04, Math.sin(a) * 0.145);
-        cupG.add(pearl);
-      }
-      return cupG;
-    };
-
-    // Hai tay nhỏ ôm chặt 2 ly Trà Sữa Full Trân Châu trước bụng (đúng ảnh mẫu!)
-    const cupMain = createBobaCup(1.0, false);
-    cupMain.position.set(-0.22, 0.06, 0.88);
-    const cupSpare = createBobaCup(0.92, true);
-    cupSpare.position.set(0.32, -0.34, 0.86);
-
-    [-1, 1].forEach((side) => {
-      const armCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(side * 0.65, 0.25, 0.25),
-        new THREE.Vector3(side * 0.58, 0.02, 0.72),
-        new THREE.Vector3(side * 0.16, 0.04, 0.92)
-      ]);
-      const arm = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 12, 0.075, 10, false), this.cloakMat);
-      this.bossBodyWrap.add(arm);
-    });
-
-    // Các hạt trân châu & mảnh phiền não tím xoay quanh Tâm Ma Vô Diện
-    this.shards = [];
-    const shardMat = new THREE.MeshBasicMaterial({ color: 0xb5179e });
     for (let i = 0; i < 6; i++) {
-      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), shardMat);
-      this.bossBodyWrap.add(sh);
-      this.shards.push({ mesh: sh, phase: (i / 6) * Math.PI * 2 });
+      const ang = (i / 6) * Math.PI * 2;
+      const tGroup = new THREE.Group();
+      tGroup.position.set(Math.cos(ang) * 0.72, -1.05, Math.sin(ang) * 0.72);
+      tGroup.rotation.y = -ang;
+      const tCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.1, 0),
+        new THREE.Vector3(0.32, -0.18, 0.12),
+        new THREE.Vector3(0.68, -0.35, -0.14),
+        new THREE.Vector3(1.05, -0.1, 0.08)
+      ]);
+      const tMesh = new THREE.Mesh(new THREE.TubeGeometry(tCurve, 10, 0.065, 6, false), tendrilMat);
+      tGroup.add(tMesh);
+      this.bossBodyWrap.add(tGroup);
+      this.shadowTendrils.push({ group: tGroup, baseRotY: -ang, phase: i * 1.15 });
     }
 
-    this.bossLight = new THREE.PointLight(0xb5179e, 2.8, 12);
-    this.bossLight.position.set(0, 2.0, 0);
+    // Mặt nạ Vô Diện trắng bệch nứt rợn (nhóm riêng để giật cổ / nghiêng đầu kinh dị!)
+    this.maskGroup = new THREE.Group();
+    this.maskGroup.position.set(0, 1.05, 0.46);
+    this.bossBodyWrap.add(this.maskGroup);
+
+    const maskMat = new THREE.MeshStandardMaterial({
+      color: 0xe6e1d6,
+      emissive: 0x1a0812,
+      emissiveIntensity: 0.25,
+      roughness: 0.55
+    });
+    const tearStreakMat = new THREE.MeshBasicMaterial({ color: 0x5c0a24 });
+    const voidBlackMat = new THREE.MeshBasicMaterial({ color: 0x050308 });
+    this.pupilMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
+    const toothMat = new THREE.MeshBasicMaterial({ color: 0xf4efe6 });
+    this.throatMat = new THREE.MeshBasicMaterial({ color: 0x9b001d });
+
+    const mask = new THREE.Mesh(new THREE.SphereGeometry(0.5, 22, 18), maskMat);
+    mask.scale.set(0.82, 1.28, 0.34);
+    this.maskGroup.add(mask);
+
+    // Vết nứt đen chạy chéo trên mặt nạ
+    const crackGeo = new THREE.BoxGeometry(0.018, 0.34, 0.02);
+    const crack1 = new THREE.Mesh(crackGeo, voidBlackMat);
+    crack1.position.set(0.16, 0.36, 0.16);
+    crack1.rotation.z = -0.38;
+    const crack2 = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.22, 0.02), voidBlackMat);
+    crack2.position.set(-0.22, -0.05, 0.155);
+    crack2.rotation.z = 0.52;
+    this.maskGroup.add(crack1, crack2);
+
+    this.demonPupils = [];
+    [-1, 1].forEach((side) => {
+      // Hốc mắt đen sâu hoắm kéo xếch
+      const eyeSocket = new THREE.Mesh(new THREE.SphereGeometry(0.092, 12, 10), voidBlackMat);
+      eyeSocket.scale.set(1.22, 0.78, 0.45);
+      eyeSocket.position.set(side * 0.165, 0.14, 0.155);
+      eyeSocket.rotation.z = side * -0.18;
+
+      // Đồng tử đỏ máu tí hon phát sáng nhìn chằm chằm
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), this.pupilMat);
+      pupil.position.set(side * 0.165, 0.14, 0.195);
+      this.demonPupils.push(pupil);
+
+      // Vệt lệ tím-đỏ máu chảy dài dưới mắt
+      const cheekMark = new THREE.Mesh(new THREE.CapsuleGeometry(0.032, 0.28, 4, 6), tearStreakMat);
+      cheekMark.position.set(side * 0.17, -0.12, 0.15);
+      cheekMark.rotation.z = side * -0.05;
+
+      // Nét mày xếch sắc lạnh
+      const browMark = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.028, 0.02), tearStreakMat);
+      browMark.position.set(side * 0.16, 0.32, 0.155);
+      browMark.rotation.z = side * -0.26;
+
+      this.maskGroup.add(eyeSocket, pupil, cheekMark, browMark);
+    });
+
+    // Miệng há to ngoác với 2 hàng răng nanh sắc nhọn & cổ họng đỏ rực
+    this.demonMawGroup = new THREE.Group();
+    this.demonMawGroup.position.set(0, -0.34, 0.155);
+    this.maskGroup.add(this.demonMawGroup);
+
+    const mawVoid = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), voidBlackMat);
+    mawVoid.scale.set(1.35, 0.75, 0.45);
+    const mawThroat = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), this.throatMat);
+    mawThroat.scale.set(1.15, 0.55, 0.32);
+    mawThroat.position.z = 0.015;
+    this.demonMawGroup.add(mawVoid, mawThroat);
+
+    const toothGeo = new THREE.ConeGeometry(0.022, 0.085, 4);
+    for (let t = -3; t <= 3; t++) {
+      const tx = t * 0.048;
+      const upperTooth = new THREE.Mesh(toothGeo, toothMat);
+      upperTooth.rotation.x = Math.PI;
+      upperTooth.position.set(tx, 0.075, 0.055);
+      const lowerTooth = new THREE.Mesh(toothGeo, toothMat);
+      lowerTooth.position.set(tx + 0.02, -0.075, 0.055);
+      this.demonMawGroup.add(upperTooth, lowerTooth);
+    }
+
+    // Hai cánh tay bóng tối dài khẳng khiu có 3 móng vuốt sắc nhọn vươn về phía người chơi
+    this.demonArms = [];
+    const clawGeo = new THREE.ConeGeometry(0.022, 0.24, 5);
+    const clawMat = new THREE.MeshBasicMaterial({ color: 0x1a0812 });
+    [-1, 1].forEach((side) => {
+      const armPivot = new THREE.Group();
+      armPivot.position.set(side * 0.54, 0.55, 0.18);
+
+      const armCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(side * 0.28, -0.25, 0.52),
+        new THREE.Vector3(side * 0.12, -0.18, 1.08)
+      ]);
+      const armMesh = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 10, 0.06, 8, false), tendrilMat);
+      armPivot.add(armMesh);
+
+      const handTip = new THREE.Group();
+      handTip.position.set(side * 0.12, -0.18, 1.08);
+      for (let c = -1; c <= 1; c++) {
+        const claw = new THREE.Mesh(clawGeo, clawMat);
+        claw.rotation.x = Math.PI * 0.48;
+        claw.rotation.z = c * 0.25;
+        claw.position.set(c * 0.05, -0.02, 0.1);
+        handTip.add(claw);
+      }
+      armPivot.add(handTip);
+      this.bossBodyWrap.add(armPivot);
+      this.demonArms.push({ group: armPivot, side });
+    });
+
+    // Các nhãn cầu bóng tối (mắt đỏ) bay vòng quanh Ma Vô Diện
+    this.shards = [];
+    const shardBodyMat = new THREE.MeshBasicMaterial({ color: 0x14051a });
+    for (let i = 0; i < 6; i++) {
+      const orbG = new THREE.Group();
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), shardBodyMat);
+      const shEye = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), this.pupilMat);
+      shEye.position.z = 0.115;
+      orbG.add(sh, shEye);
+      this.bossBodyWrap.add(orbG);
+      this.shards.push({ mesh: orbG, phase: (i / 6) * Math.PI * 2 });
+    }
+
+    this.bossLight = new THREE.PointLight(0xd90429, 3.4, 15);
+    this.bossLight.position.set(0, 2.2, 0.5);
     this.bossRoot.add(this.bossLight);
 
-    this.bossBodyWrap.add(cloak, mask, mouth, cupMain, cupSpare);
+    this._darkEmissive = new THREE.Color(0x2a061c);
+    this._goldEmissive = new THREE.Color(0xf2b728);
+    this._tmpEmissive = new THREE.Color();
   }
 
   bindDOM() {
@@ -2404,8 +2481,8 @@ export class BossBattle {
     this.hitFlash = 0;
 
     this.bossRoot.visible = true;
-    this.cloakMat.color.setHex(0x241335);
-    this.cloakMat.emissive.setHex(0x45125c);
+    this.cloakMat.color.setHex(0x09060d);
+    this.cloakMat.emissive.setHex(0x2a061c);
 
     this.audio.playBossSpawn();
     this.syncUI();
@@ -2552,26 +2629,94 @@ export class BossBattle {
     this.timeLeft -= dt;
     this.syncUI();
 
-    // Hiệu ứng Tâm Ma chuyển dần từ bóng tối sang ánh vàng khi sắp được cảm hóa
+    // Hiệu ứng hoạt họa kinh dị của Ma Vô Diện: nhìn chằm chằm người chơi, giật cổ bất thường, há ngoác miệng gầm & vươn vuốt!
+    const t = this.animTime;
     const purifyRatio = 1 - this.hp / this.maxHp;
+
+    // 1. Khóa ánh nhìn thẳng vào chú tiểu thay vì xoay tròn vô hại
+    if (this.monk && this.monk.group) {
+      const dx = this.monk.group.position.x - this.bossPos.x;
+      const dz = this.monk.group.position.z - this.bossPos.z;
+      const targetYaw = Math.atan2(dx, dz);
+      let diff = targetYaw - this.bossBodyWrap.rotation.y;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      this.bossBodyWrap.rotation.y += diff * Math.min(1, dt * 6.5);
+    }
+
+    // 2. Nhịp giật cổ / co giật kinh dị (horror glitch twitch mỗi ~1.6s) & chu kỳ lao tới há miệng gầm (~2.4s)
+    const twitchPulse = Math.pow(Math.max(0, Math.sin(t * 2.1)), 12);
+    const lungePulse = Math.pow(Math.max(0, Math.sin(t * 1.35)), 6);
+    const hitRecoil = this.hitFlash > 0 ? this.hitFlash / 0.14 : 0;
+
     if (this.hitFlash > 0) {
       this.hitFlash -= dt;
       this.cloakMat.emissive.setHex(0xffd54f);
-      this.bossBodyWrap.scale.setScalar(1.08);
+      this.bossBodyWrap.scale.set(1.12, 0.94, 1.12);
     } else {
-      const c = new THREE.Color(0x45125c).lerp(new THREE.Color(0xf2b728), purifyRatio);
-      this.cloakMat.emissive.copy(c);
-      this.bossBodyWrap.scale.setScalar(1.0 + Math.sin(this.animTime * 4) * 0.03);
+      this._tmpEmissive.copy(this._darkEmissive).lerp(this._goldEmissive, purifyRatio);
+      this.cloakMat.emissive.copy(this._tmpEmissive);
+      const breath = 1.0 + Math.sin(t * 5.2) * 0.04 + lungePulse * 0.08;
+      this.bossBodyWrap.scale.set(breath, 1.0 + lungePulse * 0.12, breath);
     }
 
-    this.bossBodyWrap.position.y = 1.65 + Math.sin(this.animTime * 2.8) * 0.22;
-    this.bossBodyWrap.rotation.y += dt * 0.85;
-    this.vortexRing.rotation.z -= dt * 2.2;
+    // Chuyển động trôi lơ lửng + lao người về trước khi gầm, giật lùi khi trúng Phật Quang
+    this.bossBodyWrap.position.y = 1.82 + Math.sin(t * 2.6) * 0.2 + lungePulse * 0.25;
+    this.bossBodyWrap.rotation.x = lungePulse * 0.28 - hitRecoil * 0.34;
+    this.bossBodyWrap.rotation.z = twitchPulse * Math.sin(t * 48) * 0.18;
 
+    // 3. Mặt nạ giật nghiêng cổ bất thường & miệng há ngoác để lộ răng nanh
+    if (this.maskGroup) {
+      this.maskGroup.rotation.z = twitchPulse * (Math.sin(t * 54) * 0.46) + Math.sin(t * 1.9) * 0.08;
+      this.maskGroup.rotation.x = -lungePulse * 0.22 + hitRecoil * 0.25;
+      this.maskGroup.position.x = twitchPulse * Math.sin(t * 72) * 0.045;
+    }
+    if (this.demonMawGroup) {
+      const jawOpen = 0.55 + lungePulse * 1.85 + hitRecoil * 1.55 + twitchPulse * 0.5;
+      this.demonMawGroup.scale.set(1.0 + lungePulse * 0.32, jawOpen, 1.0);
+    }
+    if (this.demonPupils) {
+      const pupilScale = 0.85 + lungePulse * 0.75 + Math.sin(t * 18) * 0.15;
+      for (const p of this.demonPupils) {
+        p.scale.setScalar(pupilScale);
+      }
+    }
+
+    // 4. Hai tay bóng tối có móng vuốt vươn ra cào cấu
+    if (this.demonArms) {
+      for (const a of this.demonArms) {
+        a.group.rotation.x = -0.15 - lungePulse * 0.65 - hitRecoil * 0.4 + Math.sin(t * 6.5 + a.side) * 0.18;
+        a.group.rotation.y = a.side * (0.12 - lungePulse * 0.22 + Math.cos(t * 4.2) * 0.12);
+        a.group.rotation.z = a.side * (twitchPulse * Math.sin(t * 42) * 0.25);
+      }
+    }
+
+    // 5. Xúc tu bóng tối ngoằn ngoèo quanh gấu áo
+    if (this.shadowTendrils) {
+      for (const td of this.shadowTendrils) {
+        td.group.rotation.z = Math.sin(t * 4.8 + td.phase) * 0.28 + lungePulse * 0.25;
+        td.group.rotation.y = td.baseRotY + Math.cos(t * 3.1 + td.phase) * 0.22;
+      }
+    }
+
+    // 6. Ánh sáng đỏ máu nhấp nháy kiểu đèn hỏng kinh dị & vòng xoáy dưới chân giãn nở
+    if (this.bossLight) {
+      const flicker = Math.sin(t * 37) > 0.72 ? 0.5 : 1.0;
+      this.bossLight.intensity = (2.8 + lungePulse * 3.2) * flicker;
+    }
+    this.vortexRing.rotation.z -= dt * (2.6 + lungePulse * 3.0);
+    const vScale = 1.0 + Math.sin(t * 4.5) * 0.08 + lungePulse * 0.2;
+    this.vortexRing.scale.setScalar(vScale);
+    if (this.vortexInnerRing) {
+      this.vortexInnerRing.rotation.z += dt * 3.8;
+    }
+
+    // 7. Nhãn cầu mắt đỏ quay quanh và chĩa về phía người chơi
     this.shards.forEach((s) => {
-      const a = this.animTime * 2.4 + s.phase;
-      s.mesh.position.set(Math.cos(a) * 1.4, 0.85 + Math.sin(a * 2) * 0.3, Math.sin(a) * 1.4);
-      s.mesh.rotation.y += dt * 3;
+      const a = t * 2.6 + s.phase;
+      const rad = 1.45 + lungePulse * 0.3;
+      s.mesh.position.set(Math.cos(a) * rad, 0.88 + Math.sin(a * 2.5) * 0.36, Math.sin(a) * rad);
+      s.mesh.rotation.y = Math.atan2(s.mesh.position.x, s.mesh.position.z);
     });
 
     if (this.timeLeft <= 0) {

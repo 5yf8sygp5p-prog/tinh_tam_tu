@@ -3304,10 +3304,11 @@ export class TempleWorld {
   }
 
   buildTamQuanGate() {
-    // === CỔNG TAM QUAN CHÍNH (KHỚP KHÍT TỪNG MILIMÉT: KHÔNG HỞ MÁI, KHÔNG ĐÂM CỘT, KHÔNG Z-FIGHTING) ===
+    // === CỔNG TAM QUAN CHÍNH (1 CỔNG DUY NHẤT TẠI z=26.8 — KHI MỞ KHÓA VŨ MÔN SẼ NÂNG CẤP THAY THẾ TRỰC TIẾP TẠI ĐÂY) ===
     const gate = new THREE.Group();
     gate.position.set(0, 0, 26.8);
     this.group.add(gate);
+    this.tamQuanGateGroup = gate;
 
     const plinthGeo = new THREE.BoxGeometry(0.72, 0.34, 0.72);
     const mainPillarGeo = new THREE.BoxGeometry(0.5, 4.1, 0.5);
@@ -3380,7 +3381,7 @@ export class TempleWorld {
       gate.add(hanger);
     });
 
-    // 3 bậc đá phát sáng ấm dẫn thẳng từ Cổng Tam Quan hòa vào trục đường lát đá sân chùa
+    // 3 bậc đá phát sáng ấm gắn trực tiếp lên sân chùa tại z=26.8 (dùng chung cho cả Cổng Tam Quan & Đại Cổng Vũ Môn)
     const stepStoneGeo = new THREE.BoxGeometry(2.6, 0.036, 1.05);
     const stepGlowMat = new THREE.MeshStandardMaterial({
       color: 0xd6cfc2,
@@ -3390,9 +3391,9 @@ export class TempleWorld {
     });
     [-1.4, 0, 1.4].forEach((sz) => {
       const st = new THREE.Mesh(stepStoneGeo, stepGlowMat);
-      st.position.set(0, 0.018, sz);
+      st.position.set(0, 0.018, 26.8 + sz);
       st.receiveShadow = true;
-      gate.add(st);
+      this.group.add(st);
     });
   }
 
@@ -3889,10 +3890,10 @@ export class TempleWorld {
     );
     this.roofHaloUpgradeGroup.add(bigHalo, bigHaloInner);
 
-    // 9. Đại Cổng Vũ Môn Cá Chép Hóa Rồng (dragon_gate) trên trục thần đạo phía Nam (x = 0, z = 19.5)
+    // 9. Đại Cổng Vũ Môn Cá Chép Hóa Rồng (dragon_gate) — Nâng cấp THAY THẾ trực tiếp Cổng Tam Quan tại z = 26.8 (chỉ 1 cổng duy nhất!)
     this.dragonGateUpgradeGroup = new THREE.Group();
     this.dragonGateUpgradeGroup.visible = false;
-    this.dragonGateUpgradeGroup.position.set(0, 0, 19.5);
+    this.dragonGateUpgradeGroup.position.set(0, 0, 26.8);
     this.group.add(this.dragonGateUpgradeGroup);
 
     const gateCrimsonMat = new THREE.MeshStandardMaterial({
@@ -3908,12 +3909,12 @@ export class TempleWorld {
       metalness: 0.85
     });
 
-    // 4 Trụ lớn sơn son thếp vàng chừa rộng lối thần đạo trung tâm (khớp khít xà ngang & mái, không đâm xuyên mái!)
+    // 4 Trụ lớn sơn son thếp vàng khớp khít tường bao Nam (±4.55) và lối giữa rộng 4.9m
     const gatePillars = [
-      { x: -4.45, h: 2.96 },
+      { x: -4.55, h: 2.96 },
       { x: -2.45, h: 4.06 },
       { x: 2.45, h: 4.06 },
-      { x: 4.45, h: 2.96 }
+      { x: 4.55, h: 2.96 }
     ];
     gatePillars.forEach((gp) => {
       const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.44, 0.34, 8), this.stoneDarkMat);
@@ -5400,7 +5401,9 @@ export class TempleWorld {
     if (this.fountainUpgradeGroup) this.fountainUpgradeGroup.visible = unlockedSet.has('golden_lotus_fountain');
     if (this.cherryBlossomUpgradeGroup) this.cherryBlossomUpgradeGroup.visible = unlockedSet.has('cherry_blossoms');
     if (this.roofHaloUpgradeGroup) this.roofHaloUpgradeGroup.visible = unlockedSet.has('jade_bell_tower');
-    if (this.dragonGateUpgradeGroup) this.dragonGateUpgradeGroup.visible = unlockedSet.has('dragon_gate');
+    const hasDragonGate = unlockedSet.has('dragon_gate');
+    if (this.dragonGateUpgradeGroup) this.dragonGateUpgradeGroup.visible = hasDragonGate;
+    if (this.tamQuanGateGroup) this.tamQuanGateGroup.visible = !hasDragonGate;
   }
 
   // Hiệu ứng rung Mõ khi gõ
